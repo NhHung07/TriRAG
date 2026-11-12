@@ -14,7 +14,7 @@
 Mọi phương pháp truy hồi đều cài đặt chung giao diện [`Retriever`](src/trirag/retrievers/base.py) và chỉ trả về **ngữ cảnh đã truy hồi** (`list[RetrievedItem]` kèm `source_doc_ids` truy vết về tài liệu gốc). Việc đóng gói ngữ cảnh theo ngân sách cố định (`context_token_budget = 2000` tokens) và gọi LLM sinh câu trả lời do [`Generator`](src/trirag/generation/generator.py) dùng chung đảm nhận:
 
 - **Cùng mô hình embedding đa ngữ chạy local**: `BAAI/bge-m3` (có cache vector SQLite tại `.cache/`).
-- **Cùng mô hình sinh & prompt**: Gemini (`gemini-2.5-flash` cho sinh câu trả lời, `gemini-2.5-flash-lite` cho lập chỉ mục) đi qua [`CachedLLM`](src/trirag/llm/base.py) có cache SQLite, giới hạn tốc độ RPM (token bucket), retry/backoff tự động và bộ đếm token/lời gọi.
+- **Cùng mô hình sinh & prompt**: Gemini (`gemini-3.5-flash` cho sinh câu trả lời, `gemini-3.5-flash-lite` cho lập chỉ mục) đi qua [`CachedLLM`](src/trirag/llm/base.py) có cache SQLite, giới hạn tốc độ RPM (token bucket), retry/backoff tự động và bộ đếm token/lời gọi.
 - **Cùng bộ độ đo**:
   - *Truy hồi (quy về ID tài liệu nguồn)*: `Evidence Recall`, `All-Evidence Recall` (đủ toàn bộ tài liệu vàng cho câu hỏi multi-hop), `Recall@k`, `MRR`, `nDCG@k`.
   - *Câu trả lời*: `Exact Match (EM)`, `Token-level F1` (theo chuẩn chính thức của HotpotQA), và `Win-rate` chấm cặp bằng `LLM-as-a-Judge` (đảo thứ tự A/B 2 lượt để khử thiên lệch vị trí).
