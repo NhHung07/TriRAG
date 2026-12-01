@@ -1,4 +1,4 @@
-# Thực nghiệm (B1) — Tái lập thu nhỏ RAPTOR trên QASPER (15 bài báo, tối đa 100 câu hỏi)
+# Thực nghiệm (B1) — Tái lập thu nhỏ RAPTOR (ICLR 2024) trên QASPER (15 bài báo, tối đa 100 câu hỏi)
 experiment: repro_raptor_qasper
 seed: 42
 
@@ -43,9 +43,32 @@ methods:
   dense:
     type: dense
 
+  hybrid:
+    type: hybrid
+    candidates: 30
+    rrf_k: 60
+    weights: [1.0, 1.2]
+    rerank: true
+    rerank_pool: 15
+    reranker_model: BAAI/bge-reranker-v2-m3
+
   raptor:
     type: raptor
     mode: collapsed
-    leaf_tokens: 150
+    leaf_tokens: 200
     num_layers: 3
     summarization_length: 150
+    reduction_dimension: 10
+    threshold: 0.1
+
+  # Ablation theo paper RAPTOR: Tree Traversal dùng chung cây đã lập của `raptor` (0 lượt LLM thêm)
+  raptor_traversal:
+    type: raptor
+    mode: traversal
+    share_index_from: raptor
+    branch_k: 3
+    leaf_tokens: 200
+    num_layers: 3
+    summarization_length: 150
+    reduction_dimension: 10
+    threshold: 0.1
