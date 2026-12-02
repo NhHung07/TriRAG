@@ -1,0 +1,48 @@
+# BM25 (từ khóa) và Dense RAG (ngữ nghĩa) là hai đối chứng trên HotpotQA distractor dev.
+# Dùng cùng bộ câu hỏi, kho tài liệu, ngân sách ngữ cảnh và bộ sinh với hotpot_common.yaml.
+# Dùng chung thư mục kết quả để make_tables.py tổng hợp baseline và các phương pháp khác.
+# Giữ cố định tham số khi đánh giá trên 300 câu. Tinh chỉnh trên tập khác nếu cần.
+#
+# Chạy các lệnh sau từ thư mục gốc dự án.
+# uv run python scripts/prepare_data.py --config configs/hotpot_baseline.yaml
+# uv run --extra ml python scripts/run_eval.py --config configs/hotpot_baseline.yaml --retrieval-only
+# Bỏ --retrieval-only và thiết lập GEMINI_API_KEY để đo EM và F1 của câu trả lời.
+# uv run python scripts/make_tables.py --config configs/hotpot_common.yaml --group-by type
+experiment: hotpot_common
+seed: 42
+
+dataset:
+  name: hotpotqa
+  path: data/raw/hotpot/hotpot_dev_distractor_v1.json
+  n_questions: 300
+  stratify: balanced
+
+llm:
+  provider: gemini
+  model: gemini-2.5-flash
+  rpm: 10
+  thinking_budget: 0
+
+embedding:
+  model: BAAI/bge-m3
+  device: auto
+  batch_size: 32
+  max_seq_length: 512
+
+retrieval:
+  top_k: 5
+  retrieve_k: 10
+  context_token_budget: 2000
+
+generation:
+  prompt: qa_short
+  max_tokens: 64
+  temperature: 0.0
+
+methods:
+  bm25:
+    type: bm25
+    k1: 1.5
+    b: 0.75
+  dense:
+    type: dense
