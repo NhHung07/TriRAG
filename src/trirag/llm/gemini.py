@@ -19,7 +19,8 @@ class GeminiBackend(LLMBackend):
             raise RuntimeError("Thiếu GEMINI_API_KEY (đặt trong file .env hoặc Colab Secrets).")
         self.model = model
         self.thinking_budget = thinking_budget
-        self._allow_thinking = thinking_budget is not None
+        # `thinking_budget` chỉ dành cho họ Gemini 2.5; Gemini 3.x+ dùng `thinking_level` hoặc mặc định
+        self._allow_thinking = thinking_budget is not None and "2.5" in model
         self._allow_system = True
         self._allow_temperature = True
         self._client = genai.Client(api_key=api_key)
@@ -51,15 +52,17 @@ class GeminiBackend(LLMBackend):
                     raise RetryableError(str(e)[:200]) from e
                 msg = str(e).lower()
                 if code == 400:
-                    if "thinking" in msg and self._allow_thinking:
+                    if self._allow_thinking and ("thinking" in msg or "invalid argument" in msg):
                         log.info("[%s] tắt thinking_config do model không hỗ trợ", self.model)
                         self._allow_thinking = False
                         continue
-                    if ("system" in msg or "developer instruction" in msg) and self._allow_system:
+                    if system and self._allow_system and (
+                        "system" in msg or "developer instruction" in msg or "invalid argument" in msg
+                    ):
                         log.info("[%s] gộp system_instruction vào prompt do model không hỗ trợ", self.model)
                         self._allow_system = False
                         continue
-                    if "temperature" in msg and self._allow_temperature:
+                    if self._allow_temperature and ("temperature" in msg or "invalid argument" in msg):
                         log.info("[%s] bỏ temperature tuỳ chỉnh do model không hỗ trợ", self.model)
                         self._allow_temperature = False
                         continue

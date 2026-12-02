@@ -39,6 +39,13 @@ def test_rate_limiter_tracks_tpm_window():
     assert limiter._tok_sum == 80
 
 
+def _make_mock_gemini_backend(monkeypatch, model: str, fake_models):
+    import google.genai as genai
+
+    monkeypatch.setattr(genai, "Client", lambda api_key: SimpleNamespace(models=fake_models))
+    return GeminiBackend(model, api_key="fake-test-key", thinking_budget=0)
+
+
 def test_gemini_backend_downgrades_unsupported_400_params(monkeypatch):
     from google.genai import errors
 
@@ -57,16 +64,30 @@ def test_gemini_backend_downgrades_unsupported_400_params(monkeypatch):
                 usage_metadata=SimpleNamespace(prompt_token_count=5, candidates_token_count=1),
             )
 
-    backend = GeminiBackend.__new__(GeminiBackend)
-    backend.model = "gemma-fake"
-    backend.thinking_budget = 0
-    backend._allow_thinking = True
-    backend._allow_system = True
-    backend._allow_temperature = True
-    backend._client = SimpleNamespace(models=_FakeModels())
-
+    backend = _make_mock_gemini_backend(monkeypatch, "gemini-2.5-flash", _FakeModels())
     resp = backend.complete("Hello", system="Be concise", temperature=0.0, max_tokens=16)
     assert resp.text == "OK"
     assert len(calls) == 3
     assert "Be concise" in calls[-1]["contents"]
     assert not backend._allow_thinking and not backend._allow_system
+
+
+def test_gemini_backend_skips_thinking_budget_on_gemini3_and_handles_generic_400(monkeypatch):
+    from google.genai import errors
+
+    calls: list[dict] = []
+
+    class _FakeModels:
+        def generate_content(self, *, model, contents, config):
+            cfg_dict = config.model_dump(exclude_none=True)
+            calls.append(cfg_dict)
+            if "system_instruction" in cfg_dict:
+                raise errors.ClientError(400, {"error": {"message": "Request contains an invalid argument."}})
+            return SimpleNamespace(text="OK", usage_metadata=None)
+
+    b = _make_mock_gemini_backend(monkeypatch, "gemini-3.5-flash-lite", _FakeModels())
+    assert not b._allow_thinking
+    resp = b.complete("Hi", system="sys", temperature=0.0, max_tokens=16)
+    assert resp.text == "OK"
+    assert len(calls) == 2
+    assert "thinking_config" not in calls[0]
