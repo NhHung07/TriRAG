@@ -127,13 +127,31 @@ class SentenceTransformerEmbedder(Embedder):
         if missing:
             with self._lock:  # model không thread-safe trên GPU
                 model = self._load()
-                vecs = model.encode(
-                    [inputs[i] for i in missing],
-                    batch_size=self.batch_size,
-                    normalize_embeddings=True,
-                    show_progress_bar=len(missing) > 256,
-                    convert_to_numpy=True,
-                )
+                bs = self.batch_size
+                pending = [inputs[i] for i in missing]
+                while True:
+                    try:
+                        vecs = model.encode(
+                            pending,
+                            batch_size=bs,
+                            normalize_embeddings=True,
+                            show_progress_bar=len(missing) > 256,
+                            convert_to_numpy=True,
+                        )
+                        break
+                    except RuntimeError as e:
+                        if "out of memory" in str(e).lower() and bs > 1:
+                            bs = max(1, bs // 2)
+                            log.warning("GPU OOM khi encode -> giảm batch_size xuống %d", bs)
+                            try:
+                                import torch
+
+                                if torch.cuda.is_available():
+                                    torch.cuda.empty_cache()
+                            except Exception:
+                                pass
+                        else:
+                            raise
             new = {keys[i]: v for i, v in zip(missing, vecs)}
             if self._cache:
                 self._cache.put_many(new)

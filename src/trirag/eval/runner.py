@@ -85,13 +85,8 @@ class ExperimentRunner:
     def run(self, method: str, limit: int | None = None, retrieval_only: bool = False) -> Path:
         out_path = self.results_dir / f"{method}.jsonl"
         existing = list(read_jsonl(out_path))
-        if not retrieval_only and any("prediction" not in r for r in existing):
-            kept = [r for r in existing if "prediction" in r]
-            out_path.unlink(missing_ok=True)
-            if kept:
-                append_jsonl(out_path, kept)
-            existing = kept
-        done = {r["qid"] for r in existing}
+        had_retrieval_only = not retrieval_only and any("prediction" not in r for r in existing)
+        done = {r["qid"] for r in existing if retrieval_only or "prediction" in r}
         examples = self.dataset.examples[:limit] if limit else self.dataset.examples
         todo = [e for e in examples if e.qid not in done]
         log.info("[%s] %d câu hỏi (%d đã có)", method, len(todo), len(examples) - len(todo))
@@ -110,40 +105,53 @@ class ExperimentRunner:
         for e in todo:
             by_corpus[e.corpus_id].append(e)
 
-        for cid, exs in by_corpus.items():
-            retriever = self.get_retriever(method, cid, self.dataset.corpora[cid])
-            for ex in tqdm(exs, desc=f"{method}:{cid}"[:40]):
-                res = retriever.retrieve(ex.question, retrieve_k)
-                ctx_items = res.items[:top_k] if getattr(retriever, "chunk_ranked", True) else res.items
-                ctx = pack_context(ctx_items, budget)
-                ranked = res.ranked_doc_ids()
-                rec = {
-                    "qid": ex.qid,
-                    "method": method,
-                    "question": ex.question,
-                    "answers": ex.answers,
-                    "gold_doc_ids": ex.gold_doc_ids,
-                    "meta": ex.meta,
-                    "ranked_doc_ids": ranked[:20],
-                    "context_doc_ids": ctx.doc_ids,
-                    "context_tokens": ctx.n_tokens,
-                    "item_kinds": dict(Counter(it.kind for it in ctx.items)),
-                    "context": ctx.text,
-                    "retrieval_s": round(res.latency_s, 4),
-                    "retrieval_extra": res.extra,
-                }
-                if ex.gold_doc_ids:
-                    rec["retrieval_metrics"] = retrieval_metrics(ranked, ctx.doc_ids, ex.gold_doc_ids)
-                if generator is not None:
-                    ans = generator.answer(ex.question, ctx)
-                    rec.update(
-                        prediction=ans.text,
-                        generation_s=round(ans.latency_s, 4),
-                        gen_cached=ans.cached,
-                        gen_input_tokens=ans.input_tokens,
-                        gen_output_tokens=ans.output_tokens,
-                    )
-                    if ex.answers:
-                        rec["answer_metrics"] = answer_metrics(ans.text, ex.answers)
-                append_jsonl(out_path, [rec])
+        try:
+            for cid, exs in by_corpus.items():
+                retriever = self.get_retriever(method, cid, self.dataset.corpora[cid])
+                for ex in tqdm(exs, desc=f"{method}:{cid}"[:40]):
+                    res = retriever.retrieve(ex.question, retrieve_k)
+                    ctx_items = res.items[:top_k] if getattr(retriever, "chunk_ranked", True) else res.items
+                    ctx = pack_context(ctx_items, budget)
+                    ranked = res.ranked_doc_ids()
+                    rec = {
+                        "qid": ex.qid,
+                        "method": method,
+                        "question": ex.question,
+                        "answers": ex.answers,
+                        "gold_doc_ids": ex.gold_doc_ids,
+                        "meta": ex.meta,
+                        "ranked_doc_ids": ranked[:20],
+                        "context_doc_ids": ctx.doc_ids,
+                        "context_tokens": ctx.n_tokens,
+                        "item_kinds": dict(Counter(it.kind for it in ctx.items)),
+                        "context": ctx.text,
+                        "retrieval_s": round(res.latency_s, 4),
+                        "retrieval_extra": res.extra,
+                    }
+                    if ex.gold_doc_ids:
+                        rec["retrieval_metrics"] = retrieval_metrics(ranked, ctx.doc_ids, ex.gold_doc_ids)
+                    if generator is not None:
+                        ans = generator.answer(ex.question, ctx)
+                        rec.update(
+                            prediction=ans.text,
+                            generation_s=round(ans.latency_s, 4),
+                            gen_cached=ans.cached,
+                            gen_input_tokens=ans.input_tokens,
+                            gen_output_tokens=ans.output_tokens,
+                        )
+                        if ex.answers:
+                            rec["answer_metrics"] = answer_metrics(ans.text, ex.answers)
+                    append_jsonl(out_path, [rec])
+        finally:
+            if had_retrieval_only and out_path.exists():
+                # Khử trùng theo qid, giữ bản mới nhất (bản có prediction ghi đè bản retrieval-only)
+                merged: dict[str, dict] = {}
+                for row in read_jsonl(out_path):
+                    prev = merged.get(row["qid"])
+                    if prev is None or "prediction" in row or "prediction" not in prev:
+                        merged[row["qid"]] = row
+                tmp_path = out_path.with_suffix(".jsonl.tmp")
+                tmp_path.unlink(missing_ok=True)
+                append_jsonl(tmp_path, merged.values())
+                tmp_path.replace(out_path)
         return out_path

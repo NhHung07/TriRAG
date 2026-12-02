@@ -18,6 +18,7 @@ from trirag.llm.base import CachedLLM, SQLiteCache, UsageTracker
 from trirag.llm.fake import FakeBackend
 from trirag.retrievers import Components, Retriever, make_retriever
 from trirag.retrievers.raptor_adapter import _import_raptor
+from trirag.utils import read_jsonl
 
 
 def _multi_topic_docs() -> list[Document]:
@@ -297,3 +298,9 @@ def test_load_qasper_evidence_coverage_and_runner_offline(tmp_path: Path):
     assert out_col.exists() and out_trav.exists()
     # raptor_traversal không gọi index_llm thêm lần nào vì dùng retrieval_only=True + share_index_from=raptor
     assert backend.calls == calls_before_trav
+
+    # Nâng cấp từng phần từ retrieval_only -> QA (--limit 1) không làm mất các dòng retrieval_only còn lại
+    runner.run("raptor_traversal", limit=1, retrieval_only=False)
+    rows = list(read_jsonl(out_trav))
+    assert len(rows) == 3
+    assert sum(1 for r in rows if "prediction" in r) == 1
