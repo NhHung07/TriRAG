@@ -13,9 +13,11 @@ RAPTOR tổ chức kho tài liệu thành **cây phân cấp đa tầng** để 
 3. **Phân cụm & Tóm tắt đệ quy (UMAP + GMM)**:
    - Áp dụng giảm chiều phi tuyến UMAP và Gaussian Mixture Model (soft clustering theo ngưỡng `threshold`) từ mã nguồn tác giả [`third_party/raptor`](../third_party/raptor).
    - Mỗi cụm được tóm tắt ngắn gọn qua `CachedLLM` (`index_llm`) thành 1 nút cha ở tầng `L + 1`, lặp tới tối đa `num_layers` tầng.
-4. **Hai chế độ truy hồi từ bài báo gốc**:
+4. **Các chế độ truy hồi trên cây**:
    - **`collapsed` (`collapsed_tree`, mặc định)**: Trải phẳng toàn bộ nút lá và nút tóm tắt ở mọi tầng vào cùng một không gian vector, xếp hạng theo cosine similarity và lấy `top_k`.
-   - **`traversal` (`tree_traversal`)**: Duyệt từ tầng cao nhất xuống tầng lá, mỗi tầng giữ `branch_k` nút gần câu hỏi nhất rồi mở rộng các nút con. Hai chế độ dùng chung đúng 1 cây thông qua `share_index_from: raptor` (tiết kiệm 100% chi phí gọi LLM tóm tắt cho biến thể ablation).
+   - **`traversal` (`tree_traversal`)**: Duyệt từ tầng cao nhất xuống tầng lá, mỗi tầng giữ `branch_k` nút gần câu hỏi nhất rồi mở rộng các nút con.
+   - **`hybrid_collapsed` (`raptor_hybrid` — cải tiến đề xuất, 0 lượt LLM thêm)**: Kết hợp Dense cosine + BM25 lexical score trên toàn bộ các nút của cây RAPTOR bằng Reciprocal Rank Fusion (RRF), kèm cơ chế neo tối thiểu `min_leaf_items` nút lá gốc trong `top_k` để giữ nguyên vẹn con số/thuật ngữ/tên riêng dễ bị làm mờ qua bước tóm tắt.
+   - Cả 3 chế độ dùng chung đúng 1 cây thông qua `share_index_from: raptor` (tiết kiệm 100% chi phí gọi LLM tóm tắt cho các biến thể ablation).
 5. **Truy vết nguồn (`source_doc_ids`)**: Với nút tóm tắt (tầng $\ge 1$), hợp đệ quy tất cả `source_doc_id` của các nút lá con cháu và sắp xếp theo độ tương đồng lá cao nhất với truy vấn để tính chính xác `Evidence Recall`, `MRR`, `nDCG@k`.
 
 ---
@@ -27,7 +29,7 @@ RAPTOR tổ chức kho tài liệu thành **cây phân cấp đa tầng** để 
 | Lõi dựng cây RAPTOR | [`third_party/raptor`](../third_party/raptor) (`parthsarthi03/raptor`, commit ghim `7da1d48`) | — |
 | Adapter tích hợp `TriRAG` | — | [`src/trirag/retrievers/raptor_adapter.py`](../src/trirag/retrievers/raptor_adapter.py):<br>• `_import_raptor()`: nạp trực tiếp submodule cần dùng, bỏ qua `raptor/__init__.py` để không kéo theo `QAModels`/`T5` nặng và không treo mạng khi thiếu cache `tiktoken`.<br>• `_SafeClustering`: sửa lỗi đệ quy vô tận khi cụm vượt `max_length_in_cluster` hoặc kích thước cụm nhỏ hơn ngưỡng UMAP; tự động co `reduction_dimension` cho từng bài báo ngắn.<br>• Hỗ trợ `share_index_from` để chia sẻ cây giữa `collapsed` và `traversal`, chuẩn hoá tên chế độ (`collapsed_tree`/`tree_traversal`), thống kê chi tiết `tree_stats()`, và xếp hạng `source_doc_ids` theo điểm lá. |
 | Loader bộ dữ liệu QASPER | — | [`src/trirag/data/qasper.py`](../src/trirag/data/qasper.py): bổ sung trích xuất chú thích `figures_and_tables` (khớp nhãn `FLOAT SELECTED:`), ánh xạ bằng chứng cấp `section_name`, và chuẩn hoá khoảng trắng để không bỏ sót tài liệu vàng. |
-| Cấu hình & Kiểm thử | — | [`configs/repro_raptor_qasper.yaml`](../configs/repro_raptor_qasper.yaml) (so sánh `bm25`, `dense`, `hybrid`, `raptor`, `raptor_traversal`) và [`tests/test_raptor.py`](../tests/test_raptor.py) (unit/smoke tests chạy 100% offline). |
+| Cấu hình, Notebook & Kiểm thử | — | [`configs/repro_raptor_qasper.yaml`](../configs/repro_raptor_qasper.yaml) (so sánh `bm25`, `dense`, `hybrid`, `raptor`, `raptor_traversal`, `raptor_hybrid`), [`notebooks/RAPTOR_Colab_T4.ipynb`](../notebooks/RAPTOR_Colab_T4.ipynb) (notebook chạy trên Colab GPU T4 + Google Drive), và [`tests/test_raptor.py`](../tests/test_raptor.py) (unit/smoke tests chạy 100% offline). |
 
 ---
 

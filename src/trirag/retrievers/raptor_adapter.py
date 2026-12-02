@@ -156,7 +156,11 @@ def _normalize_mode(raw_mode: str | None) -> str:
         return "collapsed"
     if mode in ("traversal", "tree_traversal"):
         return "traversal"
-    raise ValueError(f"Chế độ RAPTOR không hỗ trợ: '{raw_mode}'. Dùng 'collapsed' hoặc 'traversal'.")
+    if mode in ("hybrid_collapsed", "raptor_hybrid", "hybrid"):
+        return "hybrid_collapsed"
+    raise ValueError(
+        f"Chế độ RAPTOR không hỗ trợ: '{raw_mode}'. Dùng 'collapsed', 'traversal', hoặc 'hybrid_collapsed'."
+    )
 
 
 def _safe_split_nodes(nodes: list, step_hint: int | None = None) -> list[list]:
@@ -379,6 +383,7 @@ class RaptorRetriever(Retriever):
         else:
             self.node_emb = np.zeros((0, self.c.embedder.dim), dtype=np.float32)
         self._memo_sources: dict[int, list[str]] = {}
+        self._node_bm25 = None
         self._doc_leaf_pos: dict[str, list[int]] = defaultdict(list)
         for leaf_idx, src_doc_id in self.leaf_sources.items():
             if leaf_idx in self.idx_to_pos:
@@ -427,12 +432,74 @@ class RaptorRetriever(Retriever):
             meta={"node_index": node.index, "layer": layer, "n_source_docs": len(srcs)},
         )
 
+    def _ensure_node_bm25(self):
+        if self._node_bm25 is None:
+            from rank_bm25 import BM25Okapi
+
+            from .bm25 import tokenize
+
+            corpus = [tokenize(n.text) for n in self.node_list]
+            if not any(corpus):
+                return None
+            self._node_bm25 = BM25Okapi(
+                corpus,
+                k1=float(self.params.get("bm25_k1", 1.5)),
+                b=float(self.params.get("bm25_b", 0.75)),
+            )
+        return self._node_bm25
+
+    def _retrieve_hybrid_collapsed(self, query: str, top_k: int, all_sims: np.ndarray) -> RetrievalResult:
+        """Cải tiến: kết hợp Dense + BM25 RRF trên toàn bộ cây RAPTOR và neo giữ nút lá gốc."""
+        from .bm25 import tokenize
+        from .hybrid import rrf_fuse
+
+        cand_k = min(len(self.node_list), int(self.params.get("candidates", max(top_k * 4, 25))))
+        r_dense = [int(i) for i in np.argsort(-all_sims, kind="stable")[:cand_k]]
+        rankings = [r_dense]
+        weights = [float(self.params.get("dense_weight", 1.0))]
+
+        bm25 = self._ensure_node_bm25()
+        if bm25 is not None:
+            bm25_scores = np.asarray(bm25.get_scores(tokenize(query)), dtype=np.float32)
+            if bm25_scores.size and float(bm25_scores.max()) > 0.0:
+                rankings.append([int(i) for i in np.argsort(-bm25_scores, kind="stable")[:cand_k]])
+                weights.append(float(self.params.get("bm25_weight", 0.7)))
+
+        fused = rrf_fuse(rankings, k=int(self.params.get("rrf_k", 60)), weights=weights)
+        chosen = list(fused[:top_k])
+
+        min_leaf = int(self.params.get("min_leaf_items", 1)) if top_k >= 3 else 0
+        if min_leaf > 0:
+            is_leaf = lambda pos: self.node_layer.get(self.node_list[pos].index, 0) == 0
+            leaf_count = sum(1 for pos, _ in chosen if is_leaf(pos))
+            if leaf_count < min_leaf:
+                seen_pos = {pos for pos, _ in chosen}
+                extra_leaves = [(pos, sc) for pos, sc in fused[top_k:] if pos not in seen_pos and is_leaf(pos)]
+                non_leaf_slots = [idx for idx in range(len(chosen) - 1, -1, -1) if not is_leaf(chosen[idx][0])]
+                for leaf_entry, slot in zip(extra_leaves[: min_leaf - leaf_count], non_leaf_slots):
+                    chosen[slot] = leaf_entry
+
+        items = [self._node_to_item(self.node_list[pos], float(score), all_sims) for pos, score in chosen]
+        layers = [int(it.meta.get("layer", 0)) for it in items]
+        return RetrievalResult(
+            items,
+            extra={
+                "mode": "hybrid_collapsed",
+                "num_layers": self.tree.num_layers,
+                "layers": layers,
+                "min_leaf_items": min_leaf,
+            },
+        )
+
     def _retrieve(self, query: str, top_k: int) -> RetrievalResult:
         if not self.node_list or top_k <= 0:
             return RetrievalResult([])
         mode = _normalize_mode(self.params.get("mode", "collapsed"))
         q = self.c.embedder.encode([query], is_query=True)[0]
         all_sims = self.node_emb @ q
+
+        if mode == "hybrid_collapsed":
+            return self._retrieve_hybrid_collapsed(query, top_k, all_sims)
 
         if mode == "traversal" and self.tree.num_layers > 0:
             # Duyệt từ tầng cao nhất xuống tầng 0, mỗi tầng chọn branch_k nút gần câu hỏi nhất

@@ -46,6 +46,7 @@ def make_llm(spec: dict, cache_dir: str | Path, default_tag: str) -> CachedLLM:
         backend,
         cache,
         rpm=spec.get("rpm"),
+        tpm=spec.get("tpm"),
         max_retries=spec.get("max_retries", 8),
         tracker=TRACKER,
         default_tag=default_tag,

@@ -16,6 +16,7 @@ import sqlite3
 import threading
 import time
 from abc import ABC, abstractmethod
+from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -76,23 +77,41 @@ class SQLiteCache:
 
 
 class RateLimiter:
-    """Giới hạn số request/phút (khoảng cách tối thiểu giữa 2 request)."""
+    """Giới hạn số request/phút (RPM) và tuỳ chọn token/phút (TPM) theo cửa sổ trượt."""
 
-    def __init__(self, rpm: float | None):
+    def __init__(self, rpm: float | None, tpm: int | None = None):
         self.interval = 60.0 / rpm if rpm else 0.0
+        self.tpm = int(tpm) if tpm else None
         self._lock = threading.Lock()
         self._next = 0.0
+        self._tok_window: deque[tuple[float, int]] = deque()
+        self._tok_sum = 0
 
-    def wait(self) -> None:
-        if not self.interval:
+    def wait(self, est_tokens: int = 0) -> None:
+        if not self.interval and not self.tpm:
             return
-        with self._lock:
-            now = time.monotonic()
-            start = max(now, self._next)
-            self._next = start + self.interval
-        delay = start - time.monotonic()
-        if delay > 0:
-            time.sleep(delay)
+        est_tokens = max(0, int(est_tokens))
+        while True:
+            sleep_for = 0.0
+            with self._lock:
+                now = time.monotonic()
+                if self.tpm:
+                    cutoff = now - 60.5
+                    while self._tok_window and self._tok_window[0][0] <= cutoff:
+                        _, old_tok = self._tok_window.popleft()
+                        self._tok_sum -= old_tok
+                    if self._tok_window and self._tok_sum + est_tokens > self.tpm:
+                        sleep_for = max(sleep_for, self._tok_window[0][0] + 60.5 - now)
+                if sleep_for <= 0.0 and self.interval and self._next > now:
+                    sleep_for = self._next - now
+                if sleep_for <= 0.0:
+                    if self.interval:
+                        self._next = now + self.interval
+                    if self.tpm and est_tokens > 0:
+                        self._tok_window.append((now, est_tokens))
+                        self._tok_sum += est_tokens
+                    return
+            time.sleep(min(sleep_for, 5.0) if sleep_for > 0 else 0.05)
 
 
 @dataclass
@@ -141,10 +160,11 @@ class CachedLLM:
         max_retries: int = 8,
         tracker: UsageTracker | None = None,
         default_tag: str = "default",
+        tpm: int | None = None,
     ):
         self.backend = backend
         self.cache = cache
-        self.limiter = RateLimiter(rpm)
+        self.limiter = RateLimiter(rpm, tpm=tpm)
         self.max_retries = max_retries
         self.tracker = tracker or UsageTracker()
         self.default_tag = default_tag
@@ -189,9 +209,10 @@ class CachedLLM:
                 self.tracker.record(tag, hit, cached=True, seconds=0.0)
                 return hit, True
 
+        est_tokens = max(1, (len(prompt) + len(system or "")) // 4) + max(1, max_tokens // 4)
         delay = 2.0
         for attempt in range(self.max_retries + 1):
-            self.limiter.wait()
+            self.limiter.wait(est_tokens)
             t0 = time.perf_counter()
             try:
                 resp = self.backend.complete(

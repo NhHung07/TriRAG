@@ -91,7 +91,7 @@ def test_raptor_collapsed_and_traversal_share_index(tmp_path: Path):
     calls_after_build = backend.calls
     assert 1 <= calls_after_build <= stats["n_summary_nodes"]
 
-    # 2. Chế độ tree_traversal dùng chung cây qua share_index_from -> 0 lời gọi LLM thêm
+    # 2. Chế độ tree_traversal & cải tiến hybrid_collapsed cùng dùng chung cây qua share_index_from -> 0 lời gọi LLM thêm
     r_trav = make_retriever(
         "raptor_traversal",
         {"type": "raptor", "mode": "tree_traversal", "share_index_from": "raptor", "branch_k": 3},
@@ -101,11 +101,21 @@ def test_raptor_collapsed_and_traversal_share_index(tmp_path: Path):
     r_trav.corpus_id = "paper-1"
     trav_stats = r_trav.build_index(docs, exp_root / "raptor_traversal" / "paper-1")
 
-    assert backend.calls == calls_after_build
-    assert "shared_from" in trav_stats
-    assert (exp_root / "raptor_traversal" / "paper-1" / "shared_from.json").exists()
+    r_hyb = make_retriever(
+        "raptor_hybrid",
+        {"type": "raptor", "mode": "hybrid_collapsed", "share_index_from": "raptor", "min_leaf_items": 1},
+        comp,
+    )
+    r_hyb.experiment_index_root = exp_root
+    r_hyb.corpus_id = "paper-1"
+    hyb_stats = r_hyb.build_index(docs, exp_root / "raptor_hybrid" / "paper-1")
 
-    # 3. Nạp lại từ đĩa và truy hồi cả 2 chế độ
+    assert backend.calls == calls_after_build
+    assert "shared_from" in trav_stats and "shared_from" in hyb_stats
+    assert (exp_root / "raptor_traversal" / "paper-1" / "shared_from.json").exists()
+    assert (exp_root / "raptor_hybrid" / "paper-1" / "shared_from.json").exists()
+
+    # 3. Nạp lại từ đĩa và truy hồi cả 3 chế độ
     r_col_reloaded = make_retriever("raptor", {"type": "raptor", "mode": "collapsed"}, comp)
     r_col_reloaded.load(exp_root / "raptor" / "paper-1")
     res_col = r_col_reloaded.retrieve("How does RAPTOR use UMAP and GMM clustering?", top_k=4)
@@ -114,12 +124,23 @@ def test_raptor_collapsed_and_traversal_share_index(tmp_path: Path):
     r_trav_reloaded.load(exp_root / "raptor_traversal" / "paper-1")
     res_trav = r_trav_reloaded.retrieve("How does RAPTOR use UMAP and GMM clustering?", top_k=4)
 
+    r_hyb_reloaded = make_retriever(
+        "raptor_hybrid", {"type": "raptor", "mode": "hybrid_collapsed", "min_leaf_items": 1}, comp
+    )
+    r_hyb_reloaded.load(exp_root / "raptor_hybrid" / "paper-1")
+    res_hyb = r_hyb_reloaded.retrieve("Which crater did Perseverance explore on Mars?", top_k=4)
+
     assert len(res_col.items) == 4
     assert len(res_trav.items) >= 1
+    assert len(res_hyb.items) == 4
     assert res_col.extra["mode"] == "collapsed"
     assert res_trav.extra["mode"] == "traversal"
+    assert res_hyb.extra["mode"] == "hybrid_collapsed"
+    assert any(it.kind == "chunk" for it in res_hyb.items)
+    assert "doc-01" in res_hyb.ranked_doc_ids()
     assert set(res_col.ranked_doc_ids()) <= valid_ids
     assert set(res_trav.ranked_doc_ids()) <= valid_ids
+    assert set(res_hyb.ranked_doc_ids()) <= valid_ids
 
 
 def test_raptor_edge_cases_and_safe_clustering(tmp_path: Path):
@@ -240,10 +261,12 @@ def test_load_qasper_evidence_coverage_and_runner_offline(tmp_path: Path):
     assert by_qid["q-float"].gold_doc_ids == ["2401.00001#fig0"]
     assert by_qid["q-sec"].gold_doc_ids == ["2401.00001#s1p0"]
 
-    # Kiểm tra config repro_raptor_qasper.yaml hợp lệ và nạp đủ cả collapsed + traversal
+    # Kiểm tra config repro_raptor_qasper.yaml hợp lệ và nạp đủ collapsed + traversal + hybrid_collapsed
     repo_cfg = load_config(Path(__file__).resolve().parents[1] / "configs" / "repro_raptor_qasper.yaml")
     assert repo_cfg["methods"]["raptor"]["mode"] == "collapsed"
     assert repo_cfg["methods"]["raptor_traversal"]["share_index_from"] == "raptor"
+    assert repo_cfg["methods"]["raptor_hybrid"]["mode"] == "hybrid_collapsed"
+    assert repo_cfg["methods"]["raptor_hybrid"]["share_index_from"] == "raptor"
 
     # Chạy trọn pipeline ExperimentRunner offline với FakeBackend + HashEmbedder
     cfg = {
