@@ -1,9 +1,14 @@
 % Bảng chất lượng chính
-\begin{tabular}{lrrrrrrrrrr}
+\begin{tabular}{lrrrrrrrrrrrr}
 \toprule
-method & n & evidence\_recall & evidence\_all & recall@5 & all\_recall@5 & mrr & ndcg@10 & context\_tokens & retrieval\_ms\_p50 & generation\_ms\_p50 \\
+method & n & em & f1 & evidence\_recall & evidence\_all & recall@5 & all\_recall@5 & mrr & ndcg@10 & context\_tokens & retrieval\_ms\_p50 & generation\_ms\_p50 \\
 \midrule
-bm25 & 300 & 75.5 & 55.3 & 75.5 & 55.3 & 84.3 & 77.1 & 621.2 & 5.5 & -- \\
+bm25 & 300 & 40.7 & 50.1 & 75.5 & 55.3 & 75.5 & 55.3 & 84.3 & 77.1 & 595.5 & 19.8 & 3,078.4 \\
+dense & 300 & 55.7 & 66.5 & 91.8 & 84.3 & 91.8 & 84.3 & 97.1 & 92.0 & 619.9 & 400.8 & 2,461.2 \\
+hybrid & 300 & 56.0 & 67.5 & 95.2 & 90.3 & 95.2 & 90.3 & 98.8 & 95.2 & 624.5 & 1,245.8 & 3,010.6 \\
+raptor & 300 & 53.7 & 64.2 & 93.0 & 86.3 & 86.2 & 73.7 & 96.8 & 89.0 & 659.4 & 1.3 & 3,266.9 \\
+raptor\_hybrid & 300 & 51.3 & 61.8 & 91.7 & 83.3 & 86.5 & 74.3 & 94.4 & 86.9 & 648.2 & 22.9 & 3,121.4 \\
+raptor\_traversal & 300 & 15.0 & 16.8 & 37.2 & 23.7 & 30.7 & 16.7 & 43.0 & 33.2 & 749.4 & 2.2 & 3,142.7 \\
 \bottomrule
 \end{tabular}
 
@@ -12,6 +17,11 @@ bm25 & 300 & 75.5 & 55.3 & 75.5 & 55.3 & 84.3 & 77.1 & 621.2 & 5.5 & -- \\
 \toprule
 method & index\_s & index\_llm\_calls & index\_llm\_in\_tok & index\_llm\_out\_tok & index\_mb \\
 \midrule
-bm25 & 0.1 & 0 & 0 & 0 & 4.0 \\
+bm25 & 0.5 & 0 & 0 & 0 & 4.0 \\
+dense & 4,159.9 & 0 & 0 & 0 & 14.0 \\
+hybrid & 0.5 & 0 & 0 & 0 & 17.9 \\
+raptor & 2,361.3 & 490 & 477500 & 72171 & 35.6 \\
+raptor\_hybrid & 0.4 & 0 & 0 & 0 & 0.0 \\
+raptor\_traversal & 14.9 & 0 & 0 & 0 & 0.0 \\
 \bottomrule
 \end{tabular}

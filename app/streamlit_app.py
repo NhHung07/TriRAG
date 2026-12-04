@@ -6,7 +6,6 @@ Chạy ứng dụng:
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import streamlit as st
@@ -16,6 +15,7 @@ from trirag.data.io import build_dataset, load_processed, processed_dir, save_da
 from trirag.eval.runner import ExperimentRunner
 from trirag.eval.summary import MAIN_COLS, summary_tables, to_markdown
 from trirag.generation import Generator, pack_context
+from trirag.llm.gemini import collect_gemini_keys
 from trirag.utils import PROJECT_ROOT, load_env
 
 load_env()
@@ -54,10 +54,13 @@ with st.sidebar:
     budget = st.slider(
         "Ngân sách ngữ cảnh (tokens)", min_value=500, max_value=4000, value=int(runner.cfg["retrieval"]["context_token_budget"]), step=250
     )
-    has_api_key = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
+    try:
+        has_api_key = bool(collect_gemini_keys())
+    except RuntimeError:
+        has_api_key = False
     retrieval_only = st.checkbox(
         "Chỉ truy hồi (không gọi LLM sinh câu trả lời)", value=not has_api_key,
-        help="Bật khi chưa cấu hình GEMINI_API_KEY hoặc muốn kiểm tra nhanh các đoạn truy hồi."
+        help="Bật khi chưa cấu hình GEMINI_API_KEY / GEMINI_API_KEYS hoặc muốn kiểm tra nhanh các đoạn truy hồi."
     )
 
     if runner.cfg["dataset"]["name"] == "vi_docs":
@@ -157,8 +160,15 @@ with tab_cmp:
 
 with tab_bench:
     tables = summary_tables(runner.cfg, group_by="type")
+    exp_res_dir = Path(runner.cfg["paths"]["results_dir"]) / runner.cfg["experiment"]
+    summary_md_path = exp_res_dir / "summary.md"
+    error_md_path = exp_res_dir / "error_analysis.md"
+
     if not tables["main"]:
-        st.info("Chưa có file kết quả trong `results/`. Hãy chạy `scripts/run_eval.py` trước.")
+        if summary_md_path.exists():
+            st.markdown(summary_md_path.read_text(encoding="utf-8"))
+        else:
+            st.info("Chưa có file kết quả trong `results/`. Hãy chạy `scripts/run_eval.py` trước.")
     else:
         st.subheader("1. Chất lượng truy hồi & câu trả lời")
         st.markdown(to_markdown(tables["main"], ["method", "n"] + MAIN_COLS + ["context_tokens", "retrieval_ms_p50", "generation_ms_p50"]))
@@ -167,3 +177,7 @@ with tab_bench:
         if tables["grouped"]:
             st.subheader("3. Phân tích theo loại câu hỏi")
             st.markdown(to_markdown(tables["grouped"], ["method", "type", "n", "em", "f1", "evidence_recall", "evidence_all"]))
+
+    if error_md_path.exists():
+        with st.expander("🔍 Phân tích lỗi chi tiết (error_analysis.md)"):
+            st.markdown(error_md_path.read_text(encoding="utf-8"))

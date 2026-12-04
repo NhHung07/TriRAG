@@ -1,0 +1,105 @@
+{
+  "git": "197f433",
+  "python": "3.13.16",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu_count": 2,
+  "torch": "2.14.1+cu130",
+  "cuda": "Tesla T4",
+  "config": {
+    "experiment": "repro_raptor_qasper",
+    "seed": 42,
+    "llm": {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "rpm": 14,
+      "thinking_budget": 0
+    },
+    "index_llm": {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "rpm": 14,
+      "thinking_budget": 0
+    },
+    "judge": null,
+    "embedding": {
+      "model": "BAAI/bge-m3",
+      "device": "auto",
+      "batch_size": 32,
+      "query_prefix": "",
+      "doc_prefix": "",
+      "max_seq_length": 512
+    },
+    "retrieval": {
+      "top_k": 5,
+      "context_token_budget": 2000,
+      "retrieve_k": 10
+    },
+    "generation": {
+      "prompt": "qa_paragraph",
+      "max_tokens": 128,
+      "temperature": 0.0
+    },
+    "methods": {
+      "bm25": {
+        "type": "bm25"
+      },
+      "dense": {
+        "type": "dense"
+      },
+      "hybrid": {
+        "type": "hybrid",
+        "candidates": 30,
+        "rrf_k": 60,
+        "weights": [
+          1.0,
+          1.2
+        ],
+        "rerank": true,
+        "rerank_pool": 15,
+        "reranker_model": "BAAI/bge-reranker-v2-m3"
+      },
+      "raptor": {
+        "type": "raptor",
+        "mode": "collapsed",
+        "leaf_tokens": 200,
+        "num_layers": 3,
+        "summarization_length": 150,
+        "reduction_dimension": 10,
+        "threshold": 0.1
+      },
+      "raptor_traversal": {
+        "type": "raptor",
+        "mode": "traversal",
+        "share_index_from": "raptor",
+        "branch_k": 3,
+        "leaf_tokens": 200,
+        "num_layers": 3,
+        "summarization_length": 150,
+        "reduction_dimension": 10,
+        "threshold": 0.1
+      },
+      "raptor_hybrid": {
+        "type": "raptor",
+        "mode": "hybrid_collapsed",
+        "share_index_from": "raptor",
+        "candidates": 30,
+        "rrf_k": 60,
+        "dense_weight": 1.0,
+        "bm25_weight": 0.7,
+        "min_leaf_items": 1,
+        "leaf_tokens": 200,
+        "num_layers": 3,
+        "summarization_length": 150,
+        "reduction_dimension": 10,
+        "threshold": 0.1
+      }
+    },
+    "dataset": {
+      "name": "qasper",
+      "path": "data/raw/qasper/qasper-dev-v0.3.json",
+      "n_papers": 15,
+      "max_questions": 100
+    },
+    "_config_path": "/content/colab_configs/repro_raptor_qasper.yaml"
+  }
+}

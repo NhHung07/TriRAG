@@ -1,23 +1,23 @@
 {
-  "git": "c6c473f",
-  "python": "3.11.18",
-  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
-  "cpu_count": 12,
-  "torch": "2.15.0+cu132",
-  "cuda": "NVIDIA GeForce RTX 2050",
+  "git": "88f051e",
+  "python": "3.13.16",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu_count": 2,
+  "torch": "2.14.1+cu130",
+  "cuda": "Tesla T4",
   "config": {
     "experiment": "hotpot_common",
     "seed": 42,
     "llm": {
       "provider": "gemini",
-      "model": "gemini-2.5-flash",
+      "model": "gemini-3.5-flash-lite",
       "rpm": 10,
       "thinking_budget": 0
     },
     "index_llm": {
       "provider": "gemini",
-      "model": "gemini-2.5-flash-lite",
-      "rpm": 15,
+      "model": "gemini-3.5-flash-lite",
+      "rpm": 12,
       "thinking_budget": 0
     },
     "judge": null,
@@ -69,6 +69,32 @@
         "reduction_dimension": 10,
         "threshold": 0.1
       },
+      "raptor_traversal": {
+        "type": "raptor",
+        "mode": "traversal",
+        "share_index_from": "raptor",
+        "branch_k": 3,
+        "leaf_tokens": 250,
+        "num_layers": 3,
+        "summarization_length": 150,
+        "reduction_dimension": 10,
+        "threshold": 0.1
+      },
+      "raptor_hybrid": {
+        "type": "raptor",
+        "mode": "hybrid_collapsed",
+        "share_index_from": "raptor",
+        "candidates": 30,
+        "rrf_k": 60,
+        "dense_weight": 1.0,
+        "bm25_weight": 0.7,
+        "min_leaf_items": 1,
+        "leaf_tokens": 250,
+        "num_layers": 3,
+        "summarization_length": 150,
+        "reduction_dimension": 10,
+        "threshold": 0.1
+      },
       "lightrag": {
         "type": "lightrag",
         "mode": "hybrid",
@@ -102,6 +128,6 @@
       "n_questions": 300,
       "stratify": "balanced"
     },
-    "_config_path": "configs/hotpot_common.yaml"
+    "_config_path": "/content/colab_configs/hotpot_common.yaml"
   }
 }
