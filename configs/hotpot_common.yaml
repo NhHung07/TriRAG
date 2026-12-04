@@ -11,13 +11,13 @@ dataset:
 llm:
   provider: gemini
   model: gemini-3.5-flash-lite
-  rpm: 14
+  rpm: 10
   thinking_budget: 0
 
 index_llm:
   provider: gemini
   model: gemini-3.5-flash-lite
-  rpm: 14
+  rpm: 12
   thinking_budget: 0
 
 embedding:

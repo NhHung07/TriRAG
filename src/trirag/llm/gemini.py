@@ -14,8 +14,6 @@ from .base import LLMBackend, LLMResponse, RateLimiter, RetryableError
 
 log = logging.getLogger(__name__)
 
-_RPD_MARKERS = ("perday", "per_day", "per day", "requests per day", "limit: 0")
-
 
 class QuotaExhaustedError(RuntimeError):
     """Tất cả API key Gemini khả dụng đều đã hết hạn mức ngày (RPD) hoặc bị từ chối."""
@@ -85,6 +83,8 @@ class GeminiBackend(LLMBackend):
         thinking_budget: int | None = 0,
         rpm: float | None = None,
         tpm: int | None = None,
+        cooldown_429: float = 62.0,
+        rpd_strikes: int = 3,
     ):
         from google import genai
 
@@ -96,6 +96,8 @@ class GeminiBackend(LLMBackend):
         self._allow_system = True
         self._allow_temperature = True
         self.manages_rate_limit = bool(rpm or tpm)
+        self.cooldown_429 = max(0.0, float(cooldown_429))
+        self.rpd_strikes = max(1, int(rpd_strikes))
         self._lock = threading.Lock()
         self._cursor = 0
         self._slots = [
@@ -199,7 +201,7 @@ class GeminiBackend(LLMBackend):
 
             tried.add(slot.index)
             if cooldown_wait > 0.0:
-                if cooldown_wait > 75.0:
+                if cooldown_wait > 95.0:
                     raise RetryableError(f"Key#{slot.index}({slot.masked}) đang cooldown {cooldown_wait:.1f}s")
                 time.sleep(cooldown_wait)
 
@@ -230,30 +232,35 @@ class GeminiBackend(LLMBackend):
                     continue
                 if code == 429:
                     msg = str(e).lower()
-                    is_rpd = any(marker in msg for marker in _RPD_MARKERS)
+                    retry_m = re.search(r"retry in ([0-9.]+)s", msg)
+                    parsed_delay = float(retry_m.group(1)) if retry_m else 0.0
                     with self._lock:
                         slot.consecutive_429 += 1
-                        if is_rpd or slot.consecutive_429 >= 4:
+                        strikes = slot.consecutive_429
+                        if strikes >= self.rpd_strikes:
                             slot.dead = True
-                            slot.dead_reason = "429 hết hạn mức RPD"
+                            slot.dead_reason = f"429 liên tiếp {strikes} lần (hết RPD)"
                             cooldown = 0.0
                         else:
-                            cooldown = min(20.0 * slot.consecutive_429, 65.0)
-                            slot.cooldown_until = time.monotonic() + cooldown
+                            cooldown = max(self.cooldown_429, parsed_delay + 2.0) if self.cooldown_429 > 0 else 0.0
+                            slot.cooldown_until = time.monotonic() + cooldown if cooldown > 0 else 0.0
                     last_err = e
                     last_retryable = str(e)[:200]
                     if slot.dead:
                         log.warning(
-                            "[Key#%d %s] hết hạn mức ngày (RPD) — chuyển sang khoá khác: %s",
+                            "[Key#%d %s] %s — chuyển sang khoá khác: %s",
                             slot.index,
                             slot.masked,
+                            slot.dead_reason,
                             str(e)[:160],
                         )
                     else:
                         log.warning(
-                            "[Key#%d %s] 429 tạm thời — cooldown %.0fs rồi chuyển khoá: %s",
+                            "[Key#%d %s] 429 tạm thời (lần %d/%d) — cooldown %.0fs rồi xoay sang khoá khác: %s",
                             slot.index,
                             slot.masked,
+                            strikes,
+                            self.rpd_strikes,
                             cooldown,
                             str(e)[:160],
                         )

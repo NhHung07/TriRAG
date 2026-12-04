@@ -129,7 +129,13 @@ def test_gemini_backend_rotates_3_keys_and_stops_on_all_rpd_exhausted(monkeypatc
         return SimpleNamespace(models=_FakeModels())
 
     monkeypatch.setattr(genai, "Client", _fake_client)
-    backend = GeminiBackend("gemini-3.5-flash-lite", api_key=["key-1", "key-2", "key-3"], rpm=60)
+    backend = GeminiBackend(
+        "gemini-3.5-flash-lite",
+        api_key=["key-1", "key-2", "key-3"],
+        rpm=60,
+        cooldown_429=0.0,
+        rpd_strikes=1,
+    )
     resp = backend.complete("Hello", system="Be concise", temperature=0.0, max_tokens=16)
     assert resp.text == "OK"
     assert call_log == ["key-1", "key-2", "key-3"]
@@ -137,7 +143,36 @@ def test_gemini_backend_rotates_3_keys_and_stops_on_all_rpd_exhausted(monkeypatc
     assert backend._slots[1].dead and "RPD" in (backend._slots[1].dead_reason or "")
     assert not backend._slots[2].dead
 
-    # Khi khoá cuối cùng cũng hết hạn mức ngày (429 PerDay) -> CachedLLM phải dừng ngay, không sleep/retry 8 lần
+    # Khi rpd_strikes=3: lần 429 đầu tiên chỉ đặt cooldown chứ KHÔNG khai tử oan key (chạm RPM phút)
+    def _rpm_then_ok_client(api_key: str):
+        class _FakeModels:
+            def generate_content(self, *, model, contents, config):
+                call_log.append(f"rpm:{api_key}")
+                if api_key == "key-rpm":
+                    raise errors.ClientError(
+                        429,
+                        {"error": {"message": "Quota exceeded for metric PerDay/PerMinute, please retry in 12s"}},
+                    )
+                return SimpleNamespace(
+                    text="OK2",
+                    usage_metadata=SimpleNamespace(prompt_token_count=3, candidates_token_count=1),
+                )
+
+        return SimpleNamespace(models=_FakeModels())
+
+    monkeypatch.setattr(genai, "Client", _rpm_then_ok_client)
+    rpm_backend = GeminiBackend(
+        "gemini-3.5-flash-lite",
+        api_key=["key-rpm", "key-ok"],
+        cooldown_429=62.0,
+        rpd_strikes=3,
+    )
+    assert rpm_backend.complete("Hi", system=None, temperature=0.0, max_tokens=16).text == "OK2"
+    assert not rpm_backend._slots[0].dead
+    assert rpm_backend._slots[0].consecutive_429 == 1
+    assert rpm_backend._slots[0].cooldown_until > 0.0
+
+    # Khi key chạm 429 liên tiếp đủ rpd_strikes=3 lần mới bị đánh dấu dead, và tất cả dead -> QuotaExhaustedError
     def _all_rpd_client(api_key: str):
         class _FakeModels:
             def generate_content(self, *, model, contents, config):
@@ -147,8 +182,16 @@ def test_gemini_backend_rotates_3_keys_and_stops_on_all_rpd_exhausted(monkeypatc
         return SimpleNamespace(models=_FakeModels())
 
     monkeypatch.setattr(genai, "Client", _all_rpd_client)
-    exhausted_backend = GeminiBackend("gemini-3.5-flash-lite", api_key=["key-a", "key-b", "key-c"])
+    exhausted_backend = GeminiBackend(
+        "gemini-3.5-flash-lite",
+        api_key=["key-a", "key-b", "key-c"],
+        cooldown_429=0.0,
+        rpd_strikes=3,
+    )
     cached_llm = CachedLLM(exhausted_backend, SQLiteCache(tmp_path / "llm.sqlite"), max_retries=5)
     with pytest.raises(QuotaExhaustedError):
         cached_llm.generate("Trigger", system=None, temperature=0.0, max_tokens=16)
-    assert call_log[-3:] == ["exhaust:key-a", "exhaust:key-b", "exhaust:key-c"]
+    assert all(s.dead for s in exhausted_backend._slots)
+    assert call_log.count("exhaust:key-a") == 3
+    assert call_log.count("exhaust:key-b") == 3
+    assert call_log.count("exhaust:key-c") == 3
