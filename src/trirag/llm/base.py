@@ -87,23 +87,35 @@ class RateLimiter:
         self._tok_window: deque[tuple[float, int]] = deque()
         self._tok_sum = 0
 
+    def _compute_wait_locked(self, now: float, est_tokens: int) -> float:
+        sleep_for = 0.0
+        if self.tpm:
+            cutoff = now - 60.5
+            while self._tok_window and self._tok_window[0][0] <= cutoff:
+                _, old_tok = self._tok_window.popleft()
+                self._tok_sum -= old_tok
+            if self._tok_window and self._tok_sum + est_tokens > self.tpm:
+                sleep_for = max(sleep_for, self._tok_window[0][0] + 60.5 - now)
+        if self.interval and self._next > now:
+            sleep_for = max(sleep_for, self._next - now)
+        return max(0.0, sleep_for)
+
+    def ready_in(self, est_tokens: int = 0) -> float:
+        """Số giây cần chờ trước khi request tiếp theo có thể đi (0.0 nếu sẵn sàng ngay)."""
+        if not self.interval and not self.tpm:
+            return 0.0
+        est_tokens = max(0, int(est_tokens))
+        with self._lock:
+            return self._compute_wait_locked(time.monotonic(), est_tokens)
+
     def wait(self, est_tokens: int = 0) -> None:
         if not self.interval and not self.tpm:
             return
         est_tokens = max(0, int(est_tokens))
         while True:
-            sleep_for = 0.0
             with self._lock:
                 now = time.monotonic()
-                if self.tpm:
-                    cutoff = now - 60.5
-                    while self._tok_window and self._tok_window[0][0] <= cutoff:
-                        _, old_tok = self._tok_window.popleft()
-                        self._tok_sum -= old_tok
-                    if self._tok_window and self._tok_sum + est_tokens > self.tpm:
-                        sleep_for = max(sleep_for, self._tok_window[0][0] + 60.5 - now)
-                if sleep_for <= 0.0 and self.interval and self._next > now:
-                    sleep_for = self._next - now
+                sleep_for = self._compute_wait_locked(now, est_tokens)
                 if sleep_for <= 0.0:
                     if self.interval:
                         self._next = now + self.interval

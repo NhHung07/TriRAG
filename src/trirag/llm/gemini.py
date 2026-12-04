@@ -1,34 +1,143 @@
-"""Backend Gemini (SDK ``google-genai``) với tự thích ứng khi model không hỗ trợ một số tham số."""
+"""Backend Gemini (SDK ``google-genai``) hỗ trợ xoay vòng nhiều API key, rate-limit theo từng khoá và tự thích ứng tham số."""
 
 from __future__ import annotations
 
 import logging
 import os
+import re
+import threading
+import time
+from dataclasses import dataclass
+from typing import Any
 
-from .base import LLMBackend, LLMResponse, RetryableError
+from .base import LLMBackend, LLMResponse, RateLimiter, RetryableError
 
 log = logging.getLogger(__name__)
 
+_RPD_MARKERS = ("perday", "per_day", "per day", "requests per day", "limit: 0")
+
+
+class QuotaExhaustedError(RuntimeError):
+    """Tất cả API key Gemini khả dụng đều đã hết hạn mức ngày (RPD) hoặc bị từ chối."""
+
+
+def _split_keys(raw: str) -> list[str]:
+    return [tok.strip() for tok in re.split(r"[\s,;]+", raw.strip()) if tok.strip()]
+
+
+def collect_gemini_keys(api_key: str | list[str] | None = None) -> list[str]:
+    """Thu thập và khử trùng danh sách Gemini API key theo thứ tự ưu tiên."""
+    raw_items: list[str] = []
+    if api_key is not None:
+        if isinstance(api_key, (list, tuple, set)):
+            for item in api_key:
+                raw_items.extend(_split_keys(str(item)))
+        else:
+            raw_items.extend(_split_keys(str(api_key)))
+    else:
+        for env_name in ("GEMINI_API_KEYS", "GEMINI_API_KEY"):
+            val = os.environ.get(env_name, "")
+            if val.strip():
+                raw_items.extend(_split_keys(val))
+
+        numbered: list[tuple[int, str]] = []
+        for env_name, val in os.environ.items():
+            m = re.fullmatch(r"GEMINI_API_KEY_(\d+)", env_name)
+            if m and val and val.strip():
+                numbered.append((int(m.group(1)), val))
+        for _, val in sorted(numbered, key=lambda x: x[0]):
+            raw_items.extend(_split_keys(val))
+
+        for env_name in ("GOOGLE_API_KEYS", "GOOGLE_API_KEY"):
+            val = os.environ.get(env_name, "")
+            if val.strip():
+                raw_items.extend(_split_keys(val))
+
+    keys = list(dict.fromkeys(raw_items))
+    if not keys:
+        raise RuntimeError("Thiếu GEMINI_API_KEY / GEMINI_API_KEYS (đặt trong file .env hoặc Colab Secrets).")
+    return keys
+
+
+def _mask_key(key: str) -> str:
+    if len(key) <= 10:
+        return f"{key[:2]}***"
+    return f"{key[:6]}...{key[-4:]}"
+
+
+@dataclass
+class _KeySlot:
+    index: int
+    masked: str
+    client: Any
+    limiter: RateLimiter
+    cooldown_until: float = 0.0
+    dead: bool = False
+    dead_reason: str | None = None
+    consecutive_429: int = 0
+
 
 class GeminiBackend(LLMBackend):
-    def __init__(self, model: str, api_key: str | None = None, thinking_budget: int | None = 0):
+    def __init__(
+        self,
+        model: str,
+        api_key: str | list[str] | None = None,
+        thinking_budget: int | None = 0,
+        rpm: float | None = None,
+        tpm: int | None = None,
+    ):
         from google import genai
 
-        api_key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-        if not api_key:
-            raise RuntimeError("Thiếu GEMINI_API_KEY (đặt trong file .env hoặc Colab Secrets).")
+        keys = collect_gemini_keys(api_key)
         self.model = model
         self.thinking_budget = thinking_budget
         # `thinking_budget` chỉ dành cho họ Gemini 2.5; Gemini 3.x+ dùng `thinking_level` hoặc mặc định
         self._allow_thinking = thinking_budget is not None and "2.5" in model
         self._allow_system = True
         self._allow_temperature = True
-        self._client = genai.Client(api_key=api_key)
+        self.manages_rate_limit = bool(rpm or tpm)
+        self._lock = threading.Lock()
+        self._cursor = 0
+        self._slots = [
+            _KeySlot(
+                index=i,
+                masked=_mask_key(k),
+                client=genai.Client(api_key=k),
+                limiter=RateLimiter(rpm, tpm=tpm),
+            )
+            for i, k in enumerate(keys, start=1)
+        ]
 
-    def complete(self, prompt, *, system, temperature, max_tokens) -> LLMResponse:
+    def _pick_slot(self, est_tokens: int, exclude: set[int]) -> tuple[_KeySlot | None, float, list[_KeySlot]]:
+        with self._lock:
+            alive = [s for s in self._slots if not s.dead]
+            if not alive:
+                return None, 0.0, []
+            n = len(self._slots)
+            ordered = [self._slots[(self._cursor + off) % n] for off in range(n)]
+            candidates = [s for s in ordered if not s.dead and s.index not in exclude]
+            if not candidates:
+                return None, 0.0, alive
+            now = time.monotonic()
+            best = min(
+                candidates,
+                key=lambda s: max(0.0, s.cooldown_until - now) + s.limiter.ready_in(est_tokens),
+            )
+            self._cursor = best.index % n
+            cooldown_wait = max(0.0, best.cooldown_until - now)
+            return best, cooldown_wait, alive
+
+    def _call_slot(
+        self,
+        slot: _KeySlot,
+        prompt: str,
+        *,
+        system: str | None,
+        temperature: float,
+        max_tokens: int,
+    ):
         from google.genai import errors, types
 
-        resp = None
         for _ in range(4):
             cfg: dict = {"max_output_tokens": max_tokens}
             contents = prompt
@@ -42,16 +151,12 @@ class GeminiBackend(LLMBackend):
             if self._allow_thinking and self.thinking_budget is not None:
                 cfg["thinking_config"] = types.ThinkingConfig(thinking_budget=self.thinking_budget)
             try:
-                resp = self._client.models.generate_content(
+                return slot.client.models.generate_content(
                     model=self.model, contents=contents, config=types.GenerateContentConfig(**cfg)
                 )
-                break
             except errors.ClientError as e:  # 4xx
-                code = getattr(e, "code", None)
-                if code in (408, 429):
-                    raise RetryableError(str(e)[:200]) from e
-                msg = str(e).lower()
-                if code == 400:
+                if getattr(e, "code", None) == 400:
+                    msg = str(e).lower()
                     if self._allow_thinking and ("thinking" in msg or "invalid argument" in msg):
                         log.info("[%s] tắt thinking_config do model không hỗ trợ", self.model)
                         self._allow_thinking = False
@@ -67,12 +172,112 @@ class GeminiBackend(LLMBackend):
                         self._allow_temperature = False
                         continue
                 raise
-            except errors.ServerError as e:  # 5xx
-                raise RetryableError(str(e)[:200]) from e
-            except (TimeoutError, ConnectionError) as e:
-                raise RetryableError(str(e)) from e
+        raise RuntimeError(f"[{self.model}] Không thể thích ứng tham số cho GenerateContentConfig")
 
-        assert resp is not None
+    def complete(self, prompt, *, system, temperature, max_tokens) -> LLMResponse:
+        from google.genai import errors
+
+        est_tokens = max(1, (len(prompt) + len(system or "")) // 4) + max(1, max_tokens // 4)
+        tried: set[int] = set()
+        last_err: Exception | None = None
+        last_retryable: str | None = None
+
+        while True:
+            slot, cooldown_wait, alive = self._pick_slot(est_tokens, tried)
+            if not alive:
+                if len(self._slots) == 1 and last_err is not None and not (
+                    isinstance(last_err, errors.ClientError) and getattr(last_err, "code", None) == 429
+                ):
+                    raise last_err
+                summary = "; ".join(f"Key#{s.index}({s.masked}): {s.dead_reason or 'dead'}" for s in self._slots)
+                raise QuotaExhaustedError(
+                    f"Tất cả {len(self._slots)} API key Gemini đều đã hết hạn mức hoặc bị từ chối ({summary}). "
+                    "Hãy thêm GEMINI_API_KEY_<N> mới rồi chạy lại để tiếp tục (resume)."
+                )
+            if slot is None:
+                raise RetryableError(last_retryable or "Tất cả API key khả dụng đều gặp lỗi tạm thời")
+
+            tried.add(slot.index)
+            if cooldown_wait > 0.0:
+                if cooldown_wait > 75.0:
+                    raise RetryableError(f"Key#{slot.index}({slot.masked}) đang cooldown {cooldown_wait:.1f}s")
+                time.sleep(cooldown_wait)
+
+            slot.limiter.wait(est_tokens)
+            try:
+                resp = self._call_slot(
+                    slot, prompt, system=system, temperature=temperature, max_tokens=max_tokens
+                )
+                with self._lock:
+                    slot.consecutive_429 = 0
+                break
+            except errors.ClientError as e:
+                code = getattr(e, "code", None)
+                if code in (401, 403, 404):
+                    with self._lock:
+                        slot.dead = True
+                        slot.dead_reason = f"HTTP {code}"
+                    last_err = e
+                    log.warning(
+                        "[Key#%d %s] lỗi HTTP %s (%s) — ngưng dùng khoá này",
+                        slot.index,
+                        slot.masked,
+                        code,
+                        str(e)[:160],
+                    )
+                    if len(self._slots) == 1:
+                        raise
+                    continue
+                if code == 429:
+                    msg = str(e).lower()
+                    is_rpd = any(marker in msg for marker in _RPD_MARKERS)
+                    with self._lock:
+                        slot.consecutive_429 += 1
+                        if is_rpd or slot.consecutive_429 >= 4:
+                            slot.dead = True
+                            slot.dead_reason = "429 hết hạn mức RPD"
+                            cooldown = 0.0
+                        else:
+                            cooldown = min(20.0 * slot.consecutive_429, 65.0)
+                            slot.cooldown_until = time.monotonic() + cooldown
+                    last_err = e
+                    last_retryable = str(e)[:200]
+                    if slot.dead:
+                        log.warning(
+                            "[Key#%d %s] hết hạn mức ngày (RPD) — chuyển sang khoá khác: %s",
+                            slot.index,
+                            slot.masked,
+                            str(e)[:160],
+                        )
+                    else:
+                        log.warning(
+                            "[Key#%d %s] 429 tạm thời — cooldown %.0fs rồi chuyển khoá: %s",
+                            slot.index,
+                            slot.masked,
+                            cooldown,
+                            str(e)[:160],
+                        )
+                    continue
+                if code == 408:
+                    with self._lock:
+                        slot.cooldown_until = max(slot.cooldown_until, time.monotonic() + 5.0)
+                    last_retryable = str(e)[:200]
+                    log.warning("[Key#%d %s] lỗi HTTP 408 — chuyển khoá/thử lại", slot.index, slot.masked)
+                    continue
+                raise
+            except errors.ServerError as e:
+                with self._lock:
+                    slot.cooldown_until = max(slot.cooldown_until, time.monotonic() + 5.0)
+                last_retryable = str(e)[:200]
+                log.warning("[Key#%d %s] lỗi server (%s) — chuyển khoá/thử lại", slot.index, slot.masked, str(e)[:120])
+                continue
+            except (TimeoutError, ConnectionError) as e:
+                with self._lock:
+                    slot.cooldown_until = max(slot.cooldown_until, time.monotonic() + 5.0)
+                last_retryable = str(e)[:200]
+                log.warning("[Key#%d %s] lỗi kết nối (%s) — chuyển khoá/thử lại", slot.index, slot.masked, str(e)[:120])
+                continue
+
         usage = getattr(resp, "usage_metadata", None)
         try:
             text = resp.text or ""

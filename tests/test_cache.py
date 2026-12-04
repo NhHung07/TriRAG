@@ -5,9 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from trirag.llm.base import CachedLLM, RateLimiter, SQLiteCache, UsageTracker
 from trirag.llm.fake import FakeBackend
-from trirag.llm.gemini import GeminiBackend
+from trirag.llm.gemini import GeminiBackend, QuotaExhaustedError, collect_gemini_keys
 
 
 def test_sqlite_cache_deduplicates_calls(tmp_path: Path):
@@ -91,3 +93,62 @@ def test_gemini_backend_skips_thinking_budget_on_gemini3_and_handles_generic_400
     assert resp.text == "OK"
     assert len(calls) == 2
     assert "thinking_config" not in calls[0]
+
+
+def test_collect_gemini_keys_dedup_and_order(monkeypatch):
+    for var in ("GEMINI_API_KEYS", "GEMINI_API_KEY", "GOOGLE_API_KEYS", "GOOGLE_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY_10"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("GEMINI_API_KEYS", "key-a, key-b; key-a")
+    monkeypatch.setenv("GEMINI_API_KEY", "key-main")
+    monkeypatch.setenv("GEMINI_API_KEY_10", "key-10")
+    monkeypatch.setenv("GEMINI_API_KEY_2", "key-2")
+    monkeypatch.setenv("GEMINI_API_KEY_1", "key-b")
+    keys = collect_gemini_keys()
+    assert keys == ["key-a", "key-b", "key-main", "key-2", "key-10"]
+
+
+def test_gemini_backend_rotates_3_keys_and_stops_on_all_rpd_exhausted(monkeypatch, tmp_path: Path):
+    import google.genai as genai
+    from google.genai import errors
+
+    call_log: list[str] = []
+
+    def _fake_client(api_key: str):
+        class _FakeModels:
+            def generate_content(self, *, model, contents, config):
+                call_log.append(api_key)
+                if api_key == "key-1":
+                    raise errors.ClientError(404, {"error": {"message": "This model is no longer available to new users"}})
+                if api_key == "key-2":
+                    raise errors.ClientError(429, {"error": {"message": "Quota exceeded for Requests per day (PerDay)"}})
+                return SimpleNamespace(
+                    text="OK",
+                    usage_metadata=SimpleNamespace(prompt_token_count=4, candidates_token_count=1),
+                )
+
+        return SimpleNamespace(models=_FakeModels())
+
+    monkeypatch.setattr(genai, "Client", _fake_client)
+    backend = GeminiBackend("gemini-3.5-flash-lite", api_key=["key-1", "key-2", "key-3"], rpm=60)
+    resp = backend.complete("Hello", system="Be concise", temperature=0.0, max_tokens=16)
+    assert resp.text == "OK"
+    assert call_log == ["key-1", "key-2", "key-3"]
+    assert backend._slots[0].dead and backend._slots[0].dead_reason == "HTTP 404"
+    assert backend._slots[1].dead and "RPD" in (backend._slots[1].dead_reason or "")
+    assert not backend._slots[2].dead
+
+    # Khi khoá cuối cùng cũng hết hạn mức ngày (429 PerDay) -> CachedLLM phải dừng ngay, không sleep/retry 8 lần
+    def _all_rpd_client(api_key: str):
+        class _FakeModels:
+            def generate_content(self, *, model, contents, config):
+                call_log.append(f"exhaust:{api_key}")
+                raise errors.ClientError(429, {"error": {"message": "GenerateRequestsPerDayPerProjectPerModel PerDay"}})
+
+        return SimpleNamespace(models=_FakeModels())
+
+    monkeypatch.setattr(genai, "Client", _all_rpd_client)
+    exhausted_backend = GeminiBackend("gemini-3.5-flash-lite", api_key=["key-a", "key-b", "key-c"])
+    cached_llm = CachedLLM(exhausted_backend, SQLiteCache(tmp_path / "llm.sqlite"), max_retries=5)
+    with pytest.raises(QuotaExhaustedError):
+        cached_llm.generate("Trigger", system=None, temperature=0.0, max_tokens=16)
+    assert call_log[-3:] == ["exhaust:key-a", "exhaust:key-b", "exhaust:key-c"]

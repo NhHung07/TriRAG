@@ -10,14 +10,14 @@ dataset:
 
 llm:
   provider: gemini
-  model: gemini-2.5-flash
-  rpm: 10
+  model: gemini-3.5-flash-lite
+  rpm: 14
   thinking_budget: 0
 
 index_llm:
   provider: gemini
-  model: gemini-2.5-flash-lite
-  rpm: 15
+  model: gemini-3.5-flash-lite
+  rpm: 14
   thinking_budget: 0
 
 embedding:
@@ -58,6 +58,32 @@ methods:
   raptor:
     type: raptor
     mode: collapsed
+    leaf_tokens: 250
+    num_layers: 3
+    summarization_length: 150
+    reduction_dimension: 10
+    threshold: 0.1
+
+  raptor_traversal:
+    type: raptor
+    mode: traversal
+    share_index_from: raptor
+    branch_k: 3
+    leaf_tokens: 250
+    num_layers: 3
+    summarization_length: 150
+    reduction_dimension: 10
+    threshold: 0.1
+
+  raptor_hybrid:
+    type: raptor
+    mode: hybrid_collapsed
+    share_index_from: raptor
+    candidates: 30
+    rrf_k: 60
+    dense_weight: 1.0
+    bm25_weight: 0.7
+    min_leaf_items: 1
     leaf_tokens: 250
     num_layers: 3
     summarization_length: 150

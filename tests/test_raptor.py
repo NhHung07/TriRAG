@@ -170,7 +170,7 @@ def test_raptor_edge_cases_and_safe_clustering(tmp_path: Path):
     assert len(nodes) == 12 and issubclass(RAPTOR_Clustering, object)
 
 
-def test_load_qasper_evidence_coverage_and_runner_offline(tmp_path: Path):
+def test_load_qasper_evidence_coverage_and_runner_offline(tmp_path: Path, monkeypatch):
     raw = {
         "2401.00001": {
             "title": "Sample NLP Paper",
@@ -299,8 +299,22 @@ def test_load_qasper_evidence_coverage_and_runner_offline(tmp_path: Path):
     # raptor_traversal không gọi index_llm thêm lần nào vì dùng retrieval_only=True + share_index_from=raptor
     assert backend.calls == calls_before_trav
 
-    # Nâng cấp từng phần từ retrieval_only -> QA (--limit 1) không làm mất các dòng retrieval_only còn lại
+    # Nâng cấp từng phần từ retrieval_only -> QA (--limit 1) tái sử dụng context đã lưu, KHÔNG gọi lại retriever
+    def _should_not_retrieve(*_args, **_kwargs):
+        raise AssertionError("Không được gọi get_retriever khi ngữ cảnh đã có sẵn trong file JSONL")
+
+    monkeypatch.setattr(runner, "get_retriever", _should_not_retrieve)
     runner.run("raptor_traversal", limit=1, retrieval_only=False)
     rows = list(read_jsonl(out_trav))
     assert len(rows) == 3
     assert sum(1 for r in rows if "prediction" in r) == 1
+    pred_row = next(r for r in rows if "prediction" in r)
+    assert pred_row["gen_model"] == comp.answer_llm.model
+
+    # Kiểm tra load_results bỏ qua file xung đột Drive FUSE dạng `... (1).jsonl` và khử trùng theo qid
+    from trirag.eval.summary import load_results
+
+    (runner.results_dir / "raptor_traversal (1).jsonl").write_text(out_trav.read_text(encoding="utf-8"), encoding="utf-8")
+    loaded = load_results(runner.results_dir)
+    assert "raptor_traversal (1)" not in loaded
+    assert len(loaded["raptor_traversal"]) == 3

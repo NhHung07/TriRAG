@@ -22,7 +22,12 @@ def make_backend(spec: dict) -> LLMBackend:
     if provider == "gemini":
         from .gemini import GeminiBackend
 
-        return GeminiBackend(spec["model"], thinking_budget=spec.get("thinking_budget", 0))
+        return GeminiBackend(
+            spec["model"],
+            thinking_budget=spec.get("thinking_budget", 0),
+            rpm=spec.get("rpm"),
+            tpm=spec.get("tpm"),
+        )
     if provider in ("openai", "openai_compat"):
         from .openai_compat import OpenAICompatBackend
 
@@ -42,11 +47,12 @@ def make_backend(spec: dict) -> LLMBackend:
 def make_llm(spec: dict, cache_dir: str | Path, default_tag: str) -> CachedLLM:
     backend = make_backend(spec)
     cache = _cache(Path(cache_dir) / "llm_cache.sqlite") if spec.get("cache", True) else None
+    managed = getattr(backend, "manages_rate_limit", False)
     return CachedLLM(
         backend,
         cache,
-        rpm=spec.get("rpm"),
-        tpm=spec.get("tpm"),
+        rpm=None if managed else spec.get("rpm"),
+        tpm=None if managed else spec.get("tpm"),
         max_retries=spec.get("max_retries", 8),
         tracker=TRACKER,
         default_tag=default_tag,
