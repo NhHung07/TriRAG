@@ -8,6 +8,7 @@ dùng chung LLM + prompt + ngân sách token cho tất cả phương pháp.
 from __future__ import annotations
 
 import logging
+import json
 import time
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field
@@ -16,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from ..data.schema import Document
-from ..utils import read_json, write_json
+from ..utils import read_json, write_json, sha256
 
 log = logging.getLogger(__name__)
 
@@ -111,9 +112,44 @@ class Retriever(ABC):
     def llm_tag(self) -> str:
         return f"index:{self.name}"
 
+    def fingerprint(self, docs: list[Document]) -> str:
+        spec = {"schema": 2, "type": self.type_name, "params": self.params,
+                "docs": [d.to_dict() for d in docs]}
+        if self.type_name == "bm25":
+            spec["params"] = {"k1": self.params.get("k1", 1.5), "b": self.params.get("b", 0.75)}
+        if self.type_name == "ircot":
+            spec["llm"] = self.c.cfg.get("llm", {})
+        if self.type_name != "bm25":
+            spec["embedding"] = {**self.c.cfg.get("embedding", {}), "model": self.c.embedder.name}
+        if self.type_name in {"raptor", "lightrag", "sgrag"}:
+            spec["index_llm"] = self.c.cfg.get("index_llm", {})
+        return sha256(json.dumps(spec, ensure_ascii=False, sort_keys=True))
+
+    def ensure_index(self, docs: list[Document], index_dir: Path | None = None, *, rebuild: bool = False) -> dict:
+        """Load compatible indexes once; simple retrievers share content-addressed storage."""
+        fingerprint = self.fingerprint(docs)
+        if index_dir is None:
+            root = Path(self.c.cfg["paths"]["index_dir"])
+            index_dir = root / "_shared" / self.type_name / fingerprint
+        if not rebuild and getattr(self, "_loaded_fingerprint", None) == fingerprint and self.index_dir == index_dir:
+            return self.index_stats()
+        if self.is_built(index_dir) and not rebuild:
+            stats = read_json(index_dir / "index_stats.json")
+            if stats.get("fingerprint") != fingerprint:
+                if self.type_name not in {"hybrid", "ircot"}:
+                    raise ValueError(f"Index configuration or corpus changed at {index_dir}; use a new index directory")
+                stats = self.build_index(docs, index_dir)
+            else:
+                self.load(index_dir)
+        else:
+            stats = self.build_index(docs, index_dir)
+        self._loaded_fingerprint = fingerprint
+        return stats
+
     def build_index(self, docs: list[Document], index_dir: str | Path) -> dict:
         index_dir = Path(index_dir)
         index_dir.mkdir(parents=True, exist_ok=True)
+        (index_dir / "DONE").unlink(missing_ok=True)
         self.index_dir = index_dir
         from ..llm import TRACKER
 
@@ -131,6 +167,7 @@ class Retriever(ABC):
             "llm": llm,
             "index_size_mb": round(_dir_size(index_dir) / 1e6, 2),
             "params": self.params,
+            "fingerprint": self.fingerprint(docs),
             **extra,
         }
         write_json(index_dir / "index_stats.json", stats)

@@ -121,7 +121,7 @@ class SentenceTransformerEmbedder(Embedder):
             return np.zeros((0, self.dim), dtype=np.float32)
         prefix = self.query_prefix if is_query else self.doc_prefix
         inputs = [prefix + t for t in texts]
-        keys = [sha256(f"{self.name}\x1f{s}") for s in inputs]
+        keys = [sha256(f"{self.name}\x1f{self.max_seq_length}\x1f{s}") for s in inputs]
         cached = self._cache.get_many(keys) if self._cache else {}
         missing = [i for i, k in enumerate(keys) if k not in cached]
         if missing:

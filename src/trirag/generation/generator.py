@@ -18,6 +18,7 @@ class PackedContext:
     items: list[RetrievedItem]  # các item thực sự nằm trong ngữ cảnh (theo thứ tự)
     n_tokens: int
     doc_ids: list[str] = field(default_factory=list)
+    sentence_ids: list[list] = field(default_factory=list)
 
 
 def format_item(i: int, it: RetrievedItem) -> str:
@@ -35,6 +36,7 @@ def pack_context(items: list[RetrievedItem], budget_tokens: int) -> PackedContex
     parts: list[str] = []
     used: list[RetrievedItem] = []
     total = 0
+    sentence_ids = []
     for it in items:
         block = format_item(len(used) + 1, it)
         n = count_tokens(block) + 2
@@ -49,7 +51,18 @@ def pack_context(items: list[RetrievedItem], budget_tokens: int) -> PackedContex
         used.append(it)
         total += n
     doc_ids = list(dict.fromkeys(d for it in used for d in it.source_doc_ids))
-    return PackedContext("\n\n".join(parts), used, total, doc_ids)
+    for i, (it, visible) in enumerate(zip(used, parts)):
+        # Only exact source text supplies sentence evidence; summaries carry document lineage.
+        if it.kind != "chunk":
+            continue
+        text_start = len(format_item(i + 1, it)) - len(it.text.strip())
+        visible_end = max(0, len(visible) - text_start)
+        for sent in it.meta.get("sentences", []):
+            exact = it.text[sent["start"]:sent["end"]] == sent["text"]
+            if exact and sent["text"].strip() and sent["end"] <= visible_end:
+                if sent["sentence_id"] not in sentence_ids:
+                    sentence_ids.append(sent["sentence_id"])
+    return PackedContext("\n\n".join(parts), used, total, doc_ids, sentence_ids)
 
 
 @dataclass

@@ -14,7 +14,7 @@
 Mọi phương pháp truy hồi đều cài đặt chung giao diện [`Retriever`](src/trirag/retrievers/base.py) và chỉ trả về **ngữ cảnh đã truy hồi** (`list[RetrievedItem]` kèm `source_doc_ids` truy vết về tài liệu gốc). Việc đóng gói ngữ cảnh theo ngân sách cố định (`context_token_budget = 2000` tokens) và gọi LLM sinh câu trả lời do [`Generator`](src/trirag/generation/generator.py) dùng chung đảm nhận:
 
 - **Cùng mô hình embedding đa ngữ chạy local**: `BAAI/bge-m3` (có cache vector SQLite tại `.cache/`).
-- **Cùng mô hình sinh & prompt**: Gemini (`gemini-2.5-flash` cho sinh câu trả lời, `gemini-2.5-flash-lite` cho lập chỉ mục) đi qua [`CachedLLM`](src/trirag/llm/base.py) có cache SQLite, giới hạn tốc độ RPM (token bucket), retry/backoff tự động và bộ đếm token/lời gọi.
+- **Cùng mô hình sinh & prompt**: Thực nghiệm HotpotQA dùng `gemini-3.5-flash-lite` cho cả sinh câu trả lời và lập chỉ mục. Các lời gọi đi qua [`CachedLLM`](src/trirag/llm/base.py), có cache SQLite, giới hạn số yêu cầu mỗi phút, retry/backoff và thống kê token.
 - **Cùng bộ độ đo**:
   - *Truy hồi (quy về ID tài liệu nguồn)*: `Evidence Recall`, `All-Evidence Recall` (đủ toàn bộ tài liệu vàng cho câu hỏi multi-hop), `Recall@k`, `MRR`, `nDCG@k`.
   - *Câu trả lời*: `Exact Match (EM)`, `Token-level F1` (theo chuẩn chính thức của HotpotQA), và `Win-rate` chấm cặp bằng `LLM-as-a-Judge` (đảo thứ tự A/B 2 lượt để khử thiên lệch vị trí).
@@ -122,3 +122,31 @@ cp .env.example .env
 .venv/bin/python scripts/prepare_data.py --config configs/demo_vi.yaml
 .venv/bin/streamlit run app/streamlit_app.py
 ```
+
+
+### Kho HotpotQA chung và baseline
+
+Cấu hình `configs/hotpot_baseline.yaml` giữ mẫu 300 câu và 2.956 đoạn nguồn.
+`data/processed/hotpot_shared/manifest.json` khóa danh sách QID, ID tài liệu và checksum.
+Mỗi tài liệu giữ các câu gốc trong `meta.sentences`, với ID dạng `[doc_id, sentence_index]`
+và offsets trên văn bản. Câu hỏi giữ `gold_sentence_ids` để đánh giá về sau.
+Những cấu hình RAPTOR, LightRAG và SG-RAG có thể đặt
+`dataset.processed_path: data/processed/hotpot_shared` để nạp đúng kho này.
+
+```powershell
+uv run python scripts/prepare_data.py --config configs/hotpot_baseline.yaml --no-download
+uv run --extra ml python scripts/build_index.py --config configs/hotpot_baseline.yaml
+uv run --group dev python -m pytest tests/test_shared_baselines.py -q
+```
+
+Chỉ mục BM25 và Dense được lưu theo fingerprint dưới `indexes/_shared`.
+Hybrid dùng lại hai chỉ mục này, hợp nhất ứng viên bằng RRF rồi chấm lại bằng
+`BAAI/bge-reranker-v2-m3`. IRCoT-Dense dùng cùng chỉ mục Dense, tối đa 5 lượt truy hồi.
+Gemini sinh một câu dẫn hướng ở mỗi bước, trả JSON `sentence` và `done`.
+Đây là IRCoT thích nghi với Gemini, prompt và ngân sách context của dự án.
+Bộ sinh đáp án cuối chỉ nhận bằng chứng nguồn. Trace và token của các bước trung gian
+được ghi trong `retrieval_extra` khi chạy hỏi đáp.
+
+Lập chỉ mục hoạt động độc lập với chạy đánh giá. Có thể gọi lại lệnh build để nạp chỉ mục
+đã có mà không mã hóa lại kho. Khi thay đổi kho đã khóa, dùng một `processed_path` mới.
+Các kiểm thử chức năng dùng LLM và reranker giả lập, không cần khóa Gemini.

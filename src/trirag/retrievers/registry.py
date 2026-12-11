@@ -13,11 +13,13 @@ def _registry() -> dict[str, type[Retriever]]:
     from .bm25 import BM25Retriever
     from .dense import DenseRetriever
     from .hybrid import HybridRetriever
+    from .ircot import IRCoTRetriever
 
     reg: dict[str, type[Retriever]] = {
         "bm25": BM25Retriever,
         "dense": DenseRetriever,
         "hybrid": HybridRetriever,
+        "ircot": IRCoTRetriever,
     }
     # Adapter nặng: import khi cần
     try:
