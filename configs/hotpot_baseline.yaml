@@ -1,0 +1,55 @@
+# Prepare once: python scripts/prepare_data.py --config configs/hotpot_baseline.yaml --no-download
+# Build indexes: python scripts/build_index.py --config configs/hotpot_baseline.yaml
+# Other method configs can use the same dataset.processed_path to load this frozen corpus.
+experiment: hotpot_shared_baselines
+seed: 42
+dataset:
+  name: hotpotqa
+  path: data/raw/hotpot/hotpot_dev_distractor_v1.json
+  processed_path: data/processed/hotpot_shared
+  n_questions: 300
+  stratify: balanced
+llm:
+  provider: gemini
+  model: gemini-3.5-flash-lite
+  rpm: 10
+  thinking_budget: null
+index_llm:
+  provider: gemini
+  model: gemini-3.5-flash-lite
+  rpm: 15
+  thinking_budget: null
+embedding:
+  model: BAAI/bge-m3
+  device: auto
+  batch_size: 32
+  max_seq_length: 512
+retrieval:
+  top_k: 5
+  retrieve_k: 10
+  context_token_budget: 2000
+generation:
+  prompt: qa_short
+  max_tokens: 64
+  temperature: 0.0
+methods:
+  bm25:
+    type: bm25
+    k1: 1.5
+    b: 0.75
+  dense:
+    type: dense
+  hybrid:
+    type: hybrid
+    candidates: 30
+    rrf_k: 60
+    weights: [1.0, 1.2]
+    rerank: true
+    rerank_pool: 20
+    reranker_model: BAAI/bge-reranker-v2-m3
+  ircot:
+    type: ircot
+    max_rounds: 5
+    per_round_k: 10
+    step_context_tokens: 2000
+    step_max_tokens: 128

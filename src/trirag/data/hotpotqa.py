@@ -13,6 +13,7 @@ import json
 import random
 from collections import defaultdict
 from pathlib import Path
+from ..utils import sha256
 
 from .schema import Dataset, Document, QAExample
 
@@ -45,8 +46,27 @@ def load_hotpotqa(path: str | Path, n_questions: int = 300, seed: int = 42, stra
     examples: list[QAExample] = []
     for ex in selected:
         for title, sents in ex["context"]:
+            if title in docs and docs[title].meta["original_sentences"] != sents:
+                raise ValueError(f"Conflicting HotpotQA text for title {title!r}; cannot preserve sentence IDs")
             if title not in docs:
-                docs[title] = Document(doc_id=title, title=title, text="".join(sents).strip())
+                joined = "".join(sents)
+                left = len(joined) - len(joined.lstrip())
+                text = joined.strip()
+                offset = 0
+                sentences = []
+                for i, sentence in enumerate(sents):
+                    start = max(0, min(len(text), offset - left))
+                    offset += len(sentence)
+                    end = max(start, min(len(text), offset - left))
+                    sentences.append({"sentence_id": [title, i], "start": start, "end": end,
+                                      "text": text[start:end]})
+                docs[title] = Document(title, title, text, {
+                    "original_sentences": sents, "sentences": sentences, "source_doc_id": title,
+                })
+        context = dict(ex["context"])
+        for title, index in ex["supporting_facts"]:
+            if title not in context or not 0 <= index < len(context[title]):
+                raise ValueError(f"Invalid supporting sentence in {ex['_id']}: {(title, index)}")
         gold = list(dict.fromkeys(t for t, _ in ex["supporting_facts"]))
         examples.append(
             QAExample(
@@ -56,6 +76,10 @@ def load_hotpotqa(path: str | Path, n_questions: int = 300, seed: int = 42, stra
                 gold_doc_ids=gold,
                 corpus_id="all",
                 meta={"type": ex["type"], "level": ex["level"]},
+                gold_sentence_ids=[list(s) for s in ex["supporting_facts"]],
             )
         )
-    return Dataset("hotpotqa", examples, {"all": list(docs.values())})
+    return Dataset("hotpotqa", examples, {"all": list(docs.values())}, {
+        "raw_sha256": sha256(Path(path).read_text(encoding="utf-8")),
+        "seed": seed, "stratify": stratify,
+    })

@@ -69,12 +69,14 @@ class ExperimentRunner:
         idx = self.index_dir(method, corpus_id)
         r.experiment_index_root = Path(self.cfg["paths"]["index_dir"]) / self.cfg["experiment"]  # cho sgrag_lite
         r.corpus_id = corpus_id
-        if rebuild or not Retriever.is_built(idx):
+        if r.type_name in {"bm25", "dense"}:
+            r.ensure_index(docs, rebuild=rebuild)
+        elif rebuild:
             log.info("[%s] lập chỉ mục corpus=%s (%d tài liệu)", method, corpus_id, len(docs))
             stats = r.build_index(docs, idx)
             log.info("[%s] xong: %s", method, {k: stats[k] for k in ("index_seconds", "llm")})
         else:
-            r.load(idx)
+            r.ensure_index(docs, idx)
         return r
 
     def build(self, method: str, rebuild: bool = False) -> None:
@@ -123,9 +125,11 @@ class ExperimentRunner:
                     "question": ex.question,
                     "answers": ex.answers,
                     "gold_doc_ids": ex.gold_doc_ids,
+                    "gold_sentence_ids": ex.gold_sentence_ids,
                     "meta": ex.meta,
                     "ranked_doc_ids": ranked[:20],
                     "context_doc_ids": ctx.doc_ids,
+                    "context_sentence_ids": ctx.sentence_ids,
                     "context_tokens": ctx.n_tokens,
                     "item_kinds": dict(Counter(it.kind for it in ctx.items)),
                     "context": ctx.text,

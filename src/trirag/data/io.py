@@ -3,17 +3,33 @@
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
 
 from ..utils import append_jsonl, read_json, read_jsonl, write_json
 from .schema import Dataset, Document, QAExample
 
 
+def _checksums(out_dir: Path, corpus_files: dict) -> dict[str, str]:
+    names = ["examples.jsonl"] + [f"corpora/{name}" for name in corpus_files.values()]
+    return {name: hashlib.sha256((out_dir / name).read_bytes()).hexdigest() for name in names}
+
+
 def processed_dir(cfg: dict) -> Path:
+    shared = cfg.get("dataset", {}).get("processed_path")
+    if shared:
+        from ..utils import PROJECT_ROOT
+        path = Path(shared)
+        return path if path.is_absolute() else PROJECT_ROOT / path
     return Path(cfg["paths"]["data_dir"]) / "processed" / cfg["experiment"]
 
 
 def save_dataset(ds: Dataset, out_dir: str | Path) -> None:
     out_dir = Path(out_dir)
+    if (out_dir / "manifest.json").exists():
+        previous = load_processed(out_dir)
+        if previous != ds:
+            raise ValueError("Dataset is frozen; choose a new experiment for changed data")
+        return
     (out_dir / "corpora").mkdir(parents=True, exist_ok=True)
     ex_path = out_dir / "examples.jsonl"
     ex_path.unlink(missing_ok=True)
@@ -22,18 +38,29 @@ def save_dataset(ds: Dataset, out_dir: str | Path) -> None:
         p = out_dir / "corpora" / f"{_safe(cid)}.jsonl"
         p.unlink(missing_ok=True)
         append_jsonl(p, (d.to_dict() for d in docs))
-    write_json(out_dir / "meta.json", {**ds.stats(), "corpus_files": {cid: f"{_safe(cid)}.jsonl" for cid in ds.corpora}})
+    corpus_files = {cid: f"{_safe(cid)}.jsonl" for cid in ds.corpora}
+    write_json(out_dir / "meta.json", {**ds.stats(), "corpus_files": corpus_files, "source": ds.meta})
+    write_json(out_dir / "manifest.json", {
+        "schema_version": 2, "qids": [e.qid for e in ds.examples],
+        "doc_ids": {cid: [d.doc_id for d in docs] for cid, docs in ds.corpora.items()},
+        "checksums": _checksums(out_dir, corpus_files), "source": ds.meta,
+    })
 
 
 def load_processed(out_dir: str | Path) -> Dataset:
     out_dir = Path(out_dir)
     meta = read_json(out_dir / "meta.json")
+    manifest_path = out_dir / "manifest.json"
+    if manifest_path.exists():
+        manifest = read_json(manifest_path)
+        if manifest["checksums"] != _checksums(out_dir, meta["corpus_files"]):
+            raise ValueError(f"Dataset checksum mismatch in {out_dir}")
     examples = [QAExample.from_dict(d) for d in read_jsonl(out_dir / "examples.jsonl")]
     corpora = {
         cid: [Document.from_dict(d) for d in read_jsonl(out_dir / "corpora" / fname)]
         for cid, fname in meta["corpus_files"].items()
     }
-    return Dataset(meta["name"], examples, corpora)
+    return Dataset(meta["name"], examples, corpora, meta.get("source", {}))
 
 
 def _safe(cid: str) -> str:

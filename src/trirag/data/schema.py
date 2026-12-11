@@ -35,6 +35,7 @@ class QAExample:
     gold_doc_ids: list[str] = field(default_factory=list)
     corpus_id: str = "all"  # câu hỏi được trả lời trên kho tài liệu nào
     meta: dict[str, Any] = field(default_factory=dict)
+    gold_sentence_ids: list[list] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -48,6 +49,7 @@ class QAExample:
             list(d.get("gold_doc_ids", [])),
             d.get("corpus_id", "all"),
             d.get("meta", {}),
+            [list(s) for s in d.get("gold_sentence_ids", [])],
         )
 
 
@@ -56,6 +58,7 @@ class Dataset:
     name: str
     examples: list[QAExample]
     corpora: dict[str, list[Document]]  # corpus_id -> tài liệu
+    meta: dict[str, Any] = field(default_factory=dict)
 
     def stats(self) -> dict:
         return {

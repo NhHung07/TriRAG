@@ -10,15 +10,15 @@ dataset:
 
 llm:
   provider: gemini
-  model: gemini-2.5-flash
+  model: gemini-3.5-flash-lite
   rpm: 10
-  thinking_budget: 0
+  thinking_budget: null  # Gemini 3.5 dùng mặc định thinking minimal.
 
 index_llm:
   provider: gemini
-  model: gemini-2.5-flash-lite
+  model: gemini-3.5-flash-lite
   rpm: 15
-  thinking_budget: 0
+  thinking_budget: null
 
 embedding:
   model: BAAI/bge-m3
