@@ -76,9 +76,13 @@ class HybridRetriever(Retriever):
         )
         if self.params.get("rerank", False):
             pool = [i for i, _ in fused[: self.params.get("rerank_pool", 20)]]
+            if not pool:
+                return RetrievalResult([])
             reranker = get_reranker(self.params.get("reranker_model", "BAAI/bge-reranker-v2-m3"),
                                     self.params.get("device", "auto"))
-            ce = reranker.predict([(query, self.docs[i].full_text) for i in pool], show_progress_bar=False)
+            ce = np.asarray(reranker.predict(
+                [(query, self.docs[i].full_text) for i in pool], show_progress_bar=False
+            )).reshape(-1)
             ranked = sorted(zip(pool, ce), key=lambda x: -x[1])
         else:
             ranked = fused
