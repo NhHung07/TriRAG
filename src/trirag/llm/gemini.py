@@ -85,7 +85,7 @@ class GeminiBackend(LLMBackend):
         rpm: float | None = None,
         tpm: int | None = None,
         cooldown_429: float = 62.0,
-        rpd_strikes: int = 3,
+        rpd_strikes: int = 6,
         timeout_ms: int = 60_000,
     ):
         from google import genai
