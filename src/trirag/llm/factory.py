@@ -25,6 +25,7 @@ def make_backend(spec: dict) -> LLMBackend:
         return GeminiBackend(
             spec["model"],
             thinking_budget=spec.get("thinking_budget", 0),
+            thinking_level=spec.get("thinking_level"),
             rpm=spec.get("rpm"),
             tpm=spec.get("tpm"),
         )

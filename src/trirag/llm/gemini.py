@@ -81,18 +81,23 @@ class GeminiBackend(LLMBackend):
         model: str,
         api_key: str | list[str] | None = None,
         thinking_budget: int | None = 0,
+        thinking_level: str | None = None,
         rpm: float | None = None,
         tpm: int | None = None,
         cooldown_429: float = 62.0,
         rpd_strikes: int = 3,
+        timeout_ms: int = 60_000,
     ):
         from google import genai
+        from google.genai import types
 
         keys = collect_gemini_keys(api_key)
         self.model = model
         self.thinking_budget = thinking_budget
-        # `thinking_budget` chỉ dành cho họ Gemini 2.5; Gemini 3.x+ dùng `thinking_level` hoặc mặc định
-        self._allow_thinking = thinking_budget is not None and "2.5" in model
+        self.thinking_level = thinking_level
+        # `thinking_budget` dành cho họ Gemini 2.5; Gemini 3.x+/4.x dùng `thinking_level`
+        self._use_thinking_level = thinking_level is not None and "2.5" not in model
+        self._allow_thinking = self._use_thinking_level or (thinking_budget is not None and "2.5" in model)
         self._allow_system = True
         self._allow_temperature = True
         self.manages_rate_limit = bool(rpm or tpm)
@@ -100,11 +105,18 @@ class GeminiBackend(LLMBackend):
         self.rpd_strikes = max(1, int(rpd_strikes))
         self._lock = threading.Lock()
         self._cursor = 0
+
+        def _make_client(key: str):
+            try:
+                return genai.Client(api_key=key, http_options=types.HttpOptions(timeout=timeout_ms))
+            except TypeError:
+                return genai.Client(api_key=key)
+
         self._slots = [
             _KeySlot(
                 index=i,
                 masked=_mask_key(k),
-                client=genai.Client(api_key=k),
+                client=_make_client(k),
                 limiter=RateLimiter(rpm, tpm=tpm),
             )
             for i, k in enumerate(keys, start=1)
@@ -141,7 +153,10 @@ class GeminiBackend(LLMBackend):
         from google.genai import errors, types
 
         for _ in range(4):
-            cfg: dict = {"max_output_tokens": max_tokens}
+            # Các model thinking 3.x+/4.x (như gemini-3.8-flash) tính thought tokens vào chung `max_output_tokens`.
+            # Cấp đủ headroom (>= 512) khi bật thinking_level để không bị cắt cụt câu trả lời ngắn (FinishReason.MAX_TOKENS).
+            effective_max_tokens = max(max_tokens, 512) if (self._allow_thinking and self._use_thinking_level) else max_tokens
+            cfg: dict = {"max_output_tokens": effective_max_tokens}
             contents = prompt
             if self._allow_temperature:
                 cfg["temperature"] = temperature
@@ -150,8 +165,11 @@ class GeminiBackend(LLMBackend):
                     cfg["system_instruction"] = system
                 else:
                     contents = f"{system}\n\n{prompt}"
-            if self._allow_thinking and self.thinking_budget is not None:
-                cfg["thinking_config"] = types.ThinkingConfig(thinking_budget=self.thinking_budget)
+            if self._allow_thinking:
+                if self._use_thinking_level and self.thinking_level is not None:
+                    cfg["thinking_config"] = types.ThinkingConfig(thinking_level=self.thinking_level)
+                elif self.thinking_budget is not None:
+                    cfg["thinking_config"] = types.ThinkingConfig(thinking_budget=self.thinking_budget)
             try:
                 return slot.client.models.generate_content(
                     model=self.model, contents=contents, config=types.GenerateContentConfig(**cfg)

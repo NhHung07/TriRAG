@@ -195,3 +195,27 @@ def test_gemini_backend_rotates_3_keys_and_stops_on_all_rpd_exhausted(monkeypatc
     assert call_log.count("exhaust:key-a") == 3
     assert call_log.count("exhaust:key-b") == 3
     assert call_log.count("exhaust:key-c") == 3
+
+
+def test_gemini_backend_uses_thinking_level_and_headroom_on_3_8_flash(monkeypatch):
+    import google.genai as genai
+
+    captured: list[dict] = []
+
+    class _FakeModels:
+        def generate_content(self, *, model, contents, config):
+            captured.append({"model": model, "cfg": config.model_dump(exclude_none=True)})
+            return SimpleNamespace(
+                text="Paris",
+                usage_metadata=SimpleNamespace(prompt_token_count=12, candidates_token_count=1),
+            )
+
+    monkeypatch.setattr(genai, "Client", lambda api_key: SimpleNamespace(models=_FakeModels()))
+    backend = GeminiBackend("gemini-3.8-flash", api_key="fake-key", thinking_level="low")
+    resp = backend.complete("Capital of France?", system="Short phrase.", temperature=0.0, max_tokens=64)
+    assert resp.text == "Paris"
+    assert len(captured) == 1
+    assert captured[0]["model"] == "gemini-3.8-flash"
+    assert captured[0]["cfg"]["max_output_tokens"] >= 512
+    level = captured[0]["cfg"]["thinking_config"]["thinking_level"]
+    assert getattr(level, "value", str(level)).lower() == "low"
