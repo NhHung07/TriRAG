@@ -219,3 +219,13 @@ def test_gemini_backend_uses_thinking_level_and_headroom_on_3_8_flash(monkeypatc
     assert captured[0]["cfg"]["max_output_tokens"] >= 512
     level = captured[0]["cfg"]["thinking_config"]["thinking_level"]
     assert getattr(level, "value", str(level)).lower() == "low"
+
+    # Với thinking_level="minimal" (như gemini-3.1-flash-lite), giữ nguyên max_output_tokens=64
+    captured.clear()
+    backend_lite = GeminiBackend("gemini-3.1-flash-lite", api_key="fake-key", thinking_level="minimal")
+    resp_lite = backend_lite.complete("Capital of France?", system="Short phrase.", temperature=0.0, max_tokens=64)
+    assert resp_lite.text == "Paris"
+    assert captured[0]["model"] == "gemini-3.1-flash-lite"
+    assert captured[0]["cfg"]["max_output_tokens"] == 64
+    level_lite = captured[0]["cfg"]["thinking_config"]["thinking_level"]
+    assert getattr(level_lite, "value", str(level_lite)).lower() == "minimal"

@@ -153,9 +153,14 @@ class GeminiBackend(LLMBackend):
         from google.genai import errors, types
 
         for _ in range(4):
-            # Các model thinking 3.x+/4.x (như gemini-3.8-flash) tính thought tokens vào chung `max_output_tokens`.
-            # Cấp đủ headroom (>= 512) khi bật thinking_level để không bị cắt cụt câu trả lời ngắn (FinishReason.MAX_TOKENS).
-            effective_max_tokens = max(max_tokens, 512) if (self._allow_thinking and self._use_thinking_level) else max_tokens
+            # Các model thinking 3.x+/4.x (ở mức low/medium/high) tính thought tokens vào chung `max_output_tokens`.
+            # Cấp đủ headroom (>= 512) khi bật thinking_level khác `minimal` để không bị cắt cụt câu trả lời ngắn.
+            needs_headroom = (
+                self._allow_thinking
+                and self._use_thinking_level
+                and str(self.thinking_level or "").lower() != "minimal"
+            )
+            effective_max_tokens = max(max_tokens, 512) if needs_headroom else max_tokens
             cfg: dict = {"max_output_tokens": effective_max_tokens}
             contents = prompt
             if self._allow_temperature:
