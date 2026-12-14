@@ -202,6 +202,21 @@ class GeminiBackend(LLMBackend):
     def complete(self, prompt, *, system, temperature, max_tokens) -> LLMResponse:
         from google.genai import errors
 
+        net_errors: list[type[BaseException]] = [TimeoutError, ConnectionError]
+        try:
+            import httpx
+
+            net_errors.append(httpx.HTTPError)
+        except Exception:
+            pass
+        try:
+            import httpcore
+
+            net_errors.extend([httpcore.TimeoutException, httpcore.NetworkError, httpcore.ProtocolError])
+        except Exception:
+            pass
+        net_error_types = tuple(net_errors)
+
         est_tokens = max(1, (len(prompt) + len(system or "")) // 4) + max(1, max_tokens // 4)
         tried: set[int] = set()
         last_err: Exception | None = None
@@ -301,11 +316,17 @@ class GeminiBackend(LLMBackend):
                 last_retryable = str(e)[:200]
                 log.warning("[Key#%d %s] lỗi server (%s) — chuyển khoá/thử lại", slot.index, slot.masked, str(e)[:120])
                 continue
-            except (TimeoutError, ConnectionError) as e:
+            except net_error_types as e:
                 with self._lock:
                     slot.cooldown_until = max(slot.cooldown_until, time.monotonic() + 5.0)
-                last_retryable = str(e)[:200]
-                log.warning("[Key#%d %s] lỗi kết nối (%s) — chuyển khoá/thử lại", slot.index, slot.masked, str(e)[:120])
+                last_retryable = f"{type(e).__name__}: {str(e)[:160]}"
+                log.warning(
+                    "[Key#%d %s] lỗi mạng/timeout (%s: %s) — chuyển khoá/thử lại",
+                    slot.index,
+                    slot.masked,
+                    type(e).__name__,
+                    str(e)[:120],
+                )
                 continue
 
         usage = getattr(resp, "usage_metadata", None)

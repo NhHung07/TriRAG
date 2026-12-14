@@ -229,3 +229,30 @@ def test_gemini_backend_uses_thinking_level_and_headroom_on_3_8_flash(monkeypatc
     assert captured[0]["cfg"]["max_output_tokens"] == 64
     level_lite = captured[0]["cfg"]["thinking_config"]["thinking_level"]
     assert getattr(level_lite, "value", str(level_lite)).lower() == "minimal"
+
+
+def test_gemini_backend_retries_on_httpx_read_timeout(monkeypatch):
+    import google.genai as genai
+    import httpx
+
+    seen: list[str] = []
+
+    def _fake_client(api_key: str):
+        class _FakeModels:
+            def generate_content(self, *, model, contents, config):
+                seen.append(api_key)
+                if api_key == "key-timeout":
+                    raise httpx.ReadTimeout("The read operation timed out")
+                return SimpleNamespace(
+                    text="Recovered",
+                    usage_metadata=SimpleNamespace(prompt_token_count=5, candidates_token_count=1),
+                )
+
+        return SimpleNamespace(models=_FakeModels())
+
+    monkeypatch.setattr(genai, "Client", _fake_client)
+    backend = GeminiBackend("gemini-3.1-flash-lite", api_key=["key-timeout", "key-ok"], thinking_level="minimal")
+    resp = backend.complete("Hello", system=None, temperature=0.0, max_tokens=64)
+    assert resp.text == "Recovered"
+    assert seen == ["key-timeout", "key-ok"]
+    assert not backend._slots[0].dead
