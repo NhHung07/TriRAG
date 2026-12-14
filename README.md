@@ -124,7 +124,7 @@ cp .env.example .env
 ```
 # Baseline Hybrid BGE và IRCoT-Dense
 
-Cấu hình `configs/hotpot_common.yaml` dùng kho HotpotQA và cách lưu dữ liệu hiện có.
+Cấu hình `configs/hotpot_baseline.yaml` dùng kho HotpotQA và cách lưu dữ liệu hiện có.
 Hybrid lấy 30 ứng viên mỗi nhánh BM25 và Dense, hợp nhất bằng RRF rồi dùng
 `BAAI/bge-reranker-v2-m3` xếp hạng lại 20 ứng viên. RRF là bước hợp nhất bên
 trong Hybrid, không tạo thêm một baseline riêng.
@@ -143,9 +143,9 @@ Trace, số vòng và token LLM trung gian nằm trong `retrieval_extra` của k
 Lệnh `--retrieval-only` của IRCoT vẫn gọi LLM cho các bước suy luận trung gian.
 
 ```powershell
-uv run python scripts/prepare_data.py --config configs/hotpot_common.yaml
-uv run python scripts/run_eval.py --config configs/hotpot_common.yaml --methods hybrid --limit 20
-uv run python scripts/run_eval.py --config configs/hotpot_common.yaml --methods ircot --limit 20
+uv run python scripts/prepare_data.py --config configs/hotpot_baseline.yaml
+uv run python scripts/run_eval.py --config configs/hotpot_baseline.yaml --methods hybrid --limit 20
+uv run python scripts/run_eval.py --config configs/hotpot_baseline.yaml --methods ircot --limit 20
 ```
 
 Kiểm thử offline dùng embedding và reranker/LLM giả lập, không gọi Gemini.

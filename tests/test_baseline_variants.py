@@ -100,9 +100,13 @@ def test_ircot_rejects_invalid_json(tmp_path, components, docs):
         r.retrieve('Paris', 2)
 
 
-def test_common_config_enables_bge_and_ircot():
+def test_baseline_config_enables_bge_and_ircot():
     from trirag.utils import PROJECT_ROOT
-    cfg = load_config(PROJECT_ROOT / 'configs/hotpot_common.yaml')
+    cfg = load_config(PROJECT_ROOT / 'configs/hotpot_baseline.yaml')
     assert cfg['methods']['hybrid']['rerank'] is True
     assert cfg['methods']['hybrid']['reranker_model'] == 'BAAI/bge-reranker-v2-m3'
     assert cfg['methods']['ircot']['max_rounds'] == 5
+
+    assert set(cfg['methods']) == {'bm25', 'dense', 'hybrid', 'ircot'}
+    assert cfg['experiment'] == 'hotpot_common'
+    assert 'processed_path' not in cfg['dataset']

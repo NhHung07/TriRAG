@@ -43,7 +43,7 @@ methods:
   dense:
     type: dense
 
-  # Baseline Hybrid: BM25 + Dense, hợp nhất ứng viên bằng RRF rồi BGE reranking
+  # Cải tiến của nhóm: RRF(BM25, Dense) + Cross-Encoder reranker đa ngữ
   hybrid:
     type: hybrid
     candidates: 30
@@ -52,13 +52,6 @@ methods:
     rerank: true
     rerank_pool: 20
     reranker_model: BAAI/bge-reranker-v2-m3
-
-  ircot:
-    type: ircot
-    max_rounds: 5
-    per_round_k: 10
-    step_context_tokens: 2000
-    step_max_tokens: 128
 
   raptor:
     type: raptor
