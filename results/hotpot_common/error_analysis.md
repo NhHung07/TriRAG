@@ -7,6 +7,10 @@
 | bm25 | 300 | 127 | 0 (0.0%) | 80 (63.0%) | 12 (9.4%) | 35 (27.6%) |
 | dense | 300 | 86 | 0 (0.0%) | 33 (38.4%) | 2 (2.3%) | 51 (59.3%) |
 | hybrid | 300 | 76 | 0 (0.0%) | 21 (27.6%) | 0 (0.0%) | 55 (72.4%) |
+| lightrag | 300 | 86 | 0 (0.0%) | 25 (29.1%) | 4 (4.7%) | 57 (66.3%) |
+| lightrag_global | 300 | 185 | 0 (0.0%) | 55 (29.7%) | 110 (59.5%) | 20 (10.8%) |
+| lightrag_local | 300 | 94 | 0 (0.0%) | 35 (37.2%) | 8 (8.5%) | 51 (54.3%) |
+| lightrag_naive | 300 | 82 | 0 (0.0%) | 20 (24.4%) | 4 (4.9%) | 58 (70.7%) |
 | raptor | 300 | 85 | 0 (0.0%) | 27 (31.8%) | 1 (1.2%) | 57 (67.1%) |
 | raptor_hybrid | 300 | 95 | 0 (0.0%) | 34 (35.8%) | 0 (0.0%) | 61 (64.2%) |
 | raptor_traversal | 300 | 242 | 0 (0.0%) | 68 (28.1%) | 145 (59.9%) | 29 (12.0%) |
@@ -317,6 +321,414 @@
 - **Câu hỏi**: What type of art does The Consul and Arlecchino have in common?
 - **Đáp án chuẩn**: `['music']` | **Dự đoán**: `Opera` (F1=0.00)
 - **Gold docs**: `['The Consul', 'Arlecchino (opera)']` | **Context docs**: `['The Consul', 'Harlequin', 'Arlecchino (opera)', "Commedia dell'arte", 'Street art']`
+
+## Phương pháp: `lightrag` (86/300 câu F1 < 0.5)
+
+### 1. `5a8db348554299068b959dc2` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: What is the subsidiary of the record company who released "Love Incredible?"
+- **Đáp án chuẩn**: `['Vivendi S.A.']` | **Dự đoán**: `Universal Music Group` (F1=0.00)
+- **Gold docs**: `['Love Incredible', 'Interscope Records']` | **Context docs**: `['Love Incredible', 'Interscope Records', 'Crazy Love (Michael Bublé album)', 'Incredible Connection', 'American Record Corporation', 'Crazy Love (Poco song)', 'Sargent House', 'Crazy Love Tour', 'This Crazy Love', 'Brian Karscig', 'Come On (Earl King song)', 'Hjärtats trakt', 'Gallo Record Company', 'Dream (Michael Bublé album)', "Haven't Met You Yet"]`
+
+### 2. `5a78d38455429970f5fffd94` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Who is one other client that is represented by the same person that also represents a barrister at Doughty Street Chambers?
+- **Đáp án chuẩn**: `['Angelina Jolie']` | **Dự đoán**: `Yulia Tymoshenko` (F1=0.00)
+- **Gold docs**: `['Justin Smith (milliner)', 'Amal Clooney']` | **Context docs**: `['Doughty Street Chambers', 'Doughty Street', 'Edward Fitzgerald (barrister)', 'Amal Clooney', 'Doreen Ketchens', 'Shahram Taghavi', '18 Doughty Street', 'Pupil master', 'Mónica Feria Tinta', 'Guglielmo Verdirame', '2002 Commonwealth Games', 'Odoacer', 'The Agents (English band)', 'Literary agent']`
+
+### 3. `5ac09d265542992a796ded39` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Erving Goffman was cited as higher than a literary critic on which guide?
+- **Đáp án chuẩn**: `['The Times Higher Education Guide']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Erving Goffman', 'Michel Foucault']` | **Context docs**: `['Erving Goffman', 'The Presentation of Self in Everyday Life', 'Goffman (disambiguation)', 'Dramaturgy (sociology)', 'Impression management', 'George Mills (novel)', 'Philip K. Dick Award', 'Review', 'David Letterman', "Ryan's Gig Guide", 'Kevin D. Williamson', 'Ray Birdwhistell', 'Deterrence (film)', 'Identity Performance', 'Jerry Beck', 'Identity management theory', 'Total institution']`
+
+### 4. `5a80e468554299260e20a1a9` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Was Suzanne Chun Oakland a member of the upper of lower chamber of the Hawaii State Legislature?
+- **Đáp án chuẩn**: `['lower chamber']` | **Dự đoán**: `Both` (F1=0.00)
+- **Gold docs**: `['Suzanne Chun Oakland', 'Hawaii Senate']` | **Context docs**: `['Suzanne Chun Oakland', 'Hawaii Senate', 'Hawaii State Legislature', 'Hawaii State Capitol', 'Oregon Territorial Legislature', 'Reef Hawaiian Pro', 'Susan Combs', 'New Jersey Japanese School', 'List of First Ladies of the United States', 'Courthouse Place', 'Monica Lynn', 'Sexual Life', 'Toys in the Attic (2009 film)']`
+
+### 5. `5ab3c270554299233954ff9e` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Midland F1 Racing was a racing team that, in 2007, competed under what name for sponsorship reasons?
+- **Đáp án chuẩn**: `['Spyker F1']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Midland F1 Racing', 'Spyker F1']` | **Context docs**: `['Spyker F1', 'Midland F1 Racing', 'Marussia F1', 'Spyker F8-VII', '2001–02 Volvo Ocean Race', '2017 China Touring Car Championship', 'F1 2000 (video game)', '2013–14 Midlands football leagues (levels 9–10)', '2012–13 Midlands football leagues (levels 9–10)', 'Underdog (film)', '2005 Chinese Grand Prix']`
+
+### 6. `5adfc06d55429906c02daa2a` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: What is the name of the largest shipping facility in the Northeastern United States, where the Boston Red Socks play?
+- **Đáp án chuẩn**: `['Port of Boston']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Congress Street Grounds', 'Boston Harbor']` | **Context docs**: `['Boston Harbor', 'Impression management', 'Greater Boston', 'Running (Evermore song)', 'New Bedford Bay Sox', 'Louis Smith (gymnast)', 'Braves Field', '2005 Chinese Grand Prix', 'Newark Bay', 'The Sports Museum', 'Congress Street Grounds', 'LSO (company)']`
+
+### 7. `5adf3c155542993a75d2643a` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: What is the given name of the character depicted as Juliet Hulme in Heavenly Creatures?
+- **Đáp án chuẩn**: `['Anne Perry']` | **Dự đoán**: `Kate Winslet` (F1=0.00)
+- **Gold docs**: `['Heavenly Creatures', 'Anne Perry']` | **Context docs**: `['Heavenly Creatures', 'Kate Winslet filmography', 'Lisa the Drama Queen', 'Catsmeat Potter-Pirbright', 'Anne Perry', 'Parker–Hulme murder case', 'Peter Elliott (actor)', 'Peter Jackson', 'Mazengarb Report', 'Homer Simpson', 'A Christmas Carol (2009 film)', 'Nick Carter and Red Club', 'Get a Horse!']`
+
+### 8. `5ade636255429939a52fe896` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Kresy, which roughly was a part of the land beyond the so-called Curson Line, was drawn for what reason?
+- **Đáp án chuẩn**: `['demarcation line between the newly emerging states, the Second Polish Republic, and the Soviet Union']` | **Dự đoán**: `To serve as a diplomatic basis for the future border agreement.` (F1=0.00)
+- **Gold docs**: `['Kresy', 'Curzon Line']` | **Context docs**: `['Kresy', 'Curzon Line', 'Serbia in the Balkan Wars', 'Treaties of Reichenbach (1813)', 'Province of New Jersey', 'History of the New Jersey State Constitution', 'Flight and expulsion of Germans (1944–50)', 'Russian Protective Corps', 'Long Island Electric Railway']`
+
+### 9. `5ac2659b55429963665199a1` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: How many laps did Harry Prowell run during the 10,000 metres race at the 1967 Pan American Games?
+- **Đáp án chuẩn**: `['25 laps']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Harry Prowell', '10,000 metres']` | **Context docs**: `['Harry Prowell', 'Dave Bailey (athlete)', 'Brian MacLaren', '1500 metres', 'Nora Rocha', 'Ross MacKenzie (athlete)', 'Ten Guitars', '2011 Pan American Games', 'Sanna Abubkheet', 'Rossana de los Ríos']`
+
+### 10. `5ac3090d5542990b17b154fc` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Operalia, The World Opera Competition helped launch the career of an operatic soprano of what nationality?
+- **Đáp án chuẩn**: `['Bulgarian']` | **Dự đoán**: `American` (F1=0.00)
+- **Gold docs**: `['Operalia, The World Opera Competition', 'Sonya Yoncheva']` | **Context docs**: `['Smiley (alligator)', 'Andrea Carroll (soprano)', 'Écarté', 'Liao Changyong', 'John Bowman (pioneer)', 'Guanqun Yu', 'Dave Bailey (athlete)', 'Maria Katzarava', 'Contraband (2012 film)', "St. John's Regional Medical Center (California)", 'Flight and expulsion of Germans (1944–50)', 'The Simpsons (season 28)', 'New York State Route 108', '34th Street (IRT Ninth Avenue Line)', '1965 Carmel mid-air collision', 'San Marco programme']`
+
+### 11. `5a8af1e255429950cd6afc28` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Who is the English Professional Footballer that is the niece of a former footballer born in the same place as where he plays? 
+- **Đáp án chuẩn**: `['Trent Alexander-Arnold']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['John Alexander (footballer, born 1955)', 'Trent Alexander-Arnold']` | **Context docs**: `['Nick Powell', 'Trent Alexander-Arnold', 'EFL Cup', 'Ernest Piggott', 'Namath: From Beaver Falls to Broadway', 'South Liverpool F.C.', 'Conjoined Fetus Lady', 'Parker–Hulme murder case', 'Grampa Simpson', 'India (given name)', 'RaVaughn', 'Heavenly Creatures', '2013–14 Midlands football leagues (levels 9–10)', '2012–13 Midlands football leagues (levels 9–10)', 'Kaydean', 'Miles Barne (politician born 1718)', 'Lippo Hertzka']`
+
+### 12. `5a72af155542992359bc316c` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: What movie included Robin Williams along with Joshua Aaron Charles, set in 1959 at a Vermont boarding school?
+- **Đáp án chuẩn**: `['Dead Poets Society']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Josh Charles', 'Dead Poets Society']` | **Context docs**: `['Dead Poets Society', 'A Christmas Carol (2009 film)', 'West Side Story (film)', 'Remember the Titans', 'Everest (2015 film)', 'The Country Girl (1954 film)', 'Unglassed Windows Cast a Terrible Reflection', 'Home on the Range (2004 film)', 'Trio (film)', 'Janet Williams (soprano)', 'Homer Simpson', 'Kathryn Bigelow', 'Anna Nechaeva', 'Jane Wodening', 'License to Wed']`
+
+### 13. `5adf043b5542993a75d263d4` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Which American cable news and talk radio host was the former GOP representative
+- **Đáp án chuẩn**: `['Charles Joseph']` | **Dự đoán**: `Joe Scarborough` (F1=0.00)
+- **Gold docs**: `['Morning Joe', 'Joe Scarborough']` | **Context docs**: `['Joe Scarborough', 'Sean Hannity', 'Ronn Owens', 'Morning Joe', 'David Letterman', 'Talk radio', 'Big Wilson', 'Mike Hogan (sportscaster)', 'George H. W. Bush', 'Charles C. W. Cooke', 'Reagan Democrat', 'Radio personality', 'Gerald Ford', 'History of the United States Republican Party', 'Henry Smith Lane', 'Susan Combs']`
+
+### 14. `5a8141cc55429938b6142316` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Are both Cynthia Mort and George Archainbaud American?
+- **Đáp án chuẩn**: `['yes']` | **Dự đoán**: `No` (F1=0.00)
+- **Gold docs**: `['Cynthia Mort', 'George Archainbaud']` | **Context docs**: `['George Archainbaud', 'Ulrich Walter', 'Cynthia Mort', 'Wayne Coles-Janess', 'Alias French Gertie', 'Tom Trana', 'Armand Castelmary', 'Flying with Music', 'Shooting Straight', 'Thrill of a Lifetime (film)', 'Thomaz Koch', 'Americana Manhasset', 'Marcus Birro', 'The Big Brain', 'Andrew Benjamin', 'Timeline of Mary Wollstonecraft', 'Field marshal', 'Cacareco', 'Siegmar Ohlemann', 'Equatorial Guinea at the 2016 Summer Olympics', 'Bruno Soares', 'The Nation Blue', 'Marsh deer', 'Arthur Roberts (editor)', 'Hoppy Serves a Writ', 'Campus Confessions', 'Turkey Open', 'Fiorella Bonicelli', 'Khartoum International']`
+
+### 15. `5ab90fdd55429916710eb0fc` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Wheelock Whitney is just one member of the Whitney Family. Where did this American family originate from?
+- **Đáp án chuẩn**: `['London, England']` | **Dự đoán**: `Watertown, Massachusetts` (F1=0.00)
+- **Gold docs**: `['Wheelock Whitney', 'Whitney family']` | **Context docs**: `['Whitney family', 'Wheelock Whitney', 'John Hay Whitney', 'Gertrude Vanderbilt Whitney', 'Charles Andrew Whitney', 'James Scollay Whitney', 'Harry Payne Whitney', 'Manhasset Stable', 'Greentree Stable', 'Roscoe Channing', "Charlie O'Connell (roller derby)", 'Outer barrier', 'Grand Central Parkway', 'Range Life (song)', 'Ronn Owens', 'Skip Bolen', 'Jeff Ragsdale', 'James Chinlund', 'Michael Crawford', 'Andrew Lippa', 'Sheila Levine Is Dead and Living in New York', 'Nancy Northup', 'Bob Hope Airport', 'Stamp Act Congress', 'Dan Ouellette', 'Fred Hersch', '1950s in jazz', 'Abraham M. Radcliffe', 'Petroleum Building (Midland)', '1 New York Plaza', '90 West Street', 'Transportation Building', 'Woolworth Building', 'Armand Castelmary', 'ALM Flight 980', 'US Airways Flight 1549', 'Cornerstone (agency)', 'Fader Label', 'The Fader', 'MiMA (building)', '245 Park Avenue', '383 Madison Avenue', '270 Park Avenue', '655 Park Avenue', 'Metropolitan Life Insurance Company Tower', 'Hedden Construction Company', 'Flatiron Building', 'Lyceum Theatre (Park Avenue South)', 'Metropolitan Life North Building', 'Jerry Beck', 'Robin Wilson (eco-designer)', 'Subatomic Sound System', 'Big Wilson', 'The American Mercury', 'Benjamin Franklin Reinhart', 'Mario Martinez (painter)', 'Genpact', 'St. John Cemetery (Queens)', 'Hyde Park Railroad Station', 'Pennsylvania Canal (Delaware Division)', 'One Way (film)', 'Jon Spencer Blues Explosion', 'Heavy Trash', 'String Quartet No. 6 (Bartók)']`
+
+### 16. `5a84b5975542991dd0999da3` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: In what ecclesiastical province is Stephen Conway currently part of?
+- **Đáp án chuẩn**: `['Province of Canterbury']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Bishop of Ely', 'Diocese of Salisbury']` | **Context docs**: `['Bishop of Ely', 'Roman Catholic Ecclesiastical Province of Miami', 'Ecclesiastical Province of Ontario', 'Ecclesiastical province', 'Ecclesiastical Province of Freiburg', 'National Advancement Party of Canada', 'Roman Catholic Archdiocese of Bamenda', 'Roman Catholic Diocese of Kottapuram', "I'm in Love with a Church Girl", 'Richie Furay', 'James Garner filmography', 'John Wick: Chapter 2', 'Rogue One', 'Alan Tudyk', 'Frenemies (film)']`
+
+### 17. `5ab5f75e554299637185c64b` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: What is both Grimaldi's Pizzeria and Papa Gino's primary menu item?
+- **Đáp án chuẩn**: `['pizzas']` | **Dự đoán**: `Pizza` (F1=0.00)
+- **Gold docs**: `["Grimaldi's Pizzeria", "Papa Gino's"]` | **Context docs**: `["Grimaldi's Pizzeria", "Papa Gino's", "Gino's Pizza and Spaghetti", "Gino's East", "Gino's Hamburgers", "LaRosa's Pizzeria", "Papa Murphy's", "Tudor's Biscuit World", 'Whopperito', 'Combination meal', 'Accelerator table', 'Menu extra', 'List of sesame seed dishes']`
+
+### 18. `5a7633ad5542992db9473741` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Which was fought earlier in our nation's history, the Seven Days Battles or the Battle of Manila?
+- **Đáp án chuẩn**: `['The Seven Days Battles']` | **Dự đoán**: `Battle of Manila (1574)` (F1=0.00)
+- **Gold docs**: `['Seven Days Battles', 'Battle of Manila (1945)']` | **Context docs**: `['Battle of Manila (1945)', 'Battle of Manila (1898)', 'Seven Days Battles', 'Battle of Manila (1574)', 'Seven Days Confederate order of battle', 'Battle of Bataan', 'Seven Days Union order of battle', 'Battle of Malvern Hill', "Battle of Gaines's Mill", 'Northern Virginia Campaign', 'Battle of Cross Keys', 'Battle of Port Republic', 'Battle of Gettysburg', 'Gettysburg (2011 film)']`
+
+### 19. `5a8466a75542993344746108` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: What is the name of the so-called reform opera for Vienna that came before the one first performed in Vienna in the presence of Empress Maria Theresa?
+- **Đáp án chuẩn**: `['"Alceste"']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Paride ed Elena', 'Orfeo ed Euridice']` | **Context docs**: `['Orfeo ed Euridice', 'Paride ed Elena', 'Operetta (film)', 'Romolo ed Ersilia (Hasse)', 'Viennese Girls', 'Maria Theresa (film)', 'Gottlieb Muffat', 'Maria Theresa (disambiguation)', 'Maria Theresa thaler', 'Gently My Songs Entreat', 'Girl 6', 'Theresa Randle', 'Andrea Carroll (soprano)', 'These Old Broads']`
+
+### 20. `5ac1a4ed5542994d76dcce90` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Are William James and Bret Easton Ellis both screenwriters?
+- **Đáp án chuẩn**: `['no']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['William James', 'Bret Easton Ellis']` | **Context docs**: `['Bret Easton Ellis', 'Imperial Bedrooms', 'The Informers', 'The Informers (2008 film)', 'Elmer Clifton', 'Unbreakable (film)', 'Patrick Bateman', 'Lunar Park', 'Blinding Edge Pictures', 'George Seaton', 'Raymond Carver bibliography', 'Junk Mail (book)', 'Paul Schrader', 'James Garner filmography', 'Josann McGibbon', 'The New Maverick', 'Rogue One', 'Cash McCall', 'Cynthia Mort', 'December (magazine)', "Where I'm Calling From", 'Short Cuts (film)', 'Little Things (short story)', 'Carol Sklenicka', 'Raymond Carver', 'Elephant (stories)', 'Camden College (fictional college)', 'Melbourne Underground Film Festival']`
+
+## Phương pháp: `lightrag_global` (185/300 câu F1 < 0.5)
+
+### 1. `5abd0097554299700f9d7956` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: What is the scentific name of the butterfly that is widespread in the seventh-largest country in the world?
+- **Đáp án chuẩn**: `['I. helicon']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Ionolyce', 'Geography of India']` | **Context docs**: `['Butterfly (Mariah Carey song)', 'Actaea elata', 'Ionolyce', 'Moose', 'Psychopsis', 'Actaea arizonica', 'Xanthosoma', 'Noelle Bassi', 'Ajuga', 'Colocasia', 'Isatis', 'Black tern', 'Caladium']`
+
+### 2. `5a794f8155429970f5fffe95` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Who was born first, Martin Degville or Richie Furay?
+- **Đáp án chuẩn**: `['"Richie" Furay']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Martin Degville', 'Richie Furay']` | **Context docs**: `['Michel Foucault', 'The Presentation of Self in Everyday Life', 'Erving Goffman', 'Élan vital', 'Dramaturgy (sociology)', 'Melania Trump', 'List of Lab Rats characters', 'Ray Birdwhistell', 'Impression management', 'Eric III of Denmark', 'Louisa Adams', 'Maria Redaelli', 'Introduction to Metaphysics (Bergson)']`
+
+### 3. `5ac18b585542994ab5c67d76` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: What actor played the male lead in a teen comedy about a high school nerd directed by Steve Rash? 
+- **Đáp án chuẩn**: `['Patrick Dempsey']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Steve Rash', "Can't Buy Me Love (film)"]` | **Context docs**: `['The Doom Generation', 'The Notebook', 'Brendan Grace', 'Keanu Reeves', 'The Night Before (1988 film)', 'About a Boy (film)', 'Hearts of Youth', 'Point Break', 'Frenemies (film)', 'Kenny Ortega', 'Girl 6', 'Us (film)', 'A Christmas Carol (2009 film)', 'Dean Winchester', 'Emancipation (Prince album)', 'Theresa Randle', "Mickey's Christmas Carol", 'Mr. Fezziwig', 'Scrooge (1951 film)', 'Scrooge (1913 film)', 'A Christmas Carol', 'Scrooge (1935 film)', 'Ebenezer (film)']`
+
+### 4. `5a7dedef5542995f4f40231a` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Which English actor, comedian and singer is featured in Chalk and Cheese?
+- **Đáp án chuẩn**: `['Michael Patrick Smith']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Chalk and Cheese', 'Michael Crawford']` | **Context docs**: `['Ken Barrie', 'Alan Young', 'John Altman (actor)', 'Badly Drawn Boy', 'Geoffrey Rush', 'Scar (Disney)', 'Jimmy Bryant (singer)', 'Scrooge (1935 film)', 'A Christmas Carol (2009 film)', 'Scrooge (1951 film)', 'Badly Drawn Boy discography', 'The Hour of Bewilderbeast', 'Mister Buddwing', 'Flying with Music', 'Ebenezer (film)']`
+
+### 5. `5a729fa15542994cef4bc397` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Which movie came out first, "Bambi" or "Underdog"?
+- **Đáp án chuẩn**: `['Bambi']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Underdog (film)', 'Bambi']` | **Context docs**: `['Bambi', 'Frankie Darro', 'Pinocchio (1940 film)', 'Home on the Range (2004 film)', 'Love Me Tender (film)', 'Viruddh... Family Comes First', 'Contraband (2012 film)', 'The King and I (1956 film)', 'The Newcomer in The Cabbage', "Bab's Burglar", 'Greek Fire (band)', 'Operetta (film)', 'Viennese Girls', 'Nick Carter va tout casser', 'Milan (2004 film)', 'Mirage (1965 film)', 'Reaching for the Moon (1917 film)']`
+
+### 6. `5a84b5975542991dd0999da3` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: In what ecclesiastical province is Stephen Conway currently part of?
+- **Đáp án chuẩn**: `['Province of Canterbury']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Bishop of Ely', 'Diocese of Salisbury']` | **Context docs**: `['Roman Catholic Ecclesiastical Province of Miami', 'Ecclesiastical Province of Ontario', 'Ecclesiastical province', 'Ecclesiastical Province of Freiburg', 'Roman Catholic Archdiocese of Bamenda', 'Roman Catholic Diocese of Kottapuram', 'Creed (band)', 'Lake Osborne', "Tudor's Biscuit World", 'Lake Worth Inlet']`
+
+### 7. `5adfc06d55429906c02daa2a` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: What is the name of the largest shipping facility in the Northeastern United States, where the Boston Red Socks play?
+- **Đáp án chuẩn**: `['Port of Boston']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Congress Street Grounds', 'Boston Harbor']` | **Context docs**: `['Boston Harbor', 'Johnny Jack Nounes', 'Greater Boston', 'Braves Field', 'Newark Bay', 'The Sports Museum', 'Northern Transportation Company', 'Transportation in Boston', 'TD Garden', 'Congress Street Grounds', 'LSO (company)', 'HMHS Ebani', 'Eriogonum heracleoides', 'Eriogonum crosbyae', 'Transylvania (film)', 'Écarté', 'Minkus catalogue', 'Monashee Mountains', 'Fort Gibson', 'New York State Route 108', 'The Presentation of Self in Everyday Life', 'Zeitgeist (The Smashing Pumpkins album)', 'Homer to the Max', 'Girly Edition', 'Swear It Again', 'Contraband (2012 film)', 'List of heavy metal festivals', 'Atsushi Ogata', 'List of accolades received by WALL-E', 'Come Together', 'India (given name)', 'Lisa the Drama Queen', 'In the Shadow of the Palms', 'Anti-Nebraska movement', 'Henry Smith Lane', 'Parallel 36°30′ north', 'Dred Scott', 'Arthur Cherep-Spiridovich', 'Snowkiting', 'Bromley Mountain', 'Max Ophüls', 'Flight and expulsion of Germans (1944–50)', 'Polar bear plunge', 'Arturo (polar bear)', '3:10 to Yuma (2007 film)', 'Mohammed Kahn', 'Battle of Kuwait International Airport', 'San Marco programme', 'Smiley (alligator)', 'Tufts University', 'Ferry Cross the Mersey', 'Niu Jingyi', 'Andy Finch', 'The Man Who Knew Too Much (book)', "Papa Murphy's", 'Pension administration in the United States', 'Andrew Benjamin', 'Boeing Plant 2', 'Province of New York', 'Dwight D. Eisenhower', 'Lelio Marino', 'Dismal Swamp Canal', 'Dismal Swamp State Park', 'Great Dismal Swamp National Wildlife Refuge', 'Wheeling Island', 'Silver Circle (film)', 'Saint Nicholas Day', 'Actaea arizonica', 'Presidency of Ronald Reagan', 'First inauguration of Ronald Reagan', 'Reagan Democrat', 'George H. W. Bush', 'Almanac of American Philanthropy', 'Otto Struve', 'The Husbands', 'Gerald Ford', '34th Street (IRT Ninth Avenue Line)', 'Woolworth Building', 'Honda Accord', 'Eleventh Dream Day']`
+
+### 8. `5a8781b65542993e715abf8f` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Are David O. Russell and Tony Gatlif from the same country?
+- **Đáp án chuẩn**: `['no']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['David O. Russell', 'Tony Gatlif']` | **Context docs**: `['Exils', 'Ulrich Walter', 'First Life (TV series)', 'Thomaz Koch', 'Vladimir Danilevich', 'Bruno Soares', 'Tom Trana', 'Gareth Evans (director)', 'The Roy Files', 'Whitney family', 'Marcus Birro', 'Nora Rocha', 'Diederik Simon', 'Simon Aspelin', 'Joris Keizer', 'Henri Bergson', 'Field marshal', 'Cacareco', 'Siegmar Ohlemann', 'Equatorial Guinea at the 2016 Summer Olympics', 'The Nation Blue', 'Marsh deer', 'Turkey Open', 'Fiorella Bonicelli', 'Khartoum International', "Women's Nordic Football Championship", 'Löjtnant', 'House of Oldenburg', 'Snowkiting', '2001–02 Volvo Ocean Race', 'Demons (band)', 'Volvo Halifax Assembly', 'Chaka Seisay', 'Spettekaka', 'Scanian dialect']`
+
+### 9. `5abf2e605542993fe9a41de4` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: In between Atsushi Ogata and Ralph Smart who graduated from Harvard College?
+- **Đáp án chuẩn**: `['Atsushi Ogata']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Atsushi Ogata', 'Ralph Smart']` | **Context docs**: `['Atsushi Ogata', 'Charlie Albright', 'Samuel Eliot Morison', 'Camden College (fictional college)', 'Omid Safi', 'Richard Appel', 'Dee Hibbert-Jones', 'Radcliffe College', 'Samuel Cooper (clergyman)']`
+
+### 10. `5a8db348554299068b959dc2` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: What is the subsidiary of the record company who released "Love Incredible?"
+- **Đáp án chuẩn**: `['Vivendi S.A.']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Love Incredible', 'Interscope Records']` | **Context docs**: `['Interscope Records', 'Incredible Connection', 'American Record Corporation', 'Sargent House', 'Brian Karscig', 'Gallo Record Company', 'Cardiant', 'Greatest Hits (Billy Idol album)', 'The Aeroplane Flies High', 'Inamorata (album)', 'Come On (Earl King song)', 'Hjärtats trakt', 'Willi Forst', 'Audit in Progress', 'John Reis', "Swingin' Down Yonder"]`
+
+### 11. `5ac2a3c7554299218029dadb` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Which genus has more species in it, Othonna or Stangeria?
+- **Đáp án chuẩn**: `['Othonna']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Othonna', 'Stangeria']` | **Context docs**: `['Othonna', 'Stangeria', 'Stangeriaceae', 'Othonna capensis', 'Psychopsis', 'Xanthosoma', 'Ajuga', 'Colocasia', 'Crepis', 'Eriogonum', 'Eriogonum heracleoides', 'Cupressus', 'Marsilea', 'Marsileaceae', 'Isatis', 'Abrus', 'Apodemia mormo', 'Cedrol']`
+
+### 12. `5a838eba5542992ef85e22fe` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Which documentary film was released first Tar Creek or Volcanic Sprint?
+- **Đáp án chuẩn**: `['Volcanic Sprint']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Tar Creek (film)', 'Volcanic Sprint']` | **Context docs**: `["If God Is Willing and da Creek Don't Rise (film)", 'Christopher McLeod', 'The Coconut Revolution', 'Dana Brown', 'The End of Suburbia', 'Chicken Ranch (film)', 'Tender Fictions', 'Jane I. Wells', 'Danny Boyle', 'The Devil Came on Horseback', 'Foo Fighters: Back and Forth', 'Economy of Assam', 'Namath: From Beaver Falls to Broadway', 'Micom Film and TV Productions', 'Dee Hibbert-Jones', 'Last Day of Freedom']`
+
+### 13. `5ae612f3554299546bf83065` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Which musician who first became famous in the late 1960s and early 1970s is Inner Secrets  the ninth studio album by
+- **Đáp án chuẩn**: `['Carlos Santana']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Inner Secrets', 'Carlos Santana']` | **Context docs**: `['Dean Martin', 'Dean Martin Sings', 'James M. Ingram', 'Synth-pop', 'Joey Bishop', 'Makoto Koshinaka', 'Travis Barker discography', 'Richie Furay', 'Last Time Around', 'Crazy Love (Michael Bublé album)', 'Emancipation (Prince album)', 'Dream (Michael Bublé album)', '+44 discography', 'Radio Blast', 'A Cambio de Que', 'Flying with Music', 'The Idols with Sid Vicious', 'Devil Came to Me (Dover song)', "Swingin' Down Yonder", 'Richard Cheese', 'For You (Ricky Nelson song)']`
+
+### 14. `5ac079e9554299294b218fff` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: What organization does Rosyth Dockyard and Queen Elizabeth-class aircraft carrier have in common?
+- **Đáp án chuẩn**: `['Navy']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Rosyth Dockyard', 'Queen Elizabeth-class aircraft carrier']` | **Context docs**: `['Goliath (Rosyth)', 'Robin Chase', 'Charter colony', 'The Entity', 'Marjorie Scardino', 'Doris Bither case', 'Daryl Hall', 'Codename: Kids Next Door', "One O'Clock Jump", 'Common Hope', 'List of word board games', 'Open information extraction', 'Timeline of Mary Wollstonecraft', 'List of major opera composers', 'New Rochelle Walk of Fame', 'Chao (Sonic)', 'Identity Performance', 'Isabel de los Ángeles Ruano']`
+
+### 15. `5ae39fb85542990afbd1e197` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Do both Changle District and Longkou face water?
+- **Đáp án chuẩn**: `['yes']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Longkou', 'Changle District']` | **Context docs**: `['Water Forest (Xinghua)', 'Dafeng District', "Be'er Sheva fringe-fingered lizard", 'Xinghua High School', 'Actaea elata', 'Outer barrier', 'Tufts University', 'Chushui Experimental School', 'Niolamia', 'Lake Osborne', 'Whitewater River (Great Miami River)', 'Parallel 36°30′ north', 'Whitney family', 'Dismal Swamp Canal', 'U.S. Route 80', 'Spanish River Boulevard', 'Lake Worth Inlet', 'Lake Worth Lagoon', 'South Lake Worth Inlet', 'List of companies of Angola', 'Angola']`
+
+### 16. `5ab9d6ef5542994dbf01985b` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: What country of origin does  Dana Ivey and Two Weeks Notice have in common?
+- **Đáp án chuẩn**: `['American']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Dana Ivey', 'Two Weeks Notice']` | **Context docs**: `['Ven Conmigo (song)', 'Late-night talk show', 'Inkwell (band)', 'Thomaz Koch', 'Dana (surname)', 'Blue Origin', 'India (given name)', 'Latcho Drom', 'Dan Bejar', 'Collective Soul', 'HSBC', 'Common Hope', 'Whitney family', "Swingin' Down Yonder", 'Synth-pop', 'The Assassin (2015 film)', 'Leader Trucks', 'Bank of Canton', 'HSBC lions', 'Bank Street (Hong Kong)', 'Luxify', 'New immigrants in Hong Kong']`
+
+### 17. `5a7a9b9a5542990198eaf160` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: When was the Chinese American electronic musician and singer who collaborated on the album I Remember born?
+- **Đáp án chuẩn**: `['1989']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['I Remember (AlunaGeorge album)', 'Zhu (musician)']` | **Context docs**: `['Daron Malakian', 'Erdem Helvacıoğlu', 'Thomas Anders', 'Cyberpunk (album)', 'Vektroid', 'Billy Idol', 'Skylar Spence', 'Dann Hume', 'Kele Okereke', "Devil's Playground (album)", 'Electric Guitars', 'Bad Acid Trip', '+44 (band)', 'When Your Heart Stops Beating', 'These Hopeful Machines', 'Breaking Point (Digital Summer album)', 'Digital Summer', 'Haunted (Poe album)', 'Bear games', 'Sultan Ahmed Mosque', 'Laleli Mosque', 'Esma Sultan Mansion', 'Turkey Open', 'Church of St. Mary of the Spring (Istanbul)', 'Hagia Irene']`
+
+### 18. `5a8408a9554299123d8c21d3` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Which Canadian artist is credited with first coming up with the title of Various Positions?
+- **Đáp án chuẩn**: `['Leonard Cohen']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Various Positions (film)', 'Leonard Cohen']` | **Context docs**: `['Various Positions (film)', 'Various Positions Tour', 'Mabel May', 'Leonard Cohen', 'Marie-Josée Lord', 'The Famines (band)', 'Kaydean', 'Dan Bejar', 'Dream (Michael Bublé album)', 'National Advancement Party of Canada', 'Bambi Hall', 'Inkwell (band)']`
+
+### 19. `5adc020a5542994650320c4c` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Are Jeff Ragsdale and Millard Webb both authors?
+- **Đáp án chuẩn**: `['no']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Jeff Ragsdale', 'Millard Webb']` | **Context docs**: `['Josann McGibbon', 'Melbourne Underground Film Festival', 'Robert Holdstock', 'Marge Piercy', 'Maurice Browne', "Merlin's Wood", 'Christopher Evans (author)', 'Erving Goffman', 'December (magazine)', 'Mike Mattison', 'Raymond Carver bibliography', 'The American Mercury', 'Identity management theory', 'Woman on the Edge of Time', 'Resurrecting the Champ', 'Robin Chase']`
+
+### 20. `5add78bf5542992ae4cec57b` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: In between Thomas Anders and Micky Dolenz, who was the a vocalist of the Monkees?
+- **Đáp án chuẩn**: `['George Michael Dolenz']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Thomas Anders', 'Micky Dolenz']` | **Context docs**: `['Myles Kennedy', 'Daron Malakian', 'Cosmic Dust (band)', 'List of songs recorded by Myles Kennedy', 'Myles Kennedy discography', 'Stephan Jenkins', 'The Dead Milkmen', 'Aaron Barrett', 'Duet All Night Long', 'Melvins', '3rd APAN Star Awards', 'Park So-yeon (singer)', 'Bad Acid Trip', 'The Shins', 'St. Beauty']`
+
+## Phương pháp: `lightrag_local` (94/300 câu F1 < 0.5)
+
+### 1. `5adff056554299603e4183cc` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: What year did The Chronicle of Philanthropy's publishing overlap with Antic?
+- **Đáp án chuẩn**: `['1988']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Antic (magazine)', 'The Chronicle of Philanthropy']` | **Context docs**: `['The Chronicle of Philanthropy', 'Almanac of American Philanthropy', 'Chronicle of the Market Prices', 'Ric Weiland', 'Nonprofit Marketplace Initiative', 'The Padlock', 'The Humane Society of the United States', 'Oliveira Lima Library', 'The Carp (opera)']`
+
+### 2. `5ae346365542991a06ce9985` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: The vynil collectible Vinylmation are all shaped with the body of a cartoon character created by who ?
+- **Đáp án chuẩn**: `['Walt Disney and Ub Iwerks']` | **Dự đoán**: `Disney` (F1=0.33)
+- **Gold docs**: `['Vinylmation', 'Mickey Mouse']` | **Context docs**: `['Vinylmation', 'The Very Best of Billy Idol: Idolize Yourself', 'Billy Idol', 'Francis Tresham (game designer)', 'Cyberpunk (album)', 'Ross Winans', 'Giovanola', 'Ang Utol Kong Hoodlum', 'Idol Songs: 11 of the Best', "Devil's Playground (album)", 'Cradle of Love (Billy Idol song)', 'White Wedding (song)', 'Greatest Hits (Billy Idol album)', 'Billy Idol (album)']`
+
+### 3. `5adfc06d55429906c02daa2a` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: What is the name of the largest shipping facility in the Northeastern United States, where the Boston Red Socks play?
+- **Đáp án chuẩn**: `['Port of Boston']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Congress Street Grounds', 'Boston Harbor']` | **Context docs**: `['New Bedford Bay Sox', 'Braves Field', 'The Sports Museum', 'Congress Street Grounds', 'Sports Legends Museum at Camden Yards', 'Western Canada Miners', 'Zach Bogosian', 'Courthouse Place', 'Impression management', 'Running (Evermore song)']`
+
+### 4. `5a84cf175542992a431d1aa2` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Which band has more constant members, Lilys or Ratatat?
+- **Đáp án chuẩn**: `['Ratatat']` | **Dự đoán**: `Lilys` (F1=0.00)
+- **Gold docs**: `['Lilys', 'Ratatat']` | **Context docs**: `['Lilys', 'Ratatat', 'Precollection', 'The Flowers of Romance (band)', 'Radford (band)', 'Holopaw', 'Gimlet (cocktail)', 'Homer Simpson', 'Bagoong terong', 'Home on the Range (2004 film)', 'Jackass Presents: Bad Grandpa']`
+
+### 5. `5adc53f75542996e6852530a` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Are both Cypress and Ajuga genera?
+- **Đáp án chuẩn**: `['no']` | **Dự đoán**: `Yes` (F1=0.00)
+- **Gold docs**: `['Cypress', 'Ajuga']` | **Context docs**: `['Ajuga', 'Cypress', 'Libocedrus', 'Ajugeae', 'Cupressus', 'Chrysanthemum japonense', 'Cypress-pine', 'Fokienia', 'Cedrol', 'Nagpur Orangers', 'Forest for the Trees']`
+
+### 6. `5a7133565542994082a3e65c` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: What Kentucky county has a population of 60,316 and features the Lake Louisvilla neighborhood?
+- **Đáp án chuẩn**: `['Oldham County']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Lake Louisvilla, Louisville', 'Oldham County, Kentucky']` | **Context docs**: `['KFC', 'Pennsylvania Canal (Delaware Division)', 'Nashville Terminal Subdivision', 'Whitewater Canal', 'San Gabriel River (Texas)', 'Lake Osborne', 'The Appaloosa', 'International Thomas Merton Society', 'Marie-Josée Lord']`
+
+### 7. `5a72abb95542992359bc3162` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Which film was not a 3D computer-animation Cars 3 or Smith!?
+- **Đáp án chuẩn**: `['Smith!']` | **Dự đoán**: `Cars 3 (2009 film)` (F1=0.00)
+- **Gold docs**: `['Smith!', 'Cars 3']` | **Context docs**: `['Cars 3', 'Cars 3 (2009 film)', 'Cars 3: Driven to Win', 'Lightning McQueen', 'Cheech Marin', 'Paul Newman', 'Cop Out (2010 film)', 'Ben Queen', 'Mater (Cars)', 'Home on the Range (2004 film)']`
+
+### 8. `5ae2eda355429928c4239570` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Who wrote the tragic play which also has a 1968 film with a soundtrack by Nino Rota?
+- **Đáp án chuẩn**: `['William Shakespeare']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Romeo and Juliet (1968 film soundtrack)', 'Romeo and Juliet (1968 film)']` | **Context docs**: `['Romeo and Juliet (1968 film soundtrack)', 'Il cappello di paglia di Firenze', 'The Godfather Part II (soundtrack)', 'The Godfather (soundtrack)', 'Night of the Living Dead', 'Robert Mulligan', '8½', 'Nick Carter and Red Club', 'Our Tune', 'Trasgredire', 'Dennis Fimple', 'Henny Koch', 'The Cold Nose', 'Amarcord Nino Rota']`
+
+### 9. `5a8408a9554299123d8c21d3` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Which Canadian artist is credited with first coming up with the title of Various Positions?
+- **Đáp án chuẩn**: `['Leonard Cohen']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Various Positions (film)', 'Leonard Cohen']` | **Context docs**: `['Various Positions (film)', 'Various Positions Tour', 'Kaydean', 'The New Tenant', 'Hoppy Serves a Writ', 'Radio personality', 'Mugihito', 'Impression management', 'The Private Eyes (1976 film)', 'Everest (2015 film)', 'SpongeBob SquarePants: Battle for Bikini Bottom']`
+
+### 10. `5a79bed05542994bb9457053` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Who is younger, Dan Bejar and Makoto Koshinaka?
+- **Đáp án chuẩn**: `['Makoto, born July 15, 1980']` | **Dự đoán**: `Makoto Koshinaka` (F1=0.29)
+- **Gold docs**: `['Dan Bejar', 'Makoto Koshinaka']` | **Context docs**: `['Dan Bejar', 'Makoto Koshinaka', 'Destroyer (band)', 'Danja (record producer)', 'Whiteout Conditions', 'Ideas for Songs', 'Mass Romantic', 'Frog Eyes', 'Bigtop Records']`
+
+### 11. `5a86fde6554299211dda2b7f` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**:  Pramod Bhasin was the former CEO of a company that provided what kind of services?
+- **Đáp án chuẩn**: `['IT']` | **Dự đoán**: `business process management, services, and IT` (F1=0.29)
+- **Gold docs**: `['Pramod Bhasin', 'Genpact']` | **Context docs**: `['Pramod Bhasin', 'Robin Chase', 'Genpact', 'Prem Ganapathy', 'Nalini Prava Deka', 'Bhabananda Deka', 'Jeff Tremaine', 'Vpered', 'Faridur Reza Sagar', 'Economy of Assam', 'Everest (2015 film)', 'Baltasar Kormákur', 'Contraband (2012 film)', 'Timeless (Jim Ankan Deka album)', 'Baltasar Breki Samper', 'Rob Bottin']`
+
+### 12. `5a84eecd5542994c784dda8e` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: What type of group does Pablo Carballo and Argentine Air Force have in common?
+- **Đáp án chuẩn**: `['military']` | **Dự đoán**: `Armed Forces of the Argentine Republic` (F1=0.00)
+- **Gold docs**: `['Pablo Carballo', 'Argentine Air Force']` | **Context docs**: `['Pablo Carballo', 'Argentine Air Force', 'South America air forces maneuvers', 'Teodoro Waldner', 'Argentine Air Force Mobile Field Hospital', 'Servicio de Inteligencia de la Fuerza Aérea', 'Hector Fautario', 'Juan Gualberto Gómez Airport', 'Cicaré CK.1', 'Pagano Nunatak']`
+
+### 13. `5ab741005542992aa3b8c800` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Dan Hurley is the brother of which head coach of Arizona State's men's basketball team?
+- **Đáp án chuẩn**: `['Robert Matthew Hurley']` | **Dự đoán**: `Bobby Hurley` (F1=0.40)
+- **Gold docs**: `['Dan Hurley', 'Bobby Hurley']` | **Context docs**: `['Bobby Hurley', 'Dan Hurley', 'Bob Hurley', 'Nate Oats', 'Tim Esmay', 'Rudy Lavik', "Rhode Island Rams men's basketball", "2011–12 Wagner Seahawks men's basketball team", "2012–13 Wagner Seahawks men's basketball team", "2011 Dubai Tennis Championships – Men's Doubles"]`
+
+### 14. `5a7633ad5542992db9473741` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Which was fought earlier in our nation's history, the Seven Days Battles or the Battle of Manila?
+- **Đáp án chuẩn**: `['The Seven Days Battles']` | **Dự đoán**: `Battle of Manila (1574)` (F1=0.00)
+- **Gold docs**: `['Seven Days Battles', 'Battle of Manila (1945)']` | **Context docs**: `['Battle of Manila (1945)', 'Battle of Manila (1898)', 'Seven Days Battles', 'Battle of Manila (1574)', 'Seven Days Confederate order of battle', 'Battle of Bataan', 'Seven Days Union order of battle', 'Battle of Malvern Hill', "Battle of Gaines's Mill", 'Northern Virginia Campaign', 'Battle of Cross Keys', 'Battle of Port Republic']`
+
+### 15. `5ae2994d554299492dc91c31` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Which of the bands, Hot Snakes or UB40, has more band members?
+- **Đáp án chuẩn**: `['UB40']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Hot Snakes', 'UB40']` | **Context docs**: `['UB40', 'Hot Snakes', 'Audit in Progress', 'Peel Sessions (Hot Snakes EP)', 'John Reis', 'The Husbands', 'See You in Magic', 'Obits', 'The Walt', 'Hot Package', 'Rick Froberg']`
+
+### 16. `5a7ce444554299683c1c63c1` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Who played the crime boss considered the father of modern organized crime in the 1997 drama Hoodlum?
+- **Đáp án chuẩn**: `['Andy García']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Hoodlum (film)', 'Lucky Luciano']` | **Context docs**: `['Hoodlum (film)', 'Hoodlum (soundtrack)', 'Ang Utol Kong Hoodlum', 'Francis Tresham (game designer)', 'Kaydean', 'Bad Acid Trip', 'Live at Winterland 1978 (Avengers album)', 'Interscope Records', 'When Your Heart Stops Beating']`
+
+### 17. `5ac283f7554299677310254a` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Is Baiyin or Xinghua, Jiangsu a county-level city?
+- **Đáp án chuẩn**: `['Xinghua () is a county-level city']` | **Dự đoán**: `Xinghua, Jiangsu` (F1=0.33)
+- **Gold docs**: `['Baiyin', 'Xinghua, Jiangsu']` | **Context docs**: `['Baiyin', 'Baiyin District', 'Jiangyin dialect', 'Dainan', 'Xinghua High School', 'Xingcheng', 'Water Forest (Xinghua)', 'Liujiang District', 'Dafeng District', 'Du Zheheng', 'Hechen', 'Chushui Experimental School', 'Niu Jingyi']`
+
+### 18. `5ac1a4ed5542994d76dcce90` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Are William James and Bret Easton Ellis both screenwriters?
+- **Đáp án chuẩn**: `['no']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['William James', 'Bret Easton Ellis']` | **Context docs**: `['Bret Easton Ellis', 'Imperial Bedrooms', 'The Informers', 'The Informers (2008 film)', 'Elmer Clifton', 'Patrick Bateman', 'Lunar Park', 'Dead Poets Society', 'George Mills (novel)', 'Camden College (fictional college)', 'Junk Mail (book)', 'James Garner filmography', 'The New Maverick', 'Cash McCall', 'Tom Rothrock', 'Shady Deal at Sunny Acres', 'The Notebook', 'Melbourne Underground Film Festival']`
+
+### 19. `5a886b7555429938390d3f4d` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: When did the party inspired by Cacareco begin in Canada?
+- **Đáp án chuẩn**: `['1960s']` | **Dự đoán**: `1963` (F1=0.00)
+- **Gold docs**: `['Cacareco', 'Rhinoceros Party of Canada (1963–93)']` | **Context docs**: `['Cacareco', 'Siegmar Ohlemann', 'Rhinoceros Party of Canada (1963–93)', 'Crystal Mountain (British Columbia)', 'Revolutionary Communist Party of Canada', 'Inkwell (band)', 'National Advancement Party of Canada', 'Nora Rocha', 'Canada under British rule', 'List of accolades received by WALL-E', 'Politics of Canada', 'Snowkiting', 'Red deer', 'Frenemies (film)', 'Moose', 'The Husbands', 'Shahid U. H. Qureshi', "St. Joseph's Intermediate and Commercial School", 'The Famines (band)', 'Constitution of Alberta']`
+
+### 20. `5ab5f75e554299637185c64b` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: What is both Grimaldi's Pizzeria and Papa Gino's primary menu item?
+- **Đáp án chuẩn**: `['pizzas']` | **Dự đoán**: `pizza` (F1=0.00)
+- **Gold docs**: `["Grimaldi's Pizzeria", "Papa Gino's"]` | **Context docs**: `["Grimaldi's Pizzeria", "Papa Gino's", "Gino's Pizza and Spaghetti", "Gino's East", "Gino's Hamburgers", "LaRosa's Pizzeria", "Papa Murphy's", "Tudor's Biscuit World", 'Greater Boston']`
+
+## Phương pháp: `lightrag_naive` (82/300 câu F1 < 0.5)
+
+### 1. `5a8141cc55429938b6142316` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Are both Cynthia Mort and George Archainbaud American?
+- **Đáp án chuẩn**: `['yes']` | **Dự đoán**: `No` (F1=0.00)
+- **Gold docs**: `['Cynthia Mort', 'George Archainbaud']` | **Context docs**: `['George Archainbaud', 'Cynthia Mort', 'Alias French Gertie', 'Armand Castelmary', 'Marisha Chamberlin', 'George Seaton', 'Flying with Music', 'Dean Martin', 'Louisa Adams', 'Marie-Josée Lord']`
+
+### 2. `5a80e468554299260e20a1a9` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Was Suzanne Chun Oakland a member of the upper of lower chamber of the Hawaii State Legislature?
+- **Đáp án chuẩn**: `['lower chamber']` | **Dự đoán**: `Both` (F1=0.00)
+- **Gold docs**: `['Suzanne Chun Oakland', 'Hawaii Senate']` | **Context docs**: `['Suzanne Chun Oakland', 'Hawaii Senate', 'Hawaii State Legislature', 'Hawaii State Capitol', 'Alaska Legislature', 'Heavenly Creatures', 'Zachary Throne', 'Oregon Territorial Legislature', 'Doreen Ketchens', 'Reef Hawaiian Pro']`
+
+### 3. `5a79bed05542994bb9457053` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Who is younger, Dan Bejar and Makoto Koshinaka?
+- **Đáp án chuẩn**: `['Makoto, born July 15, 1980']` | **Dự đoán**: `Makoto Koshinaka` (F1=0.29)
+- **Gold docs**: `['Dan Bejar', 'Makoto Koshinaka']` | **Context docs**: `['Dan Bejar', 'Makoto Koshinaka', 'Mugihito', 'Destroyer (band)', 'Mahesh Manjrekar', 'Danja (record producer)', 'Dann Hume', 'Danny Boyle', 'Whiteout Conditions']`
+
+### 4. `5adc53f75542996e6852530a` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Are both Cypress and Ajuga genera?
+- **Đáp án chuẩn**: `['no']` | **Dự đoán**: `Yes` (F1=0.00)
+- **Gold docs**: `['Cypress', 'Ajuga']` | **Context docs**: `['Ajuga', 'Cypress', 'Libocedrus', 'Ajugeae', 'Abrus', 'Cupressus', 'Hydrangea', 'Cimicifuga', 'Chrysanthemum japonense', 'Cypress-pine']`
+
+### 5. `5ac3090d5542990b17b154fc` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Operalia, The World Opera Competition helped launch the career of an operatic soprano of what nationality?
+- **Đáp án chuẩn**: `['Bulgarian']` | **Dự đoán**: `American` (F1=0.00)
+- **Gold docs**: `['Operalia, The World Opera Competition', 'Sonya Yoncheva']` | **Context docs**: `['Andrea Carroll (soprano)', 'Liao Changyong', 'Guanqun Yu', 'Maria Katzarava', 'Janet Williams (soprano)', 'Rachel Willis-Sørensen', 'Rita Fornia', 'Barbara Frittoli', 'Jane Henschel']`
+
+### 6. `5a7616755542992d0ec06028` — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Where is the county seat for people living in Henderson Point, Mississippi?
+- **Đáp án chuẩn**: `['Gulfport, Biloxi']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Henderson Point, Mississippi', 'Biloxi, Mississippi']` | **Context docs**: `['Courthouse Place', 'McIntosh County Seat War']`
+
+### 7. `5a84eecd5542994c784dda8e` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: What type of group does Pablo Carballo and Argentine Air Force have in common?
+- **Đáp án chuẩn**: `['military']` | **Dự đoán**: `Argentine Air Force` (F1=0.00)
+- **Gold docs**: `['Pablo Carballo', 'Argentine Air Force']` | **Context docs**: `['Pablo Carballo', 'Argentine Air Force', 'South America air forces maneuvers', 'Teodoro Waldner', 'Cuerpo de Fuerzas Especiales', 'Argentine Air Force Mobile Field Hospital', 'Special Forces Regiment (Airborne)', 'Servicio de Inteligencia de la Fuerza Aérea', 'Hector Fautario', 'Carlos Santana']`
+
+### 8. `5ab925c755429919ba4e23d6` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: J. Searle Dawley and Ken Annakin were both directors of what?
+- **Đáp án chuẩn**: `['Kenneth Cooper "Ken" Annakin, OBE (10 August 1914 – 22 April 2009) was a prolific English film director.']` | **Dự đoán**: `films` (F1=0.00)
+- **Gold docs**: `['J. Searle Dawley', 'Ken Annakin']` | **Context docs**: `['Ken Annakin', 'J. Searle Dawley', 'On the Broad Stairway', 'The Diamond Crown', 'Ken Kwapis', 'Trio (film)', 'Alan J. Pakula', 'Dan Ouellette', 'Robert Mulligan', "Bab's Diary"]`
+
+### 9. `5a8d838955429941ae14dfe5` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Eleventh Dream Day and The Shins are both rock bands from where?
+- **Đáp án chuẩn**: `['United States']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['The Shins', 'Eleventh Dream Day']` | **Context docs**: `['The Shins', 'Eleventh Dream Day', 'Beet (album)', 'Doug McCombs', 'Sunny Day Real Estate', 'Prairie School Freakout', 'Melvins', 'John Reis', 'The Fire Theft', 'Lilys']`
+
+### 10. `5addffff5542992200553bdd` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: How many Academy Awards did the film, in which Jimmy Bryant provided the singing voice for the character Tony, win ?
+- **Đáp án chuẩn**: `['10']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Jimmy Bryant (singer)', 'West Side Story (film)']` | **Context docs**: `['Jimmy Bryant (singer)', 'Triple Crown of Acting', 'Holly Hunter', 'Zachary Throne', 'Geoffrey Rush', 'Unbreakable (film)', 'Funny Face', 'Danny Boyle', 'Cheech Marin', 'Brian Ralston']`
+
+### 11. `5ae694a15542991bbc976141` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Why is Minister Pool important to Black Country and the West Midlands in England?
+- **Đáp án chuẩn**: `['defence of the Cathedral']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Minster Pool', 'Lichfield Cathedral']` | **Context docs**: `['Walsall', 'Black Country Living Museum', 'Tipton', 'Amal Clooney', 'Brierley Hill', 'Baron Plunket', 'Earl Cowper', "Ryan's Gig Guide", 'Peter Jackson', 'Minster Pool']`
+
+### 12. `5a8408a9554299123d8c21d3` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Which Canadian artist is credited with first coming up with the title of Various Positions?
+- **Đáp án chuẩn**: `['Leonard Cohen']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Various Positions (film)', 'Leonard Cohen']` | **Context docs**: `['Various Positions (film)', 'Various Positions Tour', 'Michel Lemieux', 'Mabel May', 'Lisa Lopes', 'Leonard Cohen', 'Makoto Koshinaka', 'William Arthur Irwin', "Daddy's Hands (band)", 'Kurt Voss']`
+
+### 13. `5a8466a75542993344746108` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: What is the name of the so-called reform opera for Vienna that came before the one first performed in Vienna in the presence of Empress Maria Theresa?
+- **Đáp án chuẩn**: `['"Alceste"']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Paride ed Elena', 'Orfeo ed Euridice']` | **Context docs**: `['Orfeo ed Euridice', 'Paride ed Elena', 'Operetta (film)', 'Romolo ed Ersilia (Hasse)', 'Viennese Girls', 'Maria Theresa (film)', 'Gottlieb Muffat', 'Maria Theresa (disambiguation)', 'Maria Theresa thaler', 'Gently My Songs Entreat']`
+
+### 14. `5a74f8bd5542993748c8976a` — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Which head coach has led their team for a longer period of time, Tim Cluess or Steve Prohm?
+- **Đáp án chuẩn**: `['Tim Cluess']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `["2015–16 Iona Gaels men's basketball team", "2015–16 Iowa State Cyclones men's basketball team"]` | **Context docs**: `['David Hobbs (basketball)', "2015–16 Iowa State Cyclones men's basketball team", 'Abso Lutely Productions', 'Heisman curse', 'Tim Esmay', 'Check It Out! with Dr. Steve Brule', 'Mike Long (American businessman)', 'Trinidad and Tobago League Cup', 'Mike Babcock', 'List of New Orleans Pelicans head coaches']`
+
+### 15. `5ac3bab155429939154138fb` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: The House of Hanover held the British throne until after Victoria's death, when it was past to the dynasty that ruled which duchy?
+- **Đáp án chuẩn**: `['Ernestine']` | **Dự đoán**: `Saxe-Coburg and Gotha` (F1=0.00)
+- **Gold docs**: `['House of Hanover', 'House of Saxe-Coburg and Gotha']` | **Context docs**: `['House of Hanover', 'House of Oldenburg', 'Prince Christian of Hanover (born 1985)', 'Principality of Calenberg', 'Succession to the British throne', 'Duchy of Bernstadt', 'House of Saxe-Coburg and Gotha', 'List of consorts of Tuscany', 'Harald II of Denmark']`
+
+### 16. `5a7dedef5542995f4f40231a` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Which English actor, comedian and singer is featured in Chalk and Cheese?
+- **Đáp án chuẩn**: `['Michael Patrick Smith']` | **Dự đoán**: `Michael Crawford` (F1=0.40)
+- **Gold docs**: `['Chalk and Cheese', 'Michael Crawford']` | **Context docs**: `['Chalk and Cheese', 'Ken Barrie', 'Michael Crawford', 'Richard Cheese', 'Robin Chalk', 'Billy Idol', 'Cheech Marin', 'Alan Young', 'Tommy Knight', 'Dean Martin']`
+
+### 17. `5ae7edee554299540e5a56ad` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: The Church of the Guanche People was founded in the city that is on the most populated island of what larger area?
+- **Đáp án chuẩn**: `['Macaronesia']` | **Dự đoán**: `Canary Islands` (F1=0.00)
+- **Gold docs**: `['Church of the Guanche People', 'Tenerife']` | **Context docs**: `['Church of the Guanche People', 'Tenerife', 'Mactan', 'Wheeling Island', 'Guanche mummies', 'Câmara de Lobos', 'Pungdo', 'Greater Boston', 'Tema', 'Chefette']`
+
+### 18. `5a7633ad5542992db9473741` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Which was fought earlier in our nation's history, the Seven Days Battles or the Battle of Manila?
+- **Đáp án chuẩn**: `['The Seven Days Battles']` | **Dự đoán**: `Battle of Manila (1574)` (F1=0.00)
+- **Gold docs**: `['Seven Days Battles', 'Battle of Manila (1945)']` | **Context docs**: `['Battle of Manila (1945)', 'Battle of Manila (1898)', 'Seven Days Battles', 'Battle of Manila (1574)', 'Seven Days Confederate order of battle', 'Battle of Bataan', 'Seven Days Union order of battle', 'Battle of Malvern Hill', 'Battle of Saipan', "Battle of Gaines's Mill"]`
+
+### 19. `5abc25b6554299700f9d77f9` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Which band has released more albums with their original members, Sick Puppies or Third Eye Blind?
+- **Đáp án chuẩn**: `['Sick Puppies']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Sick Puppies', 'Third Eye Blind']` | **Context docs**: `['Third Eye Blind', 'Third Eye Blind (album)', 'Blue (Third Eye Blind album)', 'Sick Puppies', 'Stephan Jenkins', 'Out of the Vein', 'Kevin Cadogan', 'Red Star (EP)', 'Sick Puppies EP', 'Lisa Lopes']`
+
+### 20. `5adbe1b355429944faac23a0` — **generation_or_hallucination** (Truy hồi đủ bằng chứng (evidence_all = 1) nhưng LLM trả lời sai / ảo giác)
+- **Câu hỏi**: Who wrote shorter stories, Raymond Carver or Lydia Davis?
+- **Đáp án chuẩn**: `['Lydia Davis']` | **Dự đoán**: `unknown` (F1=0.00)
+- **Gold docs**: `['Lydia Davis', 'Raymond Carver']` | **Context docs**: `['Lydia Davis', 'Raymond Carver', 'Little Things (short story)', 'Raymond Carver bibliography', 'Carol Sklenicka', "Where I'm Calling From", 'Doris Lessing', 'Elephant (stories)', 'Short Cuts (film)', 'Jenny Diski']`
 
 ## Phương pháp: `raptor` (85/300 câu F1 < 0.5)
 
