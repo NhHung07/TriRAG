@@ -10,14 +10,14 @@ dataset:
   stratify: balanced
 llm:
   provider: gemini
-  model: gemini-3.5-flash
+  model: gemini-3.1-flash-lite
   rpm: 10
-  thinking_budget: null
+  thinking_level: minimal
 index_llm:
   provider: gemini
-  model: gemini-3.5-flash-lite-lite
-  rpm: 15
-  thinking_budget: null
+  model: gemini-3.5-flash-lite
+  rpm: 12
+  thinking_budget: 0
 embedding:
   model: BAAI/bge-m3
   device: auto

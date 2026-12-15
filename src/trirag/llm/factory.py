@@ -22,7 +22,11 @@ def make_backend(spec: dict) -> LLMBackend:
     if provider == "gemini":
         from .gemini import GeminiBackend
 
-        return GeminiBackend(spec["model"], thinking_budget=spec.get("thinking_budget", 0))
+        return GeminiBackend(
+            spec["model"],
+            thinking_budget=spec.get("thinking_budget", 0),
+            thinking_level=spec.get("thinking_level"),
+        )
     if provider in ("openai", "openai_compat"):
         from .openai_compat import OpenAICompatBackend
 

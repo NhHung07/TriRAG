@@ -8,7 +8,8 @@ from .base import LLMBackend, LLMResponse, RetryableError
 
 
 class GeminiBackend(LLMBackend):
-    def __init__(self, model: str, api_key: str | None = None, thinking_budget: int | None = None):
+    def __init__(self, model: str, api_key: str | None = None, thinking_budget: int | None = None,
+                 thinking_level: str | None = None):
         from google import genai
         from ..utils import load_env
 
@@ -20,6 +21,7 @@ class GeminiBackend(LLMBackend):
             raise RuntimeError("Thiếu GEMINI_API_KEY (đặt trong file .env).")
         self.model = model
         self.thinking_budget = thinking_budget
+        self.thinking_level = thinking_level
         self._client = genai.Client(api_key=api_key)
 
     def complete(self, prompt, *, system, temperature, max_tokens) -> LLMResponse:
@@ -28,7 +30,9 @@ class GeminiBackend(LLMBackend):
         cfg = dict(temperature=temperature, max_output_tokens=max_tokens)
         if system:
             cfg["system_instruction"] = system
-        if self.thinking_budget is not None and self.thinking_budget > 0:
+        if self.thinking_level is not None and "2.5" not in self.model:
+            cfg["thinking_config"] = types.ThinkingConfig(thinking_level=self.thinking_level)
+        elif self.thinking_budget is not None and self.thinking_budget > 0:
             cfg["thinking_config"] = types.ThinkingConfig(thinking_budget=self.thinking_budget)
 
         def _call_api(config_dict: dict):
