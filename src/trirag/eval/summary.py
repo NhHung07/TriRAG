@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import math
+import re
 from collections import defaultdict
 from pathlib import Path
+from typing import Iterable
 
 import numpy as np
 
 from ..utils import read_json, read_jsonl
 
 MAIN_COLS = ["em", "f1", "evidence_recall", "evidence_all", "recall@5", "all_recall@5", "mrr", "ndcg@10"]
+_DRIVE_CONFLICT_RE = re.compile(r"\s+\(\d+\)$")
 
 
 def _mean(vals):
@@ -36,8 +39,24 @@ def summarize_records(records: list[dict]) -> dict:
     return row
 
 
+def _dedup_records(records: Iterable[dict]) -> list[dict]:
+    merged: dict[str, dict] = {}
+    for idx, row in enumerate(records):
+        qid = row.get("qid")
+        key = str(qid) if qid is not None else f"__row_{idx}"
+        prev = merged.get(key)
+        if prev is None or "prediction" in row or "prediction" not in prev:
+            merged[key] = row
+    return list(merged.values())
+
+
 def load_results(results_dir: Path) -> dict[str, list[dict]]:
-    return {p.stem: list(read_jsonl(p)) for p in sorted(results_dir.glob("*.jsonl"))}
+    out: dict[str, list[dict]] = {}
+    for p in sorted(results_dir.glob("*.jsonl")):
+        if _DRIVE_CONFLICT_RE.search(p.stem):
+            continue
+        out[p.stem] = _dedup_records(read_jsonl(p))
+    return out
 
 
 def index_cost(index_root: Path, method: str) -> dict:

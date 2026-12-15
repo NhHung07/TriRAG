@@ -57,3 +57,23 @@ def test_retrieval_metrics_hand_computed():
     assert pytest.approx(rm["evidence_recall"]) == 0.5
     assert rm["evidence_all"] == 0.0
     assert rm["all_recall@5"] == 1.0
+
+
+def test_judge_parse_recovers_missing_outer_brace_and_unescaped_quotes():
+    from trirag.eval.judge import _parse
+
+    missing_brace = (
+        '{"Comprehensiveness": {"winner": "Answer 1", "reason": "ok"}, '
+        '"Diversity": {"winner": "Answer 2", "reason": "ok"}, '
+        '"Empowerment": {"winner": "Tie", "reason": "same"}, '
+        '"Overall": {"winner": "Answer 1", "reason": "better"}'
+    )
+    assert _parse(missing_brace) == {"Comprehensiveness": 1, "Diversity": 2, "Empowerment": 0, "Overall": 1}
+
+    broken_json = (
+        '{"Comprehensiveness": {"winner": "Answer 2", "reason": "uses "1-of-K" encoding"}, '
+        '"Diversity": {"winner": "Answer 1", "reason": "broader"}, '
+        '"Empowerment": {"winner": "Answer 2", "reason": "clearer"}, '
+        '"Overall": {"winner": "Answer 2", "reason": "better"}}'
+    )
+    assert _parse(broken_json) == {"Comprehensiveness": 2, "Diversity": 1, "Empowerment": 2, "Overall": 2}
