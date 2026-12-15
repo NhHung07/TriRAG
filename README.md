@@ -122,34 +122,13 @@ cp .env.example .env
 .venv/bin/python scripts/prepare_data.py --config configs/demo_vi.yaml
 .venv/bin/streamlit run app/streamlit_app.py
 ```
-# Baseline Hybrid BGE và IRCoT-Dense
 
-Cấu hình `configs/hotpot_baseline.yaml` dùng kho HotpotQA và cách lưu dữ liệu hiện có.
-Hybrid lấy 30 ứng viên mỗi nhánh BM25 và Dense, hợp nhất bằng RRF rồi dùng
-`BAAI/bge-reranker-v2-m3` xếp hạng lại 20 ứng viên. RRF là bước hợp nhất bên
-trong Hybrid, không tạo thêm một baseline riêng.
+## Baseline Retrieval Only
 
-IRCoT-Dense truy hồi bằng Dense rồi dùng LLM trong cấu hình `llm` để tạo một câu
-suy luận làm truy vấn tiếp theo. Tối đa 5 vòng, mỗi vòng lấy 10 tài liệu và dùng
-ngữ cảnh trung gian tối đa 2.000 token. Dừng khi đủ bằng chứng, hết vòng, không có
-tài liệu mới hoặc truy vấn rỗng/lặp. Kết quả khử trùng được xếp hạng bằng tổng
-điểm RRF qua các vòng. Đây là bản thích nghi zero-shot của IRCoT với pipeline
-hiện có, chưa tái lập nguyên bản prompt few-shot và retriever của bài báo.
-
-Hai baseline lưu chỉ mục con trong thư mục từng phương pháp như kiến trúc hiện tại.
-IRCoT không gọi LLM khi lập chỉ mục. Cả hai trả tài liệu nguồn cho bộ sinh câu trả
-lời chung, giữ cùng prompt, top-k và ngân sách token với các mô hình so sánh.
-Trace, số vòng và token LLM trung gian nằm trong `retrieval_extra` của kết quả IRCoT.
-Lệnh `--retrieval-only` của IRCoT vẫn gọi LLM cho các bước suy luận trung gian.
+Ba baseline mặc định gồm **BM25**, **Dense** và **Hybrid BGE**.
+Xem phương pháp, thiết lập, bảng metric Retrieval Only trên 300 câu HotpotQA,
+phân tích lỗi và hướng dẫn tái lập tại [docs/BASELINES.md](docs/BASELINES.md).
 
 ```powershell
-uv run python scripts/prepare_data.py --config configs/hotpot_baseline.yaml
-uv run python scripts/run_eval.py --config configs/hotpot_baseline.yaml --methods hybrid --limit 20
-uv run python scripts/run_eval.py --config configs/hotpot_baseline.yaml --methods ircot --limit 20
-```
-
-Kiểm thử offline dùng embedding và reranker/LLM giả lập, không gọi Gemini.
-
-```powershell
-uv run pytest tests/test_baseline_variants.py tests/test_metrics.py tests/test_cache.py
+uv run python scripts/run_eval.py --config configs/hotpot_baseline.yaml --methods bm25,dense,hybrid --retrieval-only
 ```
