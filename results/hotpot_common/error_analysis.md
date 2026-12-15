@@ -725,3 +725,224 @@
 - **Câu hỏi**: Eleventh Dream Day and The Shins are both rock bands from where?
 - **Đáp án chuẩn**: `['United States']` | **Dự đoán**: `unknown` (F1=0.00)
 - **Gold docs**: `['The Shins', 'Eleventh Dream Day']` | **Context docs**: `['Carrie Fisher', 'Rosa Venus', 'Duet All Night Long', 'Eleventh Dream Day', 'The Shins', 'Beet (album)', 'Doug McCombs', 'Sunny Day Real Estate', 'Prairie School Freakout', 'Melvins']`
+
+---
+
+## Phân tích lỗi truy hồi (`--retrieval-only`): nhóm `lightrag*`
+
+*(4 biến thể LightRAG được chạy ở chế độ `--retrieval-only` nên phân loại lỗi theo `evidence_all < 1` thay vì `EM/F1`)*
+
+| method | n_total | n_incomplete | missing_evidence | constraint_or_hop_omission | wrong_distractor |
+|---|---|---|---|---|---|
+| lightrag | 300 | 48 | 0 (0.0%) | 44 (91.7%) | 4 (8.3%) |
+| lightrag_naive | 300 | 48 | 0 (0.0%) | 44 (91.7%) | 4 (8.3%) |
+| lightrag_local | 300 | 66 | 0 (0.0%) | 58 (87.9%) | 8 (12.1%) |
+| lightrag_global | 300 | 195 | 0 (0.0%) | 84 (43.1%) | 111 (56.9%) |
+
+### Phương pháp: `lightrag` (48/300 câu thiếu bằng chứng, `evidence_all < 1`)
+
+#### 1. `5ab56f7a554299637185c59a` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Not Richard, But Dick was an album by the band formed in what city?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=0.25` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 3}`
+- **Gold docs**: `['Not Richard, But Dick', 'The Dead Milkmen']` | **Context docs** (`22`): `['Dick Delicious and The Tasty Testicles', 'Of Montreal', 'Bloodstained Endurance', 'The Dead Milkmen', 'Willie and the Hand Jive', 'Radford (band)', 'Radio personality', 'Foo Fighters', 'The Drop Kick', 'Richard Cheese']`
+
+#### 2. `5ade7fa3554299728e26c727` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: what is the english name of Émile Verdets editorial?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 7}`
+- **Gold docs**: `['Émile Verdet', 'Annales de chimie et de physique']` | **Context docs** (`18`): `['Émile Verdet', 'Index of Middle English Verse', 'Élan vital', 'Bicycling (magazine)', 'National Review', 'Quand nos Aïeux brisèrent leurs entraves', 'International Thomas Merton Society', 'François-Eudes Chanfrault', 'The Human Life Review', 'The Tufts Observer']`
+
+#### 3. `5a75eca555429976ec32bca8` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Which one of the Long Island Herald newspaper chain serves a village in Nassau County, New York with a population of 6,483?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 7}`
+- **Gold docs**: `['Nassau Herald', 'Lawrence, Nassau County, New York']` | **Context docs** (`9`): `['Nassau Herald', 'Anton Media Group', 'Miracle Mile (Manhasset)', 'Old Country Road', 'Long Island Electric Railway', 'New York State Route 108', 'Grand Central Parkway', 'The Hudson Reporter', 'Outer barrier']`
+
+#### 4. `5a85ae455542997175ce1ff0` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: What is Rachelle Amy Beinart's role in the film that follows a group of rebels on a mission?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 10}`
+- **Gold docs**: `['Rachelle Beinart', 'Rogue One']` | **Context docs** (`20`): `['Rachelle Beinart', 'Mercury Rising', 'Silver Circle (film)', 'Unbreakable (film)', 'Exils', 'Rachelle Henry', 'Frenemies (film)', 'Killing Reagan (film)', 'In Country', 'Lay the Favorite']`
+
+#### 5. `5ae39e9c5542990afbd1e195` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Wangaratta Wahine, an album featuring the work of an Australian Living Treasure, was recorded by what band?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 4}`
+- **Gold docs**: `['Wangaratta Wahine', 'Michael Leunig']` | **Context docs** (`28`): `['Wangaratta Wahine', 'Australia (Gyroscope song)', 'The Leftovers (Australian band)', 'The Walt', 'Makoto Koshinaka', 'Sick Puppies', 'Mavis Taylor', 'John Hatton (politician)', 'Exterminate! (song)', 'The Nation Blue']`
+
+#### 6. `5a8b128455429971feec463b` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: What city is the women's Vans Triple Crown of Surfing event hosted at?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 6}`
+- **Gold docs**: `['Triple Crown of Surfing', 'Haleiwa, Hawaii']` | **Context docs** (`10`): `['Triple Crown of Surfing', 'Reef Hawaiian Pro', 'Andy Irons', 'Triple Crown College Baseball League', 'Dana Brown', 'Andy Finch', 'Triple Crown Trophy', 'Camden Yards Sports Complex', 'Offshore Festival', 'Fort Collins–Loveland Municipal Airport']`
+
+#### 7. `5a738fb4554299623ed4abf9` (`comparison`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Which of these is further south in China, the Pulandian District or Kaiyuan, Liaoning?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 2}`
+- **Gold docs**: `['Pulandian District', 'Kaiyuan, Liaoning']` | **Context docs** (`50`): `['Pulandian District', 'Taiyang Subdistrict', 'Kaiyuan West Railway Station', 'Liujiang District', 'Wenling', 'Fuzhoucheng', 'Muling', 'Lingwai Daida', 'Du Zheheng', 'Single Princesses and Blind Dates']`
+
+#### 8. `5a78d38455429970f5fffd94` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Who is one other client that is represented by the same person that also represents a barrister at Doughty Street Chambers?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=0.25` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 1}`
+- **Gold docs**: `['Justin Smith (milliner)', 'Amal Clooney']` | **Context docs** (`14`): `['Doughty Street Chambers', 'Doughty Street', 'Edward Fitzgerald (barrister)', 'Amal Clooney', 'Doreen Ketchens', 'Shahram Taghavi', '18 Doughty Street', 'Pupil master', 'Mónica Feria Tinta', 'Guglielmo Verdirame']`
+
+#### 9. `5a84b5975542991dd0999da3` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: In what ecclesiastical province is Stephen Conway currently part of?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10}`
+- **Gold docs**: `['Bishop of Ely', 'Diocese of Salisbury']` | **Context docs** (`15`): `['Bishop of Ely', 'Roman Catholic Ecclesiastical Province of Miami', 'Ecclesiastical Province of Ontario', 'Ecclesiastical province', 'Ecclesiastical Province of Freiburg', 'National Advancement Party of Canada', 'Roman Catholic Archdiocese of Bamenda', 'Roman Catholic Diocese of Kottapuram', "I'm in Love with a Church Girl", 'Richie Furay']`
+
+#### 10. `5ac3090d5542990b17b154fc` (`bridge`) — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Operalia, The World Opera Competition helped launch the career of an operatic soprano of what nationality?
+- **Độ phủ truy hồi**: `evidence_recall=0.00`, `mrr=0.05` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10}`
+- **Gold docs**: `['Operalia, The World Opera Competition', 'Sonya Yoncheva']` | **Context docs** (`16`): `['Smiley (alligator)', 'Andrea Carroll (soprano)', 'Écarté', 'Liao Changyong', 'John Bowman (pioneer)', 'Guanqun Yu', 'Dave Bailey (athlete)', 'Maria Katzarava', 'Contraband (2012 film)', "St. John's Regional Medical Center (California)"]`
+
+### Phương pháp: `lightrag_naive` (48/300 câu thiếu bằng chứng, `evidence_all < 1`)
+
+#### 1. `5a8e3ed7554299068b959e82` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Which band did this American businessman, music publisher, writers' representative, filmmaker and record label executive manage while simultaneously managing this group of the album "More Hot Rocks?"
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=0.50` | **Loại mục ngữ cảnh**: `{'chunk': 10}`
+- **Gold docs**: `['More Hot Rocks (Big Hits &amp; Fazed Cookies)', 'Allen Klein']` | **Context docs** (`9`): `['Hot Rocks 1964–1971', 'Allen Klein', 'Howie Klein', 'Nate Butler', 'Tom Rothrock', 'Hot Snakes', 'Mike Mattison', 'Jonathan Wolfson', 'Let Rock Rule Tour']`
+
+#### 2. `5a7133565542994082a3e65c` (`bridge`) — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: What Kentucky county has a population of 60,316 and features the Lake Louisvilla neighborhood?
+- **Độ phủ truy hồi**: `evidence_recall=0.00`, `mrr=0.00` | **Loại mục ngữ cảnh**: `{'chunk': 10}`
+- **Gold docs**: `['Lake Louisvilla, Louisville', 'Oldham County, Kentucky']` | **Context docs** (`2`): `['Westervelt massacre', 'KFC']`
+
+#### 3. `5ac09d265542992a796ded39` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Erving Goffman was cited as higher than a literary critic on which guide?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10}`
+- **Gold docs**: `['Erving Goffman', 'Michel Foucault']` | **Context docs** (`10`): `['Erving Goffman', 'The Presentation of Self in Everyday Life', 'Goffman (disambiguation)', 'Dramaturgy (sociology)', 'Impression management', 'George Mills (novel)', 'Philip K. Dick Award', 'Eric J. Wittenberg', 'Stanislav Kostka Neumann', 'Esquire (magazine)']`
+
+#### 4. `5a75eca555429976ec32bca8` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Which one of the Long Island Herald newspaper chain serves a village in Nassau County, New York with a population of 6,483?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10}`
+- **Gold docs**: `['Nassau Herald', 'Lawrence, Nassau County, New York']` | **Context docs** (`7`): `['Nassau Herald', 'Anton Media Group', 'Miracle Mile (Manhasset)', 'Old Country Road', 'Long Island Electric Railway', 'New York State Route 108', 'Grand Central Parkway']`
+
+#### 5. `5a78d38455429970f5fffd94` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Who is one other client that is represented by the same person that also represents a barrister at Doughty Street Chambers?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=0.25` | **Loại mục ngữ cảnh**: `{'chunk': 10}`
+- **Gold docs**: `['Justin Smith (milliner)', 'Amal Clooney']` | **Context docs** (`10`): `['Doughty Street Chambers', 'Doughty Street', 'Edward Fitzgerald (barrister)', 'Amal Clooney', 'Doreen Ketchens', 'Shahram Taghavi', 'Judith Richards Hope', '18 Doughty Street', 'Dappy', 'Abraham M. Radcliffe']`
+
+#### 6. `5ac325495542995ef918c12e` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Which region of Ghana was the city where Akrofuom is located? 
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10}`
+- **Gold docs**: `['Akrofuom (Ghana parliament constituency)', 'Obuasi Municipal District']` | **Context docs** (`9`): `['Akrofuom (Ghana parliament constituency)', 'Western Region (Ghana)', 'Tafo', 'Ashanti Region', 'Tema', 'Techimantia', 'Dodi Papase', 'Albania', 'Prempeh College']`
+
+#### 7. `5ae39e9c5542990afbd1e195` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Wangaratta Wahine, an album featuring the work of an Australian Living Treasure, was recorded by what band?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10}`
+- **Gold docs**: `['Wangaratta Wahine', 'Michael Leunig']` | **Context docs** (`10`): `['Wangaratta Wahine', 'Australia (Gyroscope song)', 'The Leftovers (Australian band)', 'The Preytells', 'Bloc Party', 'The Walt', 'Makoto Koshinaka', 'Bloodstained Endurance', 'Anuthatantrum', 'The Fire Theft']`
+
+#### 8. `5a7f244255429934daa2fcec` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: St. John's College, Belize offers an education in a tradition in which what three subjects were the core?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10}`
+- **Gold docs**: `["St. John's College, Belize", 'Liberal arts education']` | **Context docs** (`8`): `['Liberal arts education', "St. John's High School (South Carolina)", "List of St. John's Seminary (California) people", 'Aalborghus Gymnasium', 'Triple Crown College Baseball League', 'History of Tufts University', 'National Review Board', "St. Joseph's Intermediate and Commercial School"]`
+
+#### 9. `5ac2659b55429963665199a1` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: How many laps did Harry Prowell run during the 10,000 metres race at the 1967 Pan American Games?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10}`
+- **Gold docs**: `['Harry Prowell', '10,000 metres']` | **Context docs** (`8`): `['Harry Prowell', 'Paul Hornung', 'Dave Bailey (athlete)', 'Marius Urzică', 'Brian MacLaren', 'Andy Irons', 'Sinimole Paulose', '1500 metres']`
+
+#### 10. `5a8e42d15542995a26add4a6` (`comparison`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Zhangye and Nan'an, Fujian are both located where?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10}`
+- **Gold docs**: `['Zhangye', "Nan'an, Fujian"]` | **Context docs** (`8`): `['Zhangye', 'Zhangye National Geopark', 'Zhangye Railway Station', 'Changle District', 'Zhangye West Railway Station', 'Zhangye Ganzhou Airport', 'Fuzhoucheng', 'Fujian Medical University']`
+
+### Phương pháp: `lightrag_local` (66/300 câu thiếu bằng chứng, `evidence_all < 1`)
+
+#### 1. `5a85ae455542997175ce1ff0` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: What is Rachelle Amy Beinart's role in the film that follows a group of rebels on a mission?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 8}`
+- **Gold docs**: `['Rachelle Beinart', 'Rogue One']` | **Context docs** (`9`): `['Rachelle Beinart', 'Rachelle Henry', "Amy O'Neill", 'Rachelle Lefevre', "Bab's Matinee Idol", 'James Garner filmography', 'Blitz Kids', 'Mark Lee Ping-bing', "Bab's Diary"]`
+
+#### 2. `5ae346365542991a06ce9985` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: The vynil collectible Vinylmation are all shaped with the body of a cartoon character created by who ?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 8}`
+- **Gold docs**: `['Vinylmation', 'Mickey Mouse']` | **Context docs** (`14`): `['Vinylmation', 'The Very Best of Billy Idol: Idolize Yourself', 'Billy Idol', 'Francis Tresham (game designer)', 'Cyberpunk (album)', 'Ross Winans', 'Giovanola', 'Ang Utol Kong Hoodlum', 'Idol Songs: 11 of the Best', "Devil's Playground (album)"]`
+
+#### 3. `5ab7de455542992aa3b8c864` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Janet Williams has performed with an internationally recognized solo pianist whose recordings have earned him five what?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 1, 'relation': 10, 'entity': 10}`
+- **Gold docs**: `['Janet Williams (soprano)', 'Vladimir Ashkenazy']` | **Context docs** (`1`): `['Janet Williams (soprano)']`
+
+#### 4. `5ae54c085542992663a4f1c4` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: What are some other areas that share a common deer species with the forests of Mara and Mondrem?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 7}`
+- **Gold docs**: `['Forests of Mara and Mondrem', 'Fallow deer']` | **Context docs** (`13`): `['Forests of Mara and Mondrem', 'Visayan spotted deer', '.240 Apex', 'Fen', 'Mario Martinez (painter)', 'Moe Szyslak', '1965 Carmel mid-air collision', 'Ambattur', 'Binomial pair', 'Ernest Piggott']`
+
+#### 5. `5add016e5542992c1e3a250b` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: What made the man who abolished the Consell in 1718 resume the throne?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 6}`
+- **Gold docs**: `['Gran i General Consell', 'Philip V of Spain']` | **Context docs** (`12`): `['Gran i General Consell', 'Earl Cowper', 'Compromise of 1790', 'History of the New Jersey State Constitution', 'Francis Tresham (game designer)', 'Irish measure', 'Quadrille (card game)', 'The Picture of Dorian Gray (1917 film)', "A Woman's Triumph", 'No. 1 Squadron RAAF']`
+
+#### 6. `5a8466a75542993344746108` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: What is the name of the so-called reform opera for Vienna that came before the one first performed in Vienna in the presence of Empress Maria Theresa?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 6}`
+- **Gold docs**: `['Paride ed Elena', 'Orfeo ed Euridice']` | **Context docs** (`13`): `['Orfeo ed Euridice', 'Romolo ed Ersilia (Hasse)', 'Maria Theresa (film)', 'Gottlieb Muffat', 'Maria Theresa (disambiguation)', 'Maria Theresa thaler', 'Maria Theresa of Austria (1801–1855)', 'Alfred von Arneth', 'Adam František Kollár', 'Blitz Kids']`
+
+#### 7. `5ac2659b55429963665199a1` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: How many laps did Harry Prowell run during the 10,000 metres race at the 1967 Pan American Games?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 7}`
+- **Gold docs**: `['Harry Prowell', '10,000 metres']` | **Context docs** (`10`): `['Harry Prowell', 'Dave Bailey (athlete)', 'Brian MacLaren', '1500 metres', 'Ross MacKenzie (athlete)', 'Ten Guitars', 'Kavita Tungar', 'John Lindsay (Paralympian)', 'Sanna Abubkheet', 'Rossana de los Ríos']`
+
+#### 8. `5ae234385542992decbdcc59` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: in 1992 Spengler Cup all matches were played at the home arena of what professional Swiss ice hockey club 
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 1}`
+- **Gold docs**: `['1992 Spengler Cup', 'HC Davos']` | **Context docs** (`10`): `['1992 Spengler Cup', '1992 Stanley Cup Finals', 'Exterminate! (song)', 'Rossana de los Ríos', 'Zachary Throne', 'John Lindsay (Paralympian)', 'List of songs recorded by Myles Kennedy', 'Paul Schrader', 'Deewana (1992 film)', 'Theresa Randle']`
+
+#### 9. `5a7b5af7554299042af8f752` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: The company that created the Data Universal Numbering System has a database that contains how many business records?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 6}`
+- **Gold docs**: `['Data Universal Numbering System', 'Dun &amp; Bradstreet']` | **Context docs** (`11`): `['Data Universal Numbering System', 'Universal Numbering System', 'ATA 100', 'Calypso Ichthyological Database', 'Dental notation', 'Broward County Uniform Station Numbering', 'Dynkin system', 'Eugene Dynkin', 'List of compositions by Béla Bartók', 'Bukovyna Airlines']`
+
+#### 10. `5abbcfaf5542993f40c73ba9` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Nicole Gordon won a silver medal with Sara Petersen int he women's doubles at a competition held in what city?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10}`
+- **Gold docs**: `['Nicole Gordon (badminton)', '2002 Commonwealth Games']` | **Context docs** (`13`): `['Nicole Gordon (badminton)', 'Rachel Willis-Sørensen', 'Reza Parsa', 'Marjorie Scardino', '+44 (band)', 'Kim Johnston Ulrich', 'Nick Carter (musician)', 'Nigel Coan', 'Electric Guitars', 'Josann McGibbon']`
+
+### Phương pháp: `lightrag_global` (195/300 câu thiếu bằng chứng, `evidence_all < 1`)
+
+#### 1. `5a738fb4554299623ed4abf9` (`comparison`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Which of these is further south in China, the Pulandian District or Kaiyuan, Liaoning?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 1}`
+- **Gold docs**: `['Pulandian District', 'Kaiyuan, Liaoning']` | **Context docs** (`50`): `['Pulandian District', 'King Kang of Chu', 'Stele of Sulaiman', 'Taiyang Subdistrict', 'India', 'List of companies of India', 'Mingli Sar', 'Lingwai Daida', 'Single Princesses and Blind Dates', 'Muling']`
+
+#### 2. `5a8af1e255429950cd6afc28` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Who is the English Professional Footballer that is the niece of a former footballer born in the same place as where he plays? 
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=0.50` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 9}`
+- **Gold docs**: `['John Alexander (footballer, born 1955)', 'Trent Alexander-Arnold']` | **Context docs** (`15`): `['Nick Powell', 'Trent Alexander-Arnold', 'EFL Cup', 'Ernest Piggott', 'Namath: From Beaver Falls to Broadway', 'South Liverpool F.C.', '2017–18 Wigan Athletic F.C. season', 'Lichfield Cathedral', 'J. M. Barrie', '2013–14 Midlands football leagues (levels 9–10)']`
+
+#### 3. `5a7f22005542993067513656` (`comparison`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**:  Among Kele Okereke and Jon Hume who made the New Zealand band Evermore?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 1}`
+- **Gold docs**: `['Kele Okereke', 'Jon Hume']` | **Context docs** (`14`): `['Jon Hume', 'Dann Hume', 'Light Surrounding You', 'Evermore (Evermore album)', 'Running (Evermore song)', 'John Reis', 'Between the Lines (Evermore song)', 'Ten Guitars', 'See You in Magic', 'Heavenly Creatures']`
+
+#### 4. `5adcd4325542994d58a2f6ed` (`comparison`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Are Colocasia and Coronilla both flowering plants?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 8}`
+- **Gold docs**: `['Colocasia', 'Coronilla']` | **Context docs** (`12`): `['Colocasia', 'Gaillardia', 'Hydrangea', 'Caryophyllales', 'Wolffia arrhiza', 'Xanthosoma', 'Caladium', 'Crepis', 'Eryngium', 'Chrysanthemum japonense']`
+
+#### 5. `5a8a1aea5542992e4fca8508` (`comparison`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Are Myles Kennedy and SafetySuit both associated with rock bands?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=0.50` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 2}`
+- **Gold docs**: `['Myles Kennedy', 'SafetySuit']` | **Context docs** (`12`): `['List of songs recorded by Myles Kennedy', 'Myles Kennedy', 'Cosmic Dust (band)', 'Myles Kennedy discography', 'John Reis', 'Bent to Fly', 'Jimmy Chamberlin', 'Creed (band)', 'Mike Byrne (musician)', 'World on Fire World Tour']`
+
+#### 6. `5a861ea85542994775f60700` (`comparison`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Were Robert Holdstock and H. L. Mencken both known for being satirists?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=1.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 2}`
+- **Gold docs**: `['Robert Holdstock', 'H. L. Mencken']` | **Context docs** (`20`): `['H. L. Mencken', 'The American Mercury', 'Stanley Elkin', 'Stanley Bing', 'Michel Foucault', "Commedia dell'arte", 'Eugène Ionesco', 'Pierrot lunaire (book)', 'Joey Bishop', 'Donald Allen']`
+
+#### 7. `5a80ae105542992bc0c4a7a2` (`comparison`) — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: What occupation is shared by both Marge Piercy and Richard Aldington?
+- **Độ phủ truy hồi**: `evidence_recall=0.00`, `mrr=0.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 7}`
+- **Gold docs**: `['Marge Piercy', 'Richard Aldington']` | **Context docs** (`14`): `['The Padlock', 'Gin', 'Maurice Browne', 'Wanding Border Economic Cooperation Zone', 'Conjoined Fetus Lady', 'Joint Special Operations Command (Jordan)', 'Polyrically Uncorrect', 'Giovanola', 'Chickenlover', 'United States v. Olano']`
+
+#### 8. `5a8f64e0554299458435d60b` (`comparison`) — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Which documentary film was released first, Chicken Ranch or The End of Suburbia?
+- **Độ phủ truy hồi**: `evidence_recall=0.00`, `mrr=0.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 4}`
+- **Gold docs**: `['Chicken Ranch (film)', 'The End of Suburbia']` | **Context docs** (`12`): `['Last Day of Freedom', 'Dee Hibbert-Jones', 'The Coconut Revolution', 'Danny Boyle', "Sister Rose's Passion", 'Christopher McLeod', 'Unglassed Windows Cast a Terrible Reflection', 'Peter Richardson (filmmaker)', 'The Devil Came on Horseback', 'Dominica: Charting a Future for Paradise']`
+
+#### 9. `5ac3090d5542990b17b154fc` (`bridge`) — **constraint_or_hop_omission** (Bỏ sót điều kiện / thiếu bước suy luận (0 < evidence_recall < 1))
+- **Câu hỏi**: Operalia, The World Opera Competition helped launch the career of an operatic soprano of what nationality?
+- **Độ phủ truy hồi**: `evidence_recall=0.50`, `mrr=0.11` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 6}`
+- **Gold docs**: `['Operalia, The World Opera Competition', 'Sonya Yoncheva']` | **Context docs** (`9`): `['Andrea Carroll (soprano)', 'Liao Changyong', 'Guanqun Yu', 'Maria Katzarava', 'Rachel Willis-Sørensen', 'Ao Li', 'Bogdan Volkov', 'Joseph Calleja', 'Sonya Yoncheva']`
+
+#### 10. `5a79bed05542994bb9457053` (`comparison`) — **wrong_distractor** (Truy hồi nhầm tài liệu nhiễu (không có tài liệu vàng))
+- **Câu hỏi**: Who is younger, Dan Bejar and Makoto Koshinaka?
+- **Độ phủ truy hồi**: `evidence_recall=0.00`, `mrr=0.00` | **Loại mục ngữ cảnh**: `{'chunk': 10, 'relation': 10, 'entity': 1}`
+- **Gold docs**: `['Dan Bejar', 'Makoto Koshinaka']` | **Context docs** (`20`): `['Karaoke Star Jr.', 'The Notebook', 'The New Maverick', 'Lennon or McCartney', 'Shady Deal at Sunny Acres', 'The Hour of Bewilderbeast', 'Badly Drawn Boy', 'About a Boy (film)', 'James Garner filmography', 'Tom Rothrock']`
