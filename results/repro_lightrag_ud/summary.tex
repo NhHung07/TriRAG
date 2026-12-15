@@ -1,0 +1,21 @@
+% Bảng chất lượng chính
+\begin{tabular}{lrrrr}
+\toprule
+method & n & context\_tokens & retrieval\_ms\_p50 & generation\_ms\_p50 \\
+\midrule
+dense & 40 & 2,000.0 & 17.9 & 5,485.1 \\
+lightrag & 40 & 1,992.2 & 1,118.0 & 1,845.1 \\
+lightrag\_naive & 40 & 1,983.3 & 12.8 & 3,451.7 \\
+\bottomrule
+\end{tabular}
+
+% Bảng chi phí lập chỉ mục
+\begin{tabular}{lrrrrr}
+\toprule
+method & index\_s & index\_llm\_calls & index\_llm\_in\_tok & index\_llm\_out\_tok & index\_mb \\
+\midrule
+dense & 13.6 & 0 & 0 & 0 & 1.1 \\
+lightrag & 679.7 & 278 & 642808 & 103564 & 24.7 \\
+lightrag\_naive & 0.1 & 0 & 0 & 0 & 0.0 \\
+\bottomrule
+\end{tabular}

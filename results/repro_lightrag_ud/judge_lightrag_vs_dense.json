@@ -1,0 +1,1471 @@
+{
+  "summary": {
+    "method_a": "lightrag",
+    "method_b": "dense",
+    "n_questions": 40,
+    "win_rates": {
+      "Comprehensiveness": {
+        "A": 0.5316455696202531,
+        "B": 0.46835443037974683,
+        "n_votes": 79
+      },
+      "Diversity": {
+        "A": 0.5512820512820513,
+        "B": 0.44871794871794873,
+        "n_votes": 78
+      },
+      "Empowerment": {
+        "A": 0.4936708860759494,
+        "B": 0.5063291139240507,
+        "n_votes": 79
+      },
+      "Overall": {
+        "A": 0.5316455696202531,
+        "B": 0.46835443037974683,
+        "n_votes": 79
+      }
+    }
+  },
+  "details": [
+    {
+      "qid": "ud-u0t0q0",
+      "question": "How do the provided mathematical proofs justify the upper bounds of data dispersion relative to the mean across any arbitrary dataset?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t0q1",
+      "question": "What is the conceptual and mathematical distinction between the biased population standard deviation and the unbiased sample standard deviation explained in the text?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t0q2",
+      "question": "Why do theoretical bounds like Chebyshevl-like inequalities often wildly overstate the amount of data far from the mean in practical datasets?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t0q3",
+      "question": "How does the assumption of normally distributed data alter our expectations of data dispersion compared to worst-case theoretical bounds?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t0q4",
+      "question": "What role does the sample size $N$ play in bridging the numerical difference between biased and unbiased variance estimators?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t1q0",
+      "question": "What are the primary operational challenges of computing summary statistics when data points must be processed sequentially without full storage?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t1q1",
+      "question": "How does the recursive formula for updating the mean $\\hat{\\mu}_{k+1}$ leverage the previously computed estimate $\\hat{\\mu}_k$ and the new incoming data point?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t1q2",
+      "question": "In what real-world streaming or big data scenarios would an online algorithm for mean and standard deviation be strictly necessary over batch processing?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t1q3",
+      "question": "How do sequential update equations maintain mathematical equivalence to batch formulas while drastically reducing memory overhead?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 1,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 1,
+          "B": 0
+        },
+        "Overall": {
+          "A": 1,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 0,
+          "Diversity": 0,
+          "Empowerment": 0,
+          "Overall": 0
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 0,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t1q4",
+      "question": "What limitations or error propagations might arise when extending online mean and standard deviation calculations to high-velocity streaming environments?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t2q0",
+      "question": "How does the foundational structure of Spark programming—including RDDs, SparkContext, and transformations—support scalable machine learning pipelines?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t2q1",
+      "question": "What considerations are necessary when choosing between batch processing and real-time architectures for a production machine learning system?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 1,
+          "B": 1
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 2,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t2q2",
+      "question": "How do data ingestion, cleansing, and transformation phases prepare raw inputs like the MovieLens or Kaggle datasets for downstream modeling?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t2q3",
+      "question": "What is the iterative lifecycle of training, testing, deploying, and monitoring machine learning models within a distributed framework?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t2q4",
+      "question": "How do distributed computing abstractions like broadcast variables and accumulators optimize resource sharing across a Spark cluster?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t3q0",
+      "question": "How do algorithmic differences between classification (e.g., logistic regression, decision trees) and regression models dictate feature engineering strategies?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t3q1",
+      "question": "What evaluation metrics are appropriate for assessing recommendation engines versus clustering models or dimensionality reduction techniques?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t3q2",
+      "question": "How does hyperparameter tuning—such as adjusting regularization, tree depth, or $K$ in K-means—impact generalization performance across diverse datasets?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t3q3",
+      "question": "What is the significance of feature standardization and handling missing values before training linear models or neural-based architectures?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u0t3q4",
+      "question": "How do matrix factorization and collaborative filtering extract latent user-item interactions in recommendation systems like MovieLens?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 1,
+          "B": 1
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 1,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t0q0",
+      "question": "How does Spark's RDD programming model manage fault tolerance and lazy evaluation during heavy data transformation pipelines?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t0q1",
+      "question": "What architectural patterns are recommended for transitioning a machine learning prototype from a local Spark instance to an Amazon EC2 cluster?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t0q2",
+      "question": "How do caching strategies and persistence options on RDDs optimize iterative machine learning algorithms like alternating least squares or K-means?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t0q3",
+      "question": "What mechanisms does Spark provide to handle data skew and memory bottlenecks during distributed feature extraction and vector assembly?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t0q4",
+      "question": "How can streaming data architectures be integrated with batch-trained models to ensure low-latency inference and real-time model monitoring?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t1q0",
+      "question": "What are the computational trade-offs of performing large-scale text feature extraction versus numerical normalization using Spark MLlib packages?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t1q1",
+      "question": "How do you effectively handle sparse matrices and categorical feature encodings when preparing high-dimensional datasets like LFW or Kaggle benchmarks?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 1,
+          "B": 1
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 1,
+          "B": 1
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 2,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 2,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t1q2",
+      "question": "Why is transforming target variables (such as log-transformations in regression tasks) critical for stabilizing variance and improving model convergence?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t1q3",
+      "question": "How does dimensionality reduction via Principal Component Analysis (PCA) or Singular Value Decomposition (SVD) mitigate the curse of dimensionality in distributed pipelines?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t1q4",
+      "question": "What automated preprocessing pipelines can be constructed in Spark to seamlessly impute missing values and scale features across distributed nodes?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t2q0",
+      "question": "What cross-validation strategies and parameter search spaces are most effective for tuning complex models like decision trees, random forests, and gradient-boosted machines?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t2q1",
+      "question": "How do evaluation metrics such as ROC-AUC, Precision-Recall, RMSE, and MAP guide the iterative refinement of classification and regression models?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t2q2",
+      "question": "What are the operational differences and implementation challenges when deploying explicit versus implicit feedback recommendation systems?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t2q3",
+      "question": "How can unsupervised clustering models like Gaussian mixture models or hierarchical clustering be interpreted and validated using internal and external metrics?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t2q4",
+      "question": "What strategies should be employed to detect and mitigate overfitting when tuning regularization parameters (L1 and L2) in high-dimensional linear models?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t3q0",
+      "question": "How can online statistical estimators for mean and variance be scaled and executed efficiently across distributed worker nodes in Spark Streaming?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 1,
+          "B": 1
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 2,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t3q1",
+      "question": "What synchronization overheads are introduced when maintaining global accumulators or updating model parameters incrementally in real time?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t3q2",
+      "question": "How do online update equations handle concept drift and changing data distributions in continuous data streams?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 2,
+          "B": 0
+        },
+        "Diversity": {
+          "A": 2,
+          "B": 0
+        },
+        "Empowerment": {
+          "A": 2,
+          "B": 0
+        },
+        "Overall": {
+          "A": 2,
+          "B": 0
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        },
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t3q3",
+      "question": "What memory management considerations must be addressed when computing rolling window statistics over high-throughput streaming datasets?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    },
+    {
+      "qid": "ud-u1t3q4",
+      "question": "How do decentralized online learning algorithms compare to traditional batch retraining pipelines in terms of operational cost and prediction accuracy?",
+      "votes": {
+        "Comprehensiveness": {
+          "A": 0,
+          "B": 2
+        },
+        "Diversity": {
+          "A": 0,
+          "B": 2
+        },
+        "Empowerment": {
+          "A": 0,
+          "B": 2
+        },
+        "Overall": {
+          "A": 0,
+          "B": 2
+        }
+      },
+      "raw": [
+        {
+          "Comprehensiveness": 2,
+          "Diversity": 2,
+          "Empowerment": 2,
+          "Overall": 2
+        },
+        {
+          "Comprehensiveness": 1,
+          "Diversity": 1,
+          "Empowerment": 1,
+          "Overall": 1
+        }
+      ]
+    }
+  ]
+}

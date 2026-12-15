@@ -28,8 +28,8 @@ LightRAG khắc phục hai nhược điểm của RAG phân mảnh truyền th�
 | Thành phần | Nguồn kế thừa | Phần tự viết hoặc chỉnh sửa |
 |---|---|---|
 | Lõi đồ thị & lưu trữ LightRAG | Gói `lightrag-hku` | — |
-| Adapter tích hợp `TriRAG` | — | [`src/trirag/retrievers/lightrag_adapter.py`](../src/trirag/retrievers/lightrag_adapter.py):<br>• Bọc async `_llm_func` (nối `CachedLLM`) và `_embed_func` (nối `Embedder` dùng chung với cờ `is_query`), giới hạn đồng thời qua `max_async = 2` và `embedding_max_async = 2`.<br>• `_OfflineTokenizerImpl`: tokenizer dự phòng thread-safe khi chạy offline chưa có cache `tiktoken`.<br>• Hỗ trợ `share_index_from` dùng chung đồ thị đã lập giữa 4 chế độ `hybrid`/`local`/`global`/`naive`.<br>• Resume lập chỉ mục an toàn qua `kv_store_doc_status.json`: chỉ chèn các tài liệu chưa có `status == "processed"`, vẫn giữ nguyên tập `valid_doc_ids` đầy đủ.<br>• Dùng `query_data()` + fallback sang `naive` khi truy vấn KG rỗng; chuẩn hóa `chunks`/`relationships`/`entities` kèm `_resolve_sources()` để đo chính xác `Evidence Recall`, `MRR`, `nDCG@k`. |
-| Cấu hình & Kiểm thử | — | [`configs/hotpot_common.yaml`](../configs/hotpot_common.yaml), [`configs/repro_lightrag_ud.yaml`](../configs/repro_lightrag_ud.yaml), [`configs/demo_vi.yaml`](../configs/demo_vi.yaml), [`configs/repro_sgrag_erqa.yaml`](../configs/repro_sgrag_erqa.yaml), [`tests/test_lightrag.py`](../tests/test_lightrag.py) và [`tests/test_retrievers_smoke.py`](../tests/test_retrievers_smoke.py). |
+| Adapter tích hợp `TriRAG` | — | [`src/trirag/retrievers/lightrag_adapter.py`](../src/trirag/retrievers/lightrag_adapter.py):<br>• Bọc async `_llm_func` (nối `CachedLLM`) và `_embed_func` (nối `Embedder` dùng chung với cờ `is_query`), giới hạn đồng thời qua `max_async` và `embedding_max_async`.<br>• `_OfflineTokenizerImpl`: tokenizer dự phòng thread-safe khi chạy offline chưa có cache `tiktoken`.<br>• Hỗ trợ `share_index_from` dùng chung đồ thị đã lập giữa 4 chế độ `hybrid`/`local`/`global`/`naive`.<br>• Resume lập chỉ mục an toàn qua `kv_store_doc_status.json`: chỉ chèn các tài liệu chưa có `status == "processed"`, vẫn giữ nguyên tập `valid_doc_ids` đầy đủ.<br>• Dùng `query_data()` + fallback sang `naive` khi truy vấn KG rỗng; chuẩn hóa `chunks`/`relationships`/`entities` kèm `_resolve_sources()` để đo chính xác `Evidence Recall`, `MRR`, `nDCG@k`. |
+| Chấm cặp & Kiểm thử | — | [`src/trirag/eval/judge.py`](../src/trirag/eval/judge.py) (`_parse()` khôi phục JSON thiếu ngoặc `}` cuối hoặc dấu ngoặc kép chưa thoát trong `"reason"`), [`configs/hotpot_common.yaml`](../configs/hotpot_common.yaml), [`configs/repro_lightrag_ud.yaml`](../configs/repro_lightrag_ud.yaml), [`configs/demo_vi.yaml`](../configs/demo_vi.yaml), [`configs/repro_sgrag_erqa.yaml`](../configs/repro_sgrag_erqa.yaml), [`tests/test_lightrag.py`](../tests/test_lightrag.py), [`tests/test_metrics.py`](../tests/test_metrics.py) và [`tests/test_retrievers_smoke.py`](../tests/test_retrievers_smoke.py). |
 
 ---
 
@@ -104,3 +104,30 @@ Xem bảng đầy đủ các phương pháp tại [`results/hotpot_common/summar
 4. **Tổng kết ưu — nhược điểm & Khuyến nghị khi chỉ xét Retrieval**:
    - **Ưu điểm**: Đồ thị quan hệ của `lightrag` (`hybrid`) giúp cải thiện suy luận bắc cầu `bridge` so với vector thuần trên cùng chunking lớn (`75.3%` vs `71.3%` `EvidAll`), và phù hợp cho bài toán tổng hợp đa tài liệu nhiều quan hệ chéo (như UltraDomain).
    - **Hạn chế**: Trên tập câu hỏi Wikipedia thực thể ngắn như HotpotQA, độ phủ retrieval của `lightrag` (`91.3%` / `84.0%`) vẫn đứng sau **`hybrid` (BM25 + Dense `bge-m3` + `bge-reranker-v2-m3`: `95.2%` / `90.3%`)**, **`raptor` (`93.0%` / `86.3%`)** và **`sgrag` (`92.8%` / `87.3%`)**, đồng thời tốn `150` lượt LLM index (`408.6 MB`) và độ trễ truy vấn `~3s` mỗi câu (khi tách từ khóa bằng LLM). Nếu ưu tiên tốc độ và ngân sách token khi dùng chung index LightRAG trên văn bản ngắn, `lightrag_naive` đạt chất lượng xếp hạng tương đương/nhỉnh hơn `hybrid` ở mức `7.3 ms`.
+
+---
+
+## 6. Thực nghiệm (B2) — Tái lập trên UltraDomain & Chấm cặp Win-rate (`n = 40`)
+
+Xem bảng đầy đủ và file chấm cặp tại [`results/repro_lightrag_ud/summary.md`](../results/repro_lightrag_ud/summary.md), [`results/repro_lightrag_ud/judge_lightrag_vs_dense.json`](../results/repro_lightrag_ud/judge_lightrag_vs_dense.json) và [`results/repro_lightrag_ud/judge_lightrag_vs_lightrag_naive.json`](../results/repro_lightrag_ud/judge_lightrag_vs_lightrag_naive.json).
+
+### 6.1. Thiết lập mô hình & chi phí lập chỉ mục
+- **Kho dữ liệu**: UltraDomain `cs.jsonl` (`121` đoạn tài liệu, `~150k` tokens, `40` câu hỏi mức khái quát cho `2` người dùng × `4` tác vụ × `5` câu).
+- **Mô hình**: `index_llm` & `llm` sinh câu trả lời dùng `gemini-3.1-flash-lite` (`thinking_level = minimal`); `judge` dùng model khác là `gemini-3-flash-preview` (`thinking_level = minimal`, chấm đảo chiều A/B 2 lượt/câu).
+- **Chi phí lập chỉ mục & độ trễ**:
+  - `dense`: `13.6s`, `0` LLM call, `1.1 MB`, retrieval `17.9 ms` (p50), generation `5,485.1 ms` (p50).
+  - `lightrag` (`hybrid`): `679.7s`, `278` LLM calls (`642,808` in / `103,564` out tokens), `24.7 MB`, retrieval `1,118.0 ms` (p50), generation `1,845.1 ms` (p50).
+  - `lightrag_naive` (`share_index_from: lightrag`): `0.1s`, `0` LLM call thêm, `0.0 MB`, retrieval `12.8 ms` (p50), generation `3,451.7 ms` (p50).
+
+### 6.2. Kết quả Win-rate (`LLM-as-a-Judge`: `gemini-3-flash-preview`)
+
+| Cặp so sánh (A vs B) | Comprehensiveness (A/B) | Diversity (A/B) | Empowerment (A/B) | Overall (A/B) |
+|---|---:|---:|---:|---:|
+| **`lightrag` vs `dense`** | **53.2% / 46.8%** *(79)* | **55.1% / 44.9%** *(78)* | 49.4% / 50.6% *(79)* | **53.2% / 46.8%** *(79)* |
+| **`lightrag` vs `lightrag_naive`** | 50.0% / 50.0% *(56)* | 46.2% / 53.8% *(52)* | 48.3% / 51.7% *(58)* | **53.4% / 46.6%** *(58)* |
+
+*(Số trong ngoặc là tổng số phiếu phân thắng-bại `n_votes` trên tối đa 80 lượt chấm; phần chênh lệch là các phiếu hòa `Tie`.)*
+
+### 6.3. Nhận xét nhanh
+- Trên các câu hỏi khái quát của UltraDomain, **`lightrag` (`hybrid`) thắng `dense` ở cả `Comprehensiveness` (`53.2%`), `Diversity` (`55.1%`) và `Overall` (`53.2%`)**, nhờ đồ thị thực thể-quan hệ tổng hợp được nhiều khía cạnh đa dạng thay vì bám cục bộ vào 5 chunk gần nhất.
+- Khi đối chiếu nội bộ giữa `lightrag` (`hybrid`) và `lightrag_naive` trên tập `~150k` tokens: có nhiều câu hỏi cùng chủ đề hai phương pháp cho câu trả lời tương đương (nên tỷ lệ phiếu hòa `Tie` cao, chỉ `52–58` phiếu phân định rõ), nhưng ở tiêu chí tổng thể **`Overall`**, `lightrag` vẫn nhỉnh hơn (`53.4%` vs `46.6%`).

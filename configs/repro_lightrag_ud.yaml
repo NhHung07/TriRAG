@@ -15,20 +15,21 @@ dataset:
 llm:
   provider: gemini
   model: gemini-3.1-flash-lite
-  rpm: 10
+  rpm: 15
   thinking_level: minimal
 
 index_llm:
   provider: gemini
-  model: gemini-3.5-flash-lite
-  rpm: 12
-  thinking_budget: 0
-
-# Nên đổi sang một model khác model sinh (VD OpenAI / Groq / OpenRouter qua JUDGE_API_KEY, JUDGE_BASE_URL)
-judge:
-  provider: openai_compat
-  model: gpt-4o-mini
+  model: gemini-3.1-flash-lite
   rpm: 15
+  thinking_level: minimal
+
+# Dùng model khác model sinh để giảm thiên lệch tự chấm
+judge:
+  provider: gemini
+  model: gemini-3-flash-preview
+  rpm: 15
+  thinking_level: minimal
 
 embedding:
   model: BAAI/bge-m3
@@ -56,7 +57,7 @@ methods:
     chunk_token_size: 1200
     chunk_overlap_token_size: 100
     max_gleaning: 0
-    max_async: 2
+    max_async: 8
     embedding_max_async: 2
 
   lightrag_naive:

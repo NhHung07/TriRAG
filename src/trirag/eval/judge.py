@@ -46,13 +46,24 @@ def _parse(text: str) -> dict[str, int]:
     out = {c: 0 for c in CRITERIA}
     if not m:
         return out
-    try:
-        data = json.loads(m.group(0))
-    except json.JSONDecodeError:
+    raw = m.group(0)
+    data = None
+    for candidate in (raw, raw + "}"):
+        try:
+            data = json.loads(candidate)
+            break
+        except json.JSONDecodeError:
+            pass
+    if isinstance(data, dict):
+        for c in CRITERIA:
+            w = str((data.get(c) or {}).get("winner", ""))
+            out[c] = 1 if "1" in w else 2 if "2" in w else 0
         return out
     for c in CRITERIA:
-        w = str((data.get(c) or {}).get("winner", ""))
-        out[c] = 1 if "1" in w else 2 if "2" in w else 0
+        cm = re.search(rf'"{re.escape(c)}"\s*:\s*\{{[^}}]*?"winner"\s*:\s*"([^"]+)"', raw, re.S)
+        if cm:
+            w = cm.group(1)
+            out[c] = 1 if "1" in w else 2 if "2" in w else 0
     return out
 
 
