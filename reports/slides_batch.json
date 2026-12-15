@@ -1,0 +1,310 @@
+[
+  {"op": "delete-element", "element": "i0"},
+  {"op": "delete-element", "element": "i1"},
+
+  {"op": "set-background", "slide": "p", "color": "#1E2761"},
+  {"op": "add-textbox", "slide": "p", "text": "ĐỀ TÀI NHÓM 6 · XỬ LÝ NGÔN NGỮ TỰ NHIÊN (UET – ĐHQGHN)", "x": 140, "y": 36, "width": 440, "height": 26, "font_size": 10.5, "bold": true, "color": "#CADCFC", "background_color": "#2D3A8C", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "p", "text": "TriRAG: So sánh Thực nghiệm Các Phương pháp\nTruy hồi Tri thức trong RAG", "x": 40, "y": 78, "width": 640, "height": 100, "font_size": 27, "bold": true, "color": "#FFFFFF", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 120},
+  {"op": "add-textbox", "slide": "p", "text": "Baselines · Hybrid BGE Rerank · RAPTOR (ICLR'24) · LightRAG (EMNLP'25) · SG-RAG (ACL'26)", "x": 45, "y": 186, "width": 630, "height": 28, "font_size": 12.5, "color": "#93C5FD", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-shape", "slide": "p", "shape_type": "RECTANGLE", "x": 260, "y": 226, "width": 200, "height": 3, "background_color": "#F59E0B"},
+  {"op": "add-textbox", "slide": "p", "text": "Giảng viên hướng dẫn: TS. Vương Thị Hải Yến", "x": 60, "y": 242, "width": 600, "height": 26, "font_size": 13.5, "bold": true, "color": "#FFFFFF", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "p", "text": "Thành viên Nhóm 6:\nTrần Nhật Hưng (24021507)  ·  Phạm Đức Hùng (24021499)\nTrịnh Thiên Quang (24021611)  ·  Cao Anh Minh (24021563)", "x": 60, "y": 280, "width": 600, "height": 80, "font_size": 12.5, "color": "#CADCFC", "background_color": "#232E73", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 145},
+  {"op": "set-notes", "slide": "p", "text": "Xin chào Thầy/Cô và các bạn. Hôm nay Nhóm 6 trình bày đồ án TriRAG: nghiên cứu và so sánh thực nghiệm toàn diện 11 cấu hình truy hồi tri thức thuộc 4 nhóm tiếp cận RAG trên 4 bộ benchmark chuẩn, dưới sự hướng dẫn của TS. Vương Thị Hải Yến."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_2"},
+  {"op": "set-background", "slide": "SLIDE_2", "color": "#F8FAFC"},
+  {"op": "add-textbox", "slide": "SLIDE_2", "text": "4 Hướng Tiếp cận & 11 Cấu hình Truy hồi", "x": 30, "y": 20, "width": 660, "height": 36, "font_size": 28, "bold": true, "color": "#1E2761", "font_family": "Roboto"},
+  {"op": "add-textbox", "slide": "SLIDE_2", "text": "Đánh giá toàn diện từ truy hồi phẳng đến cây phân cấp và đồ thị tri thức trên cùng pipeline", "x": 30, "y": 56, "width": 660, "height": 20, "font_size": 12, "color": "#475569", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_2", "text": "1. Baselines & Hybrid Rerank (3 cấu hình)", "x": 30, "y": 86, "width": 320, "height": 32, "font_size": 14, "bold": true, "color": "#FFFFFF", "background_color": "#1E2761", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_2", "text": "• BM25 (Okapi k1=1.5) & Dense (BAAI/bge-m3)\n• Hybrid: RRF [1.0, 1.2] + bge-reranker-v2-m3\n• Nhánh mở rộng IRCoT-Dense suy luận lặp", "x": 30, "y": 118, "width": 320, "height": 90, "font_size": 12, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto", "content_alignment": "MIDDLE", "line_spacing": 140},
+
+  {"op": "add-textbox", "slide": "SLIDE_2", "text": "2. RAPTOR · ICLR'24 (3 cấu hình)", "x": 370, "y": 86, "width": 320, "height": 32, "font_size": 14, "bold": true, "color": "#FFFFFF", "background_color": "#D97706", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_2", "text": "• Cây phân cấp UMAP + GMM (_SafeClustering)\n• raptor (collapsed) & raptor_traversal\n• raptor_hybrid (RRF + neo nút lá gốc)", "x": 370, "y": 118, "width": 320, "height": 90, "font_size": 12, "color": "#1E293B", "background_color": "#FFFBEB", "font_family": "Roboto", "content_alignment": "MIDDLE", "line_spacing": 140},
+
+  {"op": "add-textbox", "slide": "SLIDE_2", "text": "3. LightRAG · EMNLP'25 (4 chế độ)", "x": 30, "y": 222, "width": 320, "height": 32, "font_size": 14, "bold": true, "color": "#FFFFFF", "background_color": "#059669", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_2", "text": "• Đồ thị tri thức 2 cấp (Thực thể & Quan hệ)\n• 4 chế độ: hybrid (chính), local, global, naive\n• Chia sẻ chỉ mục (share_index_from): 0 LLM thêm", "x": 30, "y": 254, "width": 320, "height": 90, "font_size": 12, "color": "#1E293B", "background_color": "#ECFDF5", "font_family": "Roboto", "content_alignment": "MIDDLE", "line_spacing": 140},
+
+  {"op": "add-textbox", "slide": "SLIDE_2", "text": "4. SG-RAG · ACL'26 (1 cấu hình)", "x": 370, "y": 222, "width": 320, "height": 32, "font_size": 14, "bold": true, "color": "#FFFFFF", "background_color": "#E11D48", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_2", "text": "• Khớp đồ thị con sao-cầu (Bridge-Star)\n• Phân rã ràng buộc từ câu hỏi đa điều kiện\n• Xây KG 3 tầng không tốn LLM (0 calls)", "x": 370, "y": 254, "width": 320, "height": 90, "font_size": 12, "color": "#1E293B", "background_color": "#FFF1F2", "font_family": "Roboto", "content_alignment": "MIDDLE", "line_spacing": 140},
+
+  {"op": "add-textbox", "slide": "SLIDE_2", "text": "Tất cả 11 cấu hình dùng chung giao diện Retriever → pack_context (2.000 tokens) → Generator", "x": 30, "y": 356, "width": 660, "height": 28, "font_size": 11.5, "bold": true, "color": "#1E2761", "background_color": "#E2E8F0", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "set-notes", "slide": "SLIDE_2", "text": "TriRAG chuẩn hoá 11 cấu hình thuộc 4 họ kiến trúc: Baselines/Hybrid BGE rerank, RAPTOR dựa trên cây tóm tắt phân cấp, LightRAG dựa trên đồ thị tri thức 2 cấp với 4 chế độ truy vấn, và SG-RAG với cơ chế khớp đồ thị con sao-cầu không tốn LLM khi lập chỉ mục."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_3"},
+  {"op": "set-background", "slide": "SLIDE_3", "color": "#1E2761"},
+  {"op": "add-textbox", "slide": "SLIDE_3", "text": "Giao thức Đánh giá Công bằng & Kiến trúc TriRAG", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 26, "bold": true, "color": "#FFFFFF", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_3", "text": "Embedding & Rerank\nBAAI/bge-m3 (1.024d)\n+ bge-reranker-v2-m3", "x": 30, "y": 64, "width": 156, "height": 62, "font_size": 10.5, "bold": true, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_3", "text": "Ngân sách Ngữ cảnh\nCố định 2.000 tokens\npack_context() chuẩn", "x": 198, "y": 64, "width": 156, "height": 62, "font_size": 10.5, "bold": true, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_3", "text": "Sinh & Judge Dùng chung\ngemini-3.1-flash-lite\nJudge: 3-flash-preview", "x": 366, "y": 64, "width": 156, "height": 62, "font_size": 10.5, "bold": true, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_3", "text": "15-Key & Cache SQLite\nXoay vòng API + RPM\nResume 2 pha an toàn", "x": 534, "y": 64, "width": 156, "height": 62, "font_size": 10.5, "bold": true, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+
+  {"op": "add-shape", "slide": "SLIDE_3", "shape_type": "RECTANGLE", "x": 30, "y": 138, "width": 660, "height": 246, "background_color": "#FFFFFF"},
+  {"op": "set-notes", "slide": "SLIDE_3", "text": "Để bảo đảm công bằng tuyệt đối, mọi phương pháp đều dùng chung embedder BAAI/bge-m3, ngân sách ngữ cảnh cứng 2.000 token qua pack_context(), cùng model sinh gemini-3.1-flash-lite và Double-Swap Judge gemini-3-flash-preview. Hạ tầng hỗ trợ xoay vòng 15 key và cache SQLite."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_4"},
+  {"op": "set-background", "slide": "SLIDE_4", "color": "#F8FAFC"},
+  {"op": "add-textbox", "slide": "SLIDE_4", "text": "Tổng quan 4 Bộ dữ liệu Benchmark", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 28, "bold": true, "color": "#1E2761", "font_family": "Roboto"},
+  {"op": "add-textbox", "slide": "SLIDE_4", "text": "Kiểm chứng trên 4 kịch bản: đa bước rời rạc, bài báo dài, tổng hợp toàn cục và đồ thị đa điều kiện", "x": 30, "y": 54, "width": 660, "height": 20, "font_size": 12, "color": "#475569", "font_family": "Roboto"},
+
+  {"op": "add-table", "slide": "SLIDE_4", "rows": 5, "cols": 6, "x": 30, "y": 84, "width": 660, "height": 215, "id": "TABLE_4"},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_4", "columnIndices": [0], "tableColumnProperties": {"columnWidth": {"magnitude": 115, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_4", "columnIndices": [1], "tableColumnProperties": {"columnWidth": {"magnitude": 95, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_4", "columnIndices": [2], "tableColumnProperties": {"columnWidth": {"magnitude": 155, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_4", "columnIndices": [3], "tableColumnProperties": {"columnWidth": {"magnitude": 75, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_4", "columnIndices": [4], "tableColumnProperties": {"columnWidth": {"magnitude": 105, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_4", "columnIndices": [5], "tableColumnProperties": {"columnWidth": {"magnitude": 115, "unit": "PT"}}, "fields": "columnWidth"}},
+
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 0, "col": 0, "text": "Thí nghiệm", "bold": true, "font_size": 11, "color": "#FFFFFF", "background_color": "#1E2761", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 0, "col": 1, "text": "Bộ dữ liệu", "bold": true, "font_size": 11, "color": "#FFFFFF", "background_color": "#1E2761", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 0, "col": 2, "text": "Quy mô câu & kho", "bold": true, "font_size": 11, "color": "#FFFFFF", "background_color": "#1E2761", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 0, "col": 3, "text": "Số PP", "bold": true, "font_size": 11, "color": "#FFFFFF", "background_color": "#1E2761", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 0, "col": 4, "text": "Prompt / Tok", "bold": true, "font_size": 11, "color": "#FFFFFF", "background_color": "#1E2761", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 0, "col": 5, "text": "Trọng tâm", "bold": true, "font_size": 11, "color": "#FFFFFF", "background_color": "#1E2761", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 1, "col": 0, "text": "(A) hotpot_common", "bold": true, "font_size": 10.5, "color": "#1E2761", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 1, "col": 1, "text": "HotpotQA dev", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 1, "col": 2, "text": "300 câu (150B+150C)\n2.956 đoạn Wikipedia", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 1, "col": 3, "text": "11 PP", "bold": true, "font_size": 10.5, "color": "#1E2761", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 1, "col": 4, "text": "qa_short (64)", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 1, "col": 5, "text": "Đối chiếu toàn bảng", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 2, "col": 0, "text": "(B1) repro_raptor", "bold": true, "font_size": 10.5, "color": "#D97706", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 2, "col": 1, "text": "QASPER v0.3", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 2, "col": 2, "text": "50 câu, 15 bài báo\n(876 đoạn văn)", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 2, "col": 3, "text": "6 PP", "bold": true, "font_size": 10.5, "color": "#1E2761", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 2, "col": 4, "text": "qa_paragraph (128)", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 2, "col": 5, "text": "Tài liệu dài phân cấp", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 3, "col": 0, "text": "(B2) repro_lightrag", "bold": true, "font_size": 10.5, "color": "#059669", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 3, "col": 1, "text": "UltraDomain cs", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 3, "col": 2, "text": "40 câu (2×4×5)\n121 đoạn (~150k tok)", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 3, "col": 3, "text": "3 PP + Judge", "bold": true, "font_size": 10.5, "color": "#1E2761", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 3, "col": 4, "text": "qa_long (512)", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 3, "col": 5, "text": "Tổng hợp toàn cục", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 4, "col": 0, "text": "(B3) repro_sgrag", "bold": true, "font_size": 10.5, "color": "#E11D48", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 4, "col": 1, "text": "FB-ERQA", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 4, "col": 2, "text": "300 câu đa điều kiện\n400 đồ thị .graphml", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 4, "col": 3, "text": "2 PP", "bold": true, "font_size": 10.5, "color": "#1E2761", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 4, "col": 4, "text": "qa_short (64)", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_4", "row": 4, "col": 5, "text": "Đồ thị đa điều kiện", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_4", "text": "690 câu hỏi chuẩn hoá\nTruy hồi + End-to-End đầy đủ", "x": 30, "y": 318, "width": 210, "height": 64, "font_size": 12, "bold": true, "color": "#FFFFFF", "background_color": "#1E2761", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 135},
+  {"op": "add-textbox", "slide": "SLIDE_4", "text": "4.353+ đơn vị kho tri thức\nTừ đoạn Wiki, PDF tới .graphml", "x": 255, "y": 318, "width": 210, "height": 64, "font_size": 12, "bold": true, "color": "#1E2761", "background_color": "#DBEAFE", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 135},
+  {"op": "add-textbox", "slide": "SLIDE_4", "text": "Kiểm chứng lỗi 4 nhóm\nĐo cả độ trễ p50 & chi phí index", "x": 480, "y": 318, "width": 210, "height": 64, "font_size": 12, "bold": true, "color": "#1E2761", "background_color": "#DBEAFE", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 135},
+  {"op": "set-notes", "slide": "SLIDE_4", "text": "Chúng tôi đánh giá trên 4 bộ benchmark: HotpotQA (300 câu, 2.956 docs) để đối chiếu cả 11 phương pháp, cùng 3 bộ tái lập theo bài báo gốc gồm QASPER (50 câu trên 15 bài báo), UltraDomain (40 câu trên ~150k token chấm bằng Judge) và FB-ERQA (300 câu trên 400 đồ thị con)."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_5"},
+  {"op": "set-background", "slide": "SLIDE_5", "color": "#F8FAFC"},
+  {"op": "add-textbox", "slide": "SLIDE_5", "text": "HotpotQA (n = 300): Kết quả 11 Phương pháp", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 28, "bold": true, "color": "#1E2761", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_5", "text": "#1 Hybrid (RRF+BGE)\n59.3% EM · 71.7% F1\n90.3% EvidAll (0 distr.)", "x": 30, "y": 60, "width": 156, "height": 64, "font_size": 10.5, "bold": true, "color": "#FFFFFF", "background_color": "#1E2761", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_5", "text": "#2 F1: SG-RAG\n56.7% EM · 69.3% F1\n87.3% EvidAll · 0 LLM idx", "x": 198, "y": 60, "width": 156, "height": 64, "font_size": 10.5, "bold": true, "color": "#FFFFFF", "background_color": "#E11D48", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_5", "text": "#3 F1: LightRAG-naive\n56.7% EM · 69.1% F1\n7.3 ms · 0 LLM idx thêm", "x": 366, "y": 60, "width": 156, "height": 64, "font_size": 10.5, "bold": true, "color": "#FFFFFF", "background_color": "#059669", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_5", "text": "#4 F1 / Top EM: RAPTOR\n57.0% EM · 68.8% F1\n93.0% EvidRec · 1.3 ms", "x": 534, "y": 60, "width": 156, "height": 64, "font_size": 10.5, "bold": true, "color": "#FFFFFF", "background_color": "#D97706", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+
+  {"op": "add-shape", "slide": "SLIDE_5", "shape_type": "RECTANGLE", "x": 30, "y": 134, "width": 660, "height": 250, "background_color": "#FFFFFF"},
+  {"op": "set-notes", "slide": "SLIDE_5", "text": "Trên HotpotQA 300 câu, Hybrid (BM25 + Dense bge-m3 + bge-reranker-v2-m3) xếp hạng 1 tuyệt đối ở mọi độ đo: 59.3% EM, 71.7% F1, 95.2% Evidence Recall và 90.3% EvidAll. Theo sát là SG-RAG (69.3% F1), LightRAG-naive (69.1% F1) và RAPTOR (68.8% F1)."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_6"},
+  {"op": "set-background", "slide": "SLIDE_6", "color": "#F8FAFC"},
+  {"op": "add-textbox", "slide": "SLIDE_6", "text": "Phân tách Suy luận: Bridge vs Comparison", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 28, "bold": true, "color": "#1E2761", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_6", "text": "Bridge (150 câu bắc cầu)\nHybrid & LightRAG đồng #1: 50.0% EM\nHybrid dẫn F1 64.3% · naive 64.1%", "x": 30, "y": 60, "width": 212, "height": 64, "font_size": 10.5, "bold": true, "color": "#1E2761", "background_color": "#DBEAFE", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_6", "text": "Comparison (150 câu đối chiếu)\nHybrid đạt 100.0% EvidAll (79.0% F1)\nĐồ thị/tóm tắt loãng nhẹ hơn chunk", "x": 254, "y": 60, "width": 212, "height": 64, "font_size": 10.5, "bold": true, "color": "#065F46", "background_color": "#D1FAE5", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_6", "text": "Ablation sụp đổ trên kho rời rạc\nraptor_traversal: 18.4% F1 (145 distr.)\nlightrag_global: 36.8% F1 (110 distr.)", "x": 478, "y": 60, "width": 212, "height": 64, "font_size": 10.5, "bold": true, "color": "#9F1239", "background_color": "#FFE4E6", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+
+  {"op": "add-shape", "slide": "SLIDE_6", "shape_type": "RECTANGLE", "x": 30, "y": 134, "width": 660, "height": 250, "background_color": "#FFFFFF"},
+  {"op": "set-notes", "slide": "SLIDE_6", "text": "Khi tách 150 câu bridge và 150 câu comparison: ở dạng bắc cầu bridge, Hybrid và LightRAG (hybrid) cùng đạt đỉnh 50.0% EM. Ở dạng comparison, Hybrid đạt tuyệt đối 100% EvidAll (79.0% F1). Ngược lại, raptor_traversal (18.4% F1) và lightrag_global (36.8% F1) sụp đổ mạnh do thiếu neo thực thể trực tiếp."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_7"},
+  {"op": "set-background", "slide": "SLIDE_7", "color": "#1E2761"},
+  {"op": "add-textbox", "slide": "SLIDE_7", "text": "Đánh đổi Độ trễ & Chi phí Lập chỉ mục (HotpotQA)", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 26, "bold": true, "color": "#FFFFFF", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_7", "text": "1.3 ms — RAPTOR p50\nTruy hồi nhanh nhất hệ thống,\nnhưng tốn 490 LLM calls index\n(477.5k in / 72.2k out tok)", "x": 30, "y": 66, "width": 205, "height": 98, "font_size": 11, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto", "content_alignment": "MIDDLE", "line_spacing": 130},
+  {"op": "add-textbox", "slide": "SLIDE_7", "text": "7.3 ms — LightRAG-naive\nDùng lại chunk (0 LLM thêm),\nđạt 69.1% F1 — cân bằng\ntốc độ và chất lượng rất tốt", "x": 30, "y": 174, "width": 205, "height": 98, "font_size": 11, "color": "#CADCFC", "background_color": "#232E73", "font_family": "Roboto", "content_alignment": "MIDDLE", "line_spacing": 130},
+  {"op": "add-textbox", "slide": "SLIDE_7", "text": "0 LLM calls — Hybrid & SG-RAG\nHybrid: 1.25s ret / 1.22s gen\nSG-RAG: 0.85s ret / 5.28s gen\nLightRAG: 150 LLM calls (408.6 MB)", "x": 30, "y": 282, "width": 205, "height": 100, "font_size": 11, "color": "#CADCFC", "background_color": "#232E73", "font_family": "Roboto", "content_alignment": "MIDDLE", "line_spacing": 130},
+
+  {"op": "add-shape", "slide": "SLIDE_7", "shape_type": "RECTANGLE", "x": 248, "y": 66, "width": 442, "height": 316, "background_color": "#FFFFFF"},
+  {"op": "set-notes", "slide": "SLIDE_7", "text": "Về chi phí vận hành: RAPTOR truy hồi p50 chỉ 1.3 ms nhưng cần 490 lần gọi LLM khi dựng cây (2.361 giây). LightRAG-naive đạt 7.3 ms với 0 lượt LLM thêm (nhờ chia sẻ chỉ mục từ LightRAG dùng 150 LLM calls). Cả Hybrid và SG-RAG đều đạt 0 LLM calls khi lập chỉ mục."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_8"},
+  {"op": "set-background", "slide": "SLIDE_8", "color": "#F8FAFC"},
+  {"op": "add-textbox", "slide": "SLIDE_8", "text": "Phân tích Lỗi 4 Nhóm trên HotpotQA (F1 < 0.5)", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 26, "bold": true, "color": "#1E2761", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_8", "text": "66–72% lỗi nằm ở bước Sinh\nKhi EvidAll đạt 84–90%, 55–58 câu\nrơi vào generation_or_hallucination", "x": 30, "y": 60, "width": 212, "height": 64, "font_size": 10.5, "bold": true, "color": "#FFFFFF", "background_color": "#1E2761", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_8", "text": "Nguyên nhân sinh sai phổ biến\nLệch format short-form (EM=0) hoặc\ntrả lời 'unknown' gần 2.000 tokens", "x": 254, "y": 60, "width": 212, "height": 64, "font_size": 10.5, "bold": true, "color": "#1E2761", "background_color": "#DBEAFE", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_8", "text": "0.0% lỗi wrong_distractor\nHybrid & raptor_hybrid không dính nhiễu;\ntraversal & global 59–60% lỗi nhiễu", "x": 478, "y": 60, "width": 212, "height": 64, "font_size": 10.5, "bold": true, "color": "#9F1239", "background_color": "#FFE4E6", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-shape", "slide": "SLIDE_8", "shape_type": "RECTANGLE", "x": 30, "y": 134, "width": 660, "height": 250, "background_color": "#FFFFFF"},
+  {"op": "set-notes", "slide": "SLIDE_8", "text": "Phân tích 4 nhóm lỗi cho thấy bước chuyển dịch nút thắt: khi các phương pháp top đạt EvidAll 84-90%, có tới 66-72% lỗi còn lại là generation_or_hallucination (như lệch format đáp án ngắn hoặc sinh 'unknown' khi context gần ngưỡng 2.000 tokens). Hybrid và raptor_hybrid đạt 0 lỗi wrong_distractor."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_9"},
+  {"op": "set-background", "slide": "SLIDE_9", "color": "#F8FAFC"},
+  {"op": "add-textbox", "slide": "SLIDE_9", "text": "(B1) Tái lập RAPTOR trên QASPER (50 câu, 15 bài báo)", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 25, "bold": true, "color": "#1E2761", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_9", "text": "#1 raptor_traversal\n59.8% EvidRec · 50.0% EvidAll\n46.9% MRR · 1.1 ms p50", "x": 30, "y": 60, "width": 212, "height": 64, "font_size": 11, "bold": true, "color": "#FFFFFF", "background_color": "#D97706", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_9", "text": "Giảm nhiễu > 2 lần vs BM25\nraptor_traversal & raptor: 13 lỗi\nwrong_distractor (BM25: 29 lỗi)", "x": 254, "y": 60, "width": 212, "height": 64, "font_size": 11, "bold": true, "color": "#92400E", "background_color": "#FEF3C7", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_9", "text": "Đánh đổi Paraphrase vs Span\nTóm tắt cao giúp tìm đúng bằng chứng,\nnhưng Token F1 27.0% vs Dense 29.9%", "x": 478, "y": 60, "width": 212, "height": 64, "font_size": 11, "bold": true, "color": "#1E2761", "background_color": "#DBEAFE", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+
+  {"op": "add-shape", "slide": "SLIDE_9", "shape_type": "RECTANGLE", "x": 30, "y": 134, "width": 660, "height": 250, "background_color": "#FFFFFF"},
+  {"op": "set-notes", "slide": "SLIDE_9", "text": "Trên bộ QASPER gồm 15 bài báo khoa học dài (50 câu hỏi), đúng như thiết kế của bài báo RAPTOR, raptor_traversal đạt hạng 1 với 59.8% EvidRecall, 50.0% EvidAll và 46.9% MRR, giảm lỗi wrong_distractor từ 29 (BM25) xuống 13. Tuy nhiên nút tóm tắt paraphrase khiến exact-span F1 (27.0%) thấp hơn nhẹ so với Dense (29.9%)."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_10"},
+  {"op": "set-background", "slide": "SLIDE_10", "color": "#F8FAFC"},
+  {"op": "add-textbox", "slide": "SLIDE_10", "text": "(B2) UltraDomain (40 câu, ~150k tok): LLM-Judge", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 26, "bold": true, "color": "#1E2761", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_10", "text": "Thắng Dense: 53.2% vs 46.8%\nLightRAG-hybrid dẫn Overall (79 phiếu)\nDiversity 55.1% · Compreh. 53.2%", "x": 30, "y": 60, "width": 212, "height": 72, "font_size": 10.5, "bold": true, "color": "#FFFFFF", "background_color": "#059669", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_10", "text": "Thắng naive: 53.4% vs 46.6%\nĐồ thị thực thể–quan hệ 2 cấp vượt\nbiến thể phẳng ở Overall (58 phiếu)", "x": 254, "y": 60, "width": 212, "height": 72, "font_size": 10.5, "bold": true, "color": "#065F46", "background_color": "#D1FAE5", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_10", "text": "Double-Swap Judge & Gen p50\nChấm bởi gemini-3-flash-preview\nGen p50: 1.85s (vs Dense 5.49s)", "x": 478, "y": 60, "width": 212, "height": 72, "font_size": 10.5, "bold": true, "color": "#1E2761", "background_color": "#DBEAFE", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+
+  {"op": "add-shape", "slide": "SLIDE_10", "shape_type": "RECTANGLE", "x": 30, "y": 142, "width": 660, "height": 242, "background_color": "#FFFFFF"},
+  {"op": "set-notes", "slide": "SLIDE_10", "text": "Trên UltraDomain (40 câu hỏi tổng hợp toàn cục ~150k token), chấm cặp đảo thứ tự Double-Swap bằng gemini-3-flash-preview cho thấy LightRAG-hybrid thắng Dense 53.2% Overall (55.1% Diversity) và thắng LightRAG-naive 53.4% Overall, đồng thời rút ngắn generation p50 xuống còn 1.85s."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_11"},
+  {"op": "set-background", "slide": "SLIDE_11", "color": "#F8FAFC"},
+  {"op": "add-textbox", "slide": "SLIDE_11", "text": "(B3) FB-ERQA (n = 300) & Đối chiếu Liên bộ dữ liệu", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 26, "bold": true, "color": "#1E2761", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_11", "text": "87.7% EM · 88.4% F1\nSG-RAG bridge-star trên\n400 đồ thị .graphml", "x": 30, "y": 60, "width": 156, "height": 64, "font_size": 11, "bold": true, "color": "#FFFFFF", "background_color": "#E11D48", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_11", "text": "95.3% EvidRecall\nVượt BM25 (86.7%)\nMRR 88.9% · nDCG 91.2%", "x": 198, "y": 60, "width": 156, "height": 64, "font_size": 11, "bold": true, "color": "#9F1239", "background_color": "#FFE4E6", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_11", "text": "0 LLM Index Calls\nXây KG 3 tầng miễn phí\nRet p50: 80.4 ms", "x": 366, "y": 60, "width": 156, "height": 64, "font_size": 11, "bold": true, "color": "#1E2761", "background_color": "#DBEAFE", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+  {"op": "add-textbox", "slide": "SLIDE_11", "text": "0 lỗi bỏ sót điều kiện\nChỉ 35 câu F1 < 0.5\n(14 distractor · 21 gen)", "x": 534, "y": 60, "width": 156, "height": 64, "font_size": 11, "bold": true, "color": "#1E293B", "background_color": "#E2E8F0", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE", "line_spacing": 125},
+
+  {"op": "add-shape", "slide": "SLIDE_11", "shape_type": "RECTANGLE", "x": 30, "y": 134, "width": 660, "height": 250, "background_color": "#FFFFFF"},
+  {"op": "set-notes", "slide": "SLIDE_11", "text": "Trên FB-ERQA (300 câu hỏi đa điều kiện trên 400 đồ thị con .graphml), khớp đồ thị con sao-cầu của SG-RAG đạt 87.7% EM, 88.4% F1, 95.3% Evidence Recall và 88.9% MRR với 0 lượt gọi LLM khi lập chỉ mục, đồng thời triệt tiêu hoàn toàn lỗi bỏ sót điều kiện."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_12"},
+  {"op": "set-background", "slide": "SLIDE_12", "color": "#1E2761"},
+  {"op": "add-textbox", "slide": "SLIDE_12", "text": "Ma trận Khuyến nghị Lựa chọn Kiến trúc RAG", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 27, "bold": true, "color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "add-textbox", "slide": "SLIDE_12", "text": "Ánh xạ bài toán & ràng buộc thực tế sang phương pháp RAG tối ưu từ bằng chứng thực nghiệm", "x": 30, "y": 54, "width": 660, "height": 20, "font_size": 12, "color": "#CADCFC", "font_family": "Roboto"},
+
+  {"op": "add-table", "slide": "SLIDE_12", "rows": 6, "cols": 4, "x": 30, "y": 82, "width": 660, "height": 262, "id": "TABLE_12"},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_12", "columnIndices": [0], "tableColumnProperties": {"columnWidth": {"magnitude": 185, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_12", "columnIndices": [1], "tableColumnProperties": {"columnWidth": {"magnitude": 135, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_12", "columnIndices": [2], "tableColumnProperties": {"columnWidth": {"magnitude": 95, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_12", "columnIndices": [3], "tableColumnProperties": {"columnWidth": {"magnitude": 245, "unit": "PT"}}, "fields": "columnWidth"}},
+
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 0, "col": 0, "text": "Bài toán / Ràng buộc dữ liệu", "bold": true, "font_size": 11, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 0, "col": 1, "text": "Khuyến nghị #1", "bold": true, "font_size": 11, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 0, "col": 2, "text": "Thay thế tốt", "bold": true, "font_size": 11, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 0, "col": 3, "text": "Căn cứ thực nghiệm TriRAG", "bold": true, "font_size": 11, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 1, "col": 0, "text": "Kho văn bản ngắn rời rạc, cần EM/F1 cao nhất", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 1, "col": 1, "text": "hybrid (RRF+BGE)", "bold": true, "font_size": 10.5, "color": "#1E2761", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 1, "col": 2, "text": "sgrag / raptor", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 1, "col": 3, "text": "#1 HotpotQA (59.3% EM / 71.7% F1, 90.3% EvidAll), 0 LLM idx, 0 wrong_distractor", "font_size": 10, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 2, "col": 0, "text": "Tài liệu dài đơn lẻ có phân cấp mục rõ ràng", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 2, "col": 1, "text": "raptor (collapsed/trav)", "bold": true, "font_size": 10.5, "color": "#B45309", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 2, "col": 2, "text": "dense (bge-m3)", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 2, "col": 3, "text": "Đỉnh bao phủ QASPER (58.7–59.8% EvidRec), truy hồi siêu nhanh (1.1–1.9 ms)", "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 3, "col": 0, "text": "Hệ thống real-time (1–10 ms), tránh rerank nặng", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 3, "col": 1, "text": "raptor / lightrag_naive", "bold": true, "font_size": 10.5, "color": "#1E2761", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 3, "col": 2, "text": "bm25 (0 GPU)", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 3, "col": 3, "text": "raptor 1.3 ms (68.8% F1); naive 7.3 ms (69.1% F1) — nhanh hơn hybrid 170–950×", "font_size": 10, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 4, "col": 0, "text": "Tổng hợp khái quát đa chiều (sensemaking)", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 4, "col": 1, "text": "lightrag (hybrid)", "bold": true, "font_size": 10.5, "color": "#047857", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 4, "col": 2, "text": "lightrag_naive", "font_size": 10.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 4, "col": 3, "text": "Thắng dense (53.2%) & naive (53.4%) ở Overall trên UltraDomain (~150k tok)", "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 5, "col": 0, "text": "Truy vấn đa điều kiện / có sẵn KG / 0 LLM idx", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 5, "col": 1, "text": "sgrag (bridge-star)", "bold": true, "font_size": 10.5, "color": "#BE123C", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 5, "col": 2, "text": "hybrid", "font_size": 10.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_12", "row": 5, "col": 3, "text": "87.7% EM / 88.4% F1 trên FB-ERQA; #2 HotpotQA (69.3% F1) với 0 LLM calls", "font_size": 10, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_12", "text": "Kết luận thực tiễn: Chọn đúng cấu trúc truy hồi theo đặc trưng kho dữ liệu quyết định hiệu năng và chi phí.", "x": 30, "y": 356, "width": 660, "height": 28, "font_size": 11.5, "bold": true, "color": "#FCD34D", "background_color": "#232E73", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "set-notes", "slide": "SLIDE_12", "text": "Từ 4 thực nghiệm, chúng tôi rút ra ma trận 5 kịch bản triển khai: chọn Hybrid BGE cho kho ngắn cần EM/F1 tối đa, RAPTOR cho tài liệu dài phân cấp hoặc real-time 1.3ms, LightRAG-hybrid cho tổng hợp khái quát, và SG-RAG cho truy vấn đa điều kiện hoặc đồ thị có sẵn mà không tốn LLM index."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_13"},
+  {"op": "set-background", "slide": "SLIDE_13", "color": "#F8FAFC"},
+  {"op": "add-textbox", "slide": "SLIDE_13", "text": "Hệ thống Demo Chatbot Tiếng Việt (Streamlit)", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 28, "bold": true, "color": "#1E2761", "font_family": "Roboto"},
+  {"op": "add-textbox", "slide": "SLIDE_13", "text": "Vận hành trực tiếp trên học liệu NLP (IT4868) và 4 bộ benchmark chuẩn (app/streamlit_app.py)", "x": 30, "y": 54, "width": 660, "height": 20, "font_size": 12, "color": "#475569", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_13", "text": "Tab 1: Hỏi đáp & Trích dẫn", "x": 30, "y": 84, "width": 208, "height": 34, "font_size": 13.5, "bold": true, "color": "#FFFFFF", "background_color": "#1E2761", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_13", "text": "• Chọn câu hỏi mẫu hoặc tự nhập\n• Trả lời kèm trích dẫn nguồn [1], [2]\n• Huy hiệu khớp bằng chứng vàng\n• Xem rõ chunk / summary / KG path", "x": 30, "y": 118, "width": 208, "height": 158, "font_size": 11.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto", "content_alignment": "MIDDLE", "line_spacing": 140},
+
+  {"op": "add-textbox", "slide": "SLIDE_13", "text": "Tab 2: So sánh Song song", "x": 256, "y": 84, "width": 208, "height": 34, "font_size": 13.5, "bold": true, "color": "#FFFFFF", "background_color": "#059669", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_13", "text": "• Chạy đồng thời Nhánh A vs B\n• Đối chiếu câu trả lời trực tiếp\n• Đo chênh lệch độ trễ (ms)\n• Đếm số nguồn trùng & EvidRecall", "x": 256, "y": 118, "width": 208, "height": 158, "font_size": 11.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto", "content_alignment": "MIDDLE", "line_spacing": 140},
+
+  {"op": "add-textbox", "slide": "SLIDE_13", "text": "Tab 3: Bảng Kết quả", "x": 482, "y": 84, "width": 208, "height": 34, "font_size": 13.5, "bold": true, "color": "#FFFFFF", "background_color": "#D97706", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_13", "text": "• Tự nạp summary.md & lỗi\n• 4 thẻ KPI + biểu đồ ngang\n• Win-rate Judge UltraDomain\n• Tuỳ chọn tính lại từ .jsonl", "x": 482, "y": 118, "width": 208, "height": 158, "font_size": 11.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto", "content_alignment": "MIDDLE", "line_spacing": 140},
+
+  {"op": "add-textbox", "slide": "SLIDE_13", "text": "Kỹ thuật Triển khai Thực tế (demo_vi · IT4868)", "x": 30, "y": 290, "width": 660, "height": 26, "font_size": 12.5, "bold": true, "color": "#FCD34D", "background_color": "#1E2761", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_13", "text": "• Tải lên PDF / MD / TXT trên thanh bên: tự động cắt chunk, xoá cache & lập chỉ mục mới sạch hoàn toàn\n• Bảo vệ GPU 4GB VRAM: tự kiểm tra VRAM trống (<1.6 GB) và hạ về CPU an toàn cho bge-m3 / reranker\n• Đồng bộ xoay vòng 15 Gemini API key + @st.cache_resource giữ retriever sẵn trên RAM", "x": 30, "y": 316, "width": 660, "height": 68, "font_size": 11.5, "color": "#FFFFFF", "background_color": "#232E73", "font_family": "Roboto", "content_alignment": "MIDDLE", "line_spacing": 135},
+  {"op": "set-notes", "slide": "SLIDE_13", "text": "Nhóm xây dựng giao diện Streamlit 3 tab chạy trên đề cương học phần IT4868 và 4 bộ benchmark: hỏi đáp có trích dẫn [1], so sánh trực tiếp 2 phương pháp và bảng kết quả thực nghiệm. Ứng dụng hỗ trợ upload PDF/MD tự động lập chỉ mục lại, xoay vòng 15 key và bảo vệ 4GB VRAM tự hạ về CPU."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_14"},
+  {"op": "set-background", "slide": "SLIDE_14", "color": "#1E2761"},
+  {"op": "add-textbox", "slide": "SLIDE_14", "text": "Tổng kết: 4 Điểm rút ra Cốt lõi của TriRAG", "x": 30, "y": 18, "width": 660, "height": 38, "font_size": 27, "bold": true, "color": "#FFFFFF", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_14", "text": "01", "x": 30, "y": 68, "width": 52, "height": 50, "font_size": 18, "bold": true, "color": "#FFFFFF", "background_color": "#2563EB", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_14", "text": "Hybrid RRF + BGE Reranker dẫn đầu kho văn bản ngắn (71.7% F1, 90.3% EvidAll, 0% wrong_distractor) với 0 lượt LLM lúc lập chỉ mục.", "x": 92, "y": 68, "width": 598, "height": 50, "font_size": 12.5, "color": "#FFFFFF", "background_color": "#232E73", "font_family": "Roboto", "content_alignment": "MIDDLE"},
+
+  {"op": "add-textbox", "slide": "SLIDE_14", "text": "02", "x": 30, "y": 128, "width": 52, "height": 50, "font_size": 18, "bold": true, "color": "#FFFFFF", "background_color": "#D97706", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_14", "text": "RAPTOR đạt đỉnh bao phủ trên bài báo dài đơn lẻ QASPER (59.8% EvidRec) và giữ tốc độ truy hồi nhanh nhất hệ thống (1.3 ms p50).", "x": 92, "y": 128, "width": 598, "height": 50, "font_size": 12.5, "color": "#FFFFFF", "background_color": "#232E73", "font_family": "Roboto", "content_alignment": "MIDDLE"},
+
+  {"op": "add-textbox", "slide": "SLIDE_14", "text": "03", "x": 30, "y": 188, "width": 52, "height": 50, "font_size": 18, "bold": true, "color": "#FFFFFF", "background_color": "#059669", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_14", "text": "LightRAG-hybrid thắng tổng hợp toàn cục UltraDomain (53.2% / 53.4% Win-rate); khi EvidAll đạt 84–90%, 66–72% lỗi chuyển sang bước sinh.", "x": 92, "y": 188, "width": 598, "height": 50, "font_size": 12.5, "color": "#FFFFFF", "background_color": "#232E73", "font_family": "Roboto", "content_alignment": "MIDDLE"},
+
+  {"op": "add-textbox", "slide": "SLIDE_14", "text": "04", "x": 30, "y": 248, "width": 52, "height": 50, "font_size": 18, "bold": true, "color": "#FFFFFF", "background_color": "#E11D48", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_14", "text": "SG-RAG đạt 87.7% EM / 88.4% F1 trên FB-ERQA và #2 F1 trên HotpotQA (69.3%) với 0 lượt gọi LLM khi lập chỉ mục.", "x": 92, "y": 248, "width": 598, "height": 50, "font_size": 12.5, "color": "#FFFFFF", "background_color": "#232E73", "font_family": "Roboto", "content_alignment": "MIDDLE"},
+
+  {"op": "add-textbox", "slide": "SLIDE_14", "text": "Thông điệp cốt lõi: Không có một kiến trúc RAG vạn năng cho mọi kho dữ liệu", "x": 30, "y": 312, "width": 660, "height": 34, "font_size": 14.5, "bold": true, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_14", "text": "Mã nguồn & Tái lập: github.com/NhHung07/TriRAG  ·  Nhóm 6 NLP (UET – ĐHQGHN)", "x": 30, "y": 346, "width": 660, "height": 32, "font_size": 12.5, "bold": true, "color": "#FCD34D", "background_color": "#2D3A8C", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "set-notes", "slide": "SLIDE_14", "text": "Tổng kết 4 điểm rút ra chính của TriRAG: Hybrid BGE mạnh nhất trên kho rời rạc, RAPTOR dẫn đầu tài liệu dài và tốc độ 1.3ms, LightRAG mạnh về tổng hợp toàn cục, và SG-RAG vượt trội trên câu hỏi đa điều kiện 0-LLM index. Toàn bộ mã nguồn được công bố tại github.com/NhHung07/TriRAG. Tiếp theo là bảng phân chia công việc của Nhóm 6."},
+
+  {"op": "add-slide", "layout": "BLANK", "id": "SLIDE_15"},
+  {"op": "set-background", "slide": "SLIDE_15", "color": "#1E2761"},
+  {"op": "add-textbox", "slide": "SLIDE_15", "text": "Phân chia Công việc Nhóm 6", "x": 30, "y": 18, "width": 660, "height": 36, "font_size": 28, "bold": true, "color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "add-textbox", "slide": "SLIDE_15", "text": "Học phần Xử lý ngôn ngữ tự nhiên (IT4868) — Trường ĐH Công nghệ, ĐHQGHN  ·  GVHD: TS. Vương Thị Hải Yến", "x": 30, "y": 54, "width": 660, "height": 20, "font_size": 11.5, "color": "#CADCFC", "font_family": "Roboto"},
+
+  {"op": "add-table", "slide": "SLIDE_15", "rows": 5, "cols": 6, "x": 30, "y": 82, "width": 660, "height": 216, "id": "TABLE_15"},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_15", "columnIndices": [0], "tableColumnProperties": {"columnWidth": {"magnitude": 46, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_15", "columnIndices": [1], "tableColumnProperties": {"columnWidth": {"magnitude": 128, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_15", "columnIndices": [2], "tableColumnProperties": {"columnWidth": {"magnitude": 78, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_15", "columnIndices": [3], "tableColumnProperties": {"columnWidth": {"magnitude": 88, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_15", "columnIndices": [4], "tableColumnProperties": {"columnWidth": {"magnitude": 252, "unit": "PT"}}, "fields": "columnWidth"}},
+  {"op": "updateTableColumnProperties", "updateTableColumnProperties": {"objectId": "TABLE_15", "columnIndices": [5], "tableColumnProperties": {"columnWidth": {"magnitude": 68, "unit": "PT"}}, "fields": "columnWidth"}},
+
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 0, "col": 0, "text": "STT", "bold": true, "font_size": 10.5, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 0, "col": 1, "text": "Họ và tên", "bold": true, "font_size": 10.5, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 0, "col": 2, "text": "MSSV", "bold": true, "font_size": 10.5, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 0, "col": 3, "text": "Mảng chính", "bold": true, "font_size": 10.5, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 0, "col": 4, "text": "Nội dung công việc thực hiện", "bold": true, "font_size": 10.5, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 0, "col": 5, "text": "Tỷ lệ", "bold": true, "font_size": 10.5, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 1, "col": 0, "text": "1", "font_size": 10, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 1, "col": 1, "text": "Trần Nhật Hưng", "bold": true, "font_size": 10, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 1, "col": 2, "text": "24021507", "font_size": 10, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 1, "col": 3, "text": "LightRAG", "bold": true, "font_size": 10, "color": "#047857", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 1, "col": 4, "text": "Tích hợp & thực nghiệm LightRAG (HotpotQA, UltraDomain LLM-Judge), Demo Streamlit & tổng hợp báo cáo", "font_size": 9.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 1, "col": 5, "text": "25%", "bold": true, "font_size": 10, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 2, "col": 0, "text": "2", "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 2, "col": 1, "text": "Phạm Đức Hùng", "bold": true, "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 2, "col": 2, "text": "24021499", "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 2, "col": 3, "text": "SG-RAG", "bold": true, "font_size": 10, "color": "#BE123C", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 2, "col": 4, "text": "Bộ nạp đồ thị FB-ERQA, cài đặt khớp đồ thị con sao-cầu, thực nghiệm & phân tích FB-ERQA / HotpotQA", "font_size": 9.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 2, "col": 5, "text": "25%", "bold": true, "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 3, "col": 0, "text": "3", "font_size": 10, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 3, "col": 1, "text": "Trịnh Thiên Quang", "bold": true, "font_size": 10, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 3, "col": 2, "text": "24021611", "font_size": 10, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 3, "col": 3, "text": "RAPTOR", "bold": true, "font_size": 10, "color": "#B45309", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 3, "col": 4, "text": "Tích hợp cây tóm tắt phân cấp & raptor_hybrid, bộ nạp QASPER, thực nghiệm & phân tích QASPER / HotpotQA", "font_size": 9.5, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 3, "col": 5, "text": "25%", "bold": true, "font_size": 10, "color": "#1E293B", "background_color": "#FFFFFF", "font_family": "Roboto"},
+
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 4, "col": 0, "text": "4", "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 4, "col": 1, "text": "Cao Anh Minh", "bold": true, "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 4, "col": 2, "text": "24021563", "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 4, "col": 3, "text": "Baselines", "bold": true, "font_size": 10, "color": "#1E2761", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 4, "col": 4, "text": "Cài đặt & thực nghiệm BM25, Dense, Hybrid RRF + Reranker, IRCoT-Dense & phân tích truy hồi HotpotQA", "font_size": 9.5, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+  {"op": "set-table-cell", "table": "TABLE_15", "row": 4, "col": 5, "text": "25%", "bold": true, "font_size": 10, "color": "#1E293B", "background_color": "#EFF6FF", "font_family": "Roboto"},
+
+  {"op": "add-textbox", "slide": "SLIDE_15", "text": "Cảm ơn Thầy/Cô và Các bạn đã lắng nghe!  ·  Hỏi & Đáp (Q&A)", "x": 30, "y": 314, "width": 660, "height": 34, "font_size": 17, "bold": true, "color": "#FFFFFF", "background_color": "#2D3A8C", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "add-textbox", "slide": "SLIDE_15", "text": "Mã nguồn & Dữ liệu tái lập: github.com/NhHung07/TriRAG  ·  Đóng góp đồng đều 100% (4 × 25%)", "x": 30, "y": 348, "width": 660, "height": 30, "font_size": 11.5, "bold": true, "color": "#FCD34D", "background_color": "#232E73", "font_family": "Roboto", "alignment": "center", "content_alignment": "MIDDLE"},
+  {"op": "set-notes", "slide": "SLIDE_15", "text": "Bảng phân chia công việc đồng đều 25% mỗi thành viên trong Nhóm 6: Trần Nhật Hưng phụ trách LightRAG, Demo Streamlit và tổng hợp báo cáo; Phạm Đức Hùng phụ trách SG-RAG và thực nghiệm FB-ERQA/HotpotQA; Trịnh Thiên Quang phụ trách RAPTOR và thực nghiệm QASPER/HotpotQA; Cao Anh Minh phụ trách nhóm Baselines, Hybrid Reranker và IRCoT-Dense. Xin cảm ơn Thầy/Cô và các bạn, rất mong nhận được câu hỏi thảo luận."}
+]
