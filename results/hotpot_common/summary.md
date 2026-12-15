@@ -18,11 +18,11 @@ Ba baseline cùng truy hồi trên **2.956 tài liệu** cho **300 câu hỏi** 
 
 **All Recall@5** đo tỷ lệ câu hỏi có đủ mọi tài liệu bằng chứng trong 5 kết quả đầu. Các điểm chất lượng trong báo cáo dùng đơn vị %.
 
-| Baseline | Đủ bằng chứng trong top 5 | All Recall@5 | Recall@5 | MRR@10 | nDCG@10 | Evidence Recall | Evidence All |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| BM25 | 166/300 | 55.3 | 75.5 | 84.3 | 77.1 | 75.5 | 55.3 |
-| Dense | 253/300 | 84.3 | 91.8 | 97.1 | 92.0 | 91.8 | 84.3 |
-| Hybrid BGE | 271/300 | 90.3 | 95.2 | 98.8 | 95.2 | 95.2 | 90.3 |
+| Baseline | Đủ bằng chứng trong top 5 | All Recall@5 | Recall@5 | MRR@10 | nDCG@10 |
+|---|---:|---:|---:|---:|---:|
+| BM25 | 166/300 | 55.3 | 75.5 | 84.3 | 77.1 |
+| Dense | 253/300 | 84.3 | 91.8 | 97.1 | 92.0 |
+| Hybrid BGE | 271/300 | 90.3 | 95.2 | 98.8 | 95.2 |
 | bm25 | 0.5 | 0 | 0 | 0 | 4.0 |
 | dense | 4,159.9 | 0 | 0 | 0 | 14.0 |
 | hybrid | 0.5 | 0 | 0 | 0 | 17.9 |
