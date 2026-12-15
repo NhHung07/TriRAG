@@ -57,19 +57,14 @@ class HybridRetriever(Retriever):
         self.dense = DenseRetriever(f"{name}/dense", {}, components)
 
     def _build(self, docs: list[Document], index_dir: Path):
-        self.bm25.ensure_index(docs)
-        self.dense.ensure_index(docs)
-        from ..utils import write_json
-        write_json(index_dir / "children.json", {
-            "bm25": str(self.bm25.index_dir.resolve()), "dense": str(self.dense.index_dir.resolve())})
+        self.bm25.build_index(docs, index_dir / "bm25")
+        self.dense.build_index(docs, index_dir / "dense")
         self.docs = docs
         return {"embedding_model": self.c.embedder.name}
 
     def _load(self, index_dir: Path):
-        from ..utils import read_json
-        children = read_json(index_dir / "children.json") if (index_dir / "children.json").exists() else {}
-        self.bm25.load(Path(children.get("bm25", index_dir / "bm25")))
-        self.dense.load(Path(children.get("dense", index_dir / "dense")))
+        self.bm25.load(index_dir / "bm25")
+        self.dense.load(index_dir / "dense")
         self.docs = self.dense.docs
 
     def _retrieve(self, query: str, top_k: int) -> RetrievalResult:
@@ -86,7 +81,8 @@ class HybridRetriever(Retriever):
             reranker = get_reranker(self.params.get("reranker_model", "BAAI/bge-reranker-v2-m3"),
                                     self.params.get("device", "auto"))
             ce = np.asarray(reranker.predict(
-                [(query, self.docs[i].full_text) for i in pool], show_progress_bar=False)).reshape(-1)
+                [(query, self.docs[i].full_text) for i in pool], show_progress_bar=False
+            )).reshape(-1)
             ranked = sorted(zip(pool, ce), key=lambda x: -x[1])
         else:
             ranked = fused

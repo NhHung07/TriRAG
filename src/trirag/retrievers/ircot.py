@@ -1,4 +1,4 @@
-"""IRCoT adapted to the shared Dense index and the project's answer generator."""
+"""IRCoT-Dense adapted to the project's per-method indexes and answer generator."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 
 from ..data.schema import Document
-from ..utils import read_json, write_json
 from .base import RetrievalResult, Retriever
 from .dense import DenseRetriever
 
@@ -32,12 +31,11 @@ class IRCoTRetriever(Retriever):
             raise ValueError("IRCoT max_rounds and per_round_k must be positive")
 
     def _build(self, docs: list[Document], index_dir: Path):
-        self.dense.ensure_index(docs)
-        write_json(index_dir / "dense_index.json", {"path": str(self.dense.index_dir.resolve())})
-        return {"dense_index": str(self.dense.index_dir)}
+        self.dense.build_index(docs, index_dir / "dense")
+        return {"embedding_model": self.c.embedder.name}
 
     def _load(self, index_dir: Path):
-        self.dense.load(Path(read_json(index_dir / "dense_index.json")["path"]))
+        self.dense.load(index_dir / "dense")
 
     def _retrieve(self, query: str, top_k: int) -> RetrievalResult:
         # Import here to avoid the generation -> retrievers import cycle.

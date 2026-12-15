@@ -20,9 +20,9 @@ DEFAULTS: dict[str, Any] = {
         "cache_dir": ".cache",
     },
     # LLM sinh câu trả lời (dùng CHUNG cho mọi phương pháp)
-    "llm": {"provider": "gemini", "model": "gemini-2.5-flash", "rpm": 10, "thinking_budget": 0},
+    "llm": {"provider": "gemini", "model": "gemini-3.5-flash", "rpm": 10, "thinking_budget": None},
     # LLM dùng khi lập chỉ mục (RAPTOR tóm tắt, LightRAG trích thực thể, SG-RAG tách câu hỏi)
-    "index_llm": {"provider": "gemini", "model": "gemini-2.5-flash-lite", "rpm": 15, "thinking_budget": 0},
+    "index_llm": {"provider": "gemini", "model": "gemini-3.5-flash-lite", "rpm": 15, "thinking_budget": None},
     # LLM chấm điểm — nên khác model sinh
     "judge": None,
     "embedding": {
