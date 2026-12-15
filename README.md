@@ -122,3 +122,13 @@ cp .env.example .env
 .venv/bin/python scripts/prepare_data.py --config configs/demo_vi.yaml
 .venv/bin/streamlit run app/streamlit_app.py
 ```
+
+## Baseline Retrieval Only
+
+Ba baseline mặc định gồm **BM25**, **Dense** và **Hybrid BGE**.
+Xem phương pháp, thiết lập, bảng metric Retrieval Only trên 300 câu HotpotQA,
+phân tích lỗi và hướng dẫn tái lập tại [docs/BASELINES.md](docs/BASELINES.md).
+
+```powershell
+uv run python scripts/run_eval.py --config configs/hotpot_baseline.yaml --methods bm25,dense,hybrid --retrieval-only
+```

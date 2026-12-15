@@ -1,6 +1,6 @@
-# Kết quả thực nghiệm: `hotpot_common`
+# HotpotQA · Retrieval Only
 
-## 1. Chất lượng truy hồi & sinh câu trả lời
+Ba baseline cùng truy hồi trên **2.956 tài liệu** cho **300 câu hỏi** HotpotQA Dev Distractor, gồm 150 câu bridge và 150 câu comparison. Lượt đo ngày 15/12/2026 dùng [hotpot_baseline.yaml](../../configs/hotpot_baseline.yaml), seed 42 và commit `b4ac588`.
 
 | method | n | em | f1 | evidence_recall | evidence_all | recall@5 | all_recall@5 | mrr | ndcg@10 | context_tokens | retrieval_ms_p50 | generation_ms_p50 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -16,8 +16,13 @@
 | raptor_traversal | 300 | 15.7 | 18.4 | 37.2 | 23.7 | 30.7 | 16.7 | 43.0 | 33.2 | 749.4 | 2.2 | 1,739.1 |
 | sgrag | 300 | 56.7 | 69.3 | 92.8 | 87.3 | 76.0 | 60.0 | 61.4 | 66.8 | 1,823.4 | 850.2 | 5,275.9 |
 
-## 2. Chi phí lập chỉ mục
+**All Recall@5** đo tỷ lệ câu hỏi có đủ mọi tài liệu bằng chứng trong 5 kết quả đầu. Các điểm chất lượng trong báo cáo dùng đơn vị %.
 
+| Baseline | Đủ bằng chứng trong top 5 | All Recall@5 | Recall@5 | MRR@10 | nDCG@10 | Evidence Recall | Evidence All |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BM25 | 166/300 | 55.3 | 75.5 | 84.3 | 77.1 | 75.5 | 55.3 |
+| Dense | 253/300 | 84.3 | 91.8 | 97.1 | 92.0 | 91.8 | 84.3 |
+| Hybrid BGE | 271/300 | 90.3 | 95.2 | 98.8 | 95.2 | 95.2 | 90.3 |
 | method | index_s | index_llm_calls | index_llm_in_tok | index_llm_out_tok | index_mb |
 |---|---|---|---|---|---|
 | bm25 | 0.5 | 0 | 0 | 0 | 4.0 |
@@ -32,7 +37,7 @@
 | raptor_traversal | 14.9 | 0 | 0 | 0 | 0.0 |
 | sgrag | 3,432.2 | 0 | 0 | 0 | 127.1 |
 
-## 3. Phân tích theo `type`
+Evidence Recall và Evidence All được tính theo ID tài liệu trong ngữ cảnh sau khi đóng gói tối đa 5 tài liệu với ngân sách 2.000 token. Trong lượt đo này, hai điểm đó trùng với Recall@5 và All Recall@5.
 
 | method | type | n | em | f1 | evidence_recall | evidence_all |
 |---|---|---|---|---|---|---|
