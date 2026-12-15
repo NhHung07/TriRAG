@@ -75,6 +75,8 @@ methods:
     type: lightrag
     mode: hybrid
     language: Vietnamese
+    max_async: 2
+    embedding_max_async: 2
 
   sgrag:
     type: sgrag
