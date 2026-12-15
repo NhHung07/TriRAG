@@ -96,6 +96,8 @@ methods:
     chunk_token_size: 1200
     chunk_overlap_token_size: 100
     max_gleaning: 0
+    max_async: 2
+    embedding_max_async: 2
 
   # Ablation các chế độ của LightRAG (dùng chung chỉ mục của `lightrag`, không tốn thêm LLM khi index)
   lightrag_local:

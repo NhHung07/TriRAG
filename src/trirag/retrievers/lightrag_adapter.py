@@ -130,13 +130,18 @@ class LightRAGRetriever(Retriever):
             return {"shared_from": str(shared)}
 
         self.rag = self._make_rag(index_dir, self.llm_tag)
-        texts = [d.full_text for d in docs]
-        ids = [d.doc_id for d in docs]
-        sources = [d.meta.get("source_doc_id", d.doc_id) for d in docs]
-        self.valid_doc_ids = set(sources)
+        status_path = index_dir / "kv_store_doc_status.json"
+        existing_status = read_json(status_path) if status_path.exists() else {}
+        pending_docs = [d for d in docs if (existing_status.get(d.doc_id) or {}).get("status") != "processed"]
+        if len(pending_docs) != len(docs):
+            log.info("[%s] bỏ qua %d tài liệu đã processed trong index cũ", self.name, len(docs) - len(pending_docs))
+        texts = [d.full_text for d in pending_docs]
+        ids = [d.doc_id for d in pending_docs]
+        sources = [d.meta.get("source_doc_id", d.doc_id) for d in pending_docs]
+        self.valid_doc_ids = {d.meta.get("source_doc_id", d.doc_id) for d in docs}
 
         batch = int(self.params.get("insert_batch_size", 32))
-        for i in range(0, len(docs), batch):
+        for i in range(0, len(pending_docs), batch):
             self.rag.insert(texts[i : i + batch], ids=ids[i : i + batch], file_paths=sources[i : i + batch])
 
         from lightrag.utils import always_get_an_event_loop
