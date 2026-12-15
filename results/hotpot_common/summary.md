@@ -23,8 +23,6 @@ Ba baseline cùng truy hồi trên **2.956 tài liệu** cho **300 câu hỏi** 
 | BM25 | 166/300 | 55.3 | 75.5 | 84.3 | 77.1 | 75.5 | 55.3 |
 | Dense | 253/300 | 84.3 | 91.8 | 97.1 | 92.0 | 91.8 | 84.3 |
 | Hybrid BGE | 271/300 | 90.3 | 95.2 | 98.8 | 95.2 | 95.2 | 90.3 |
-| method | index_s | index_llm_calls | index_llm_in_tok | index_llm_out_tok | index_mb |
-|---|---|---|---|---|---|
 | bm25 | 0.5 | 0 | 0 | 0 | 4.0 |
 | dense | 4,159.9 | 0 | 0 | 0 | 14.0 |
 | hybrid | 0.5 | 0 | 0 | 0 | 17.9 |
