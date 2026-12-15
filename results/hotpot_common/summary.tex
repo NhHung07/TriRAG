@@ -1,9 +1,9 @@
 % Bảng chất lượng chính
-\begin{tabular}{lrrrrrrrrrr}
+\begin{tabular}{lrrrrrrrrrrrr}
 \toprule
-method & n & evidence\_recall & evidence\_all & recall@5 & all\_recall@5 & mrr & ndcg@10 & context\_tokens & retrieval\_ms\_p50 & generation\_ms\_p50 \\
+method & n & em & f1 & evidence\_recall & evidence\_all & recall@5 & all\_recall@5 & mrr & ndcg@10 & context\_tokens & retrieval\_ms\_p50 & generation\_ms\_p50 \\
 \midrule
-bm25 & 300 & 75.5 & 55.3 & 75.5 & 55.3 & 84.3 & 77.1 & 621.2 & 5.5 & -- \\
+sgrag & 300 & 56.7 & 69.3 & 92.8 & 87.3 & 76.0 & 60.0 & 61.4 & 66.8 & 1,823.4 & 850.2 & 5,275.9 \\
 \bottomrule
 \end{tabular}
 
@@ -12,6 +12,6 @@ bm25 & 300 & 75.5 & 55.3 & 75.5 & 55.3 & 84.3 & 77.1 & 621.2 & 5.5 & -- \\
 \toprule
 method & index\_s & index\_llm\_calls & index\_llm\_in\_tok & index\_llm\_out\_tok & index\_mb \\
 \midrule
-bm25 & 0.1 & 0 & 0 & 0 & 4.0 \\
+sgrag & 3,432.2 & 0 & 0 & 0 & 127.1 \\
 \bottomrule
 \end{tabular}
