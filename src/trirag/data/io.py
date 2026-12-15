@@ -9,10 +9,12 @@ from .schema import Dataset, Document, QAExample
 
 
 def processed_dir(cfg: dict) -> Path:
+    """Trả về thư mục lưu dữ liệu đã tiền xử lý của thí nghiệm hiện tại."""
     return Path(cfg["paths"]["data_dir"]) / "processed" / cfg["experiment"]
 
 
 def save_dataset(ds: Dataset, out_dir: str | Path) -> None:
+    """Ghi ``Dataset`` ra đĩa gồm ``examples.jsonl``, ``corpora/*.jsonl`` và ``meta.json``."""
     out_dir = Path(out_dir)
     (out_dir / "corpora").mkdir(parents=True, exist_ok=True)
     ex_path = out_dir / "examples.jsonl"
@@ -26,6 +28,7 @@ def save_dataset(ds: Dataset, out_dir: str | Path) -> None:
 
 
 def load_processed(out_dir: str | Path) -> Dataset:
+    """Nạp lại ``Dataset`` đã tiền xử lý từ thư mục ``out_dir``."""
     out_dir = Path(out_dir)
     meta = read_json(out_dir / "meta.json")
     examples = [QAExample.from_dict(d) for d in read_jsonl(out_dir / "examples.jsonl")]
@@ -37,17 +40,27 @@ def load_processed(out_dir: str | Path) -> Dataset:
 
 
 def _safe(cid: str) -> str:
+    """Chuẩn hoá ``corpus_id`` thành tên file/thư mục an toàn trên hệ thống tệp."""
     return "".join(c if c.isalnum() or c in "-_." else "_" for c in cid)
 
 
 def build_dataset(cfg: dict, llm=None) -> Dataset:
-    """Tạo Dataset từ dữ liệu thô theo ``cfg['dataset']``."""
+    """Tạo :class:`Dataset` từ dữ liệu thô theo cấu hình ``cfg['dataset']``.
+
+    Args:
+        cfg: Dictionary cấu hình thí nghiệm hoàn chỉnh.
+        llm: Instance LLM tuỳ chọn (cần khi sinh câu hỏi tự động cho ``ultradomain``).
+
+    Returns:
+        :class:`Dataset` chuẩn hoá sẵn sàng cho lập chỉ mục và đánh giá.
+    """
     from ..utils import PROJECT_ROOT
 
     d = dict(cfg["dataset"])
     name = d.pop("name")
 
     def path(key: str) -> Path:
+        """Lấy đường dẫn từ ``cfg['dataset']`` và quy đổi về đường dẫn tuyệt đối theo ``PROJECT_ROOT``."""
         p = Path(d.pop(key))
         return p if p.is_absolute() else PROJECT_ROOT / p
 

@@ -35,3 +35,33 @@ raptor\_traversal & 14.9 & 0 & 0 & 0 & 0.0 \\
 sgrag & 3,432.2 & 0 & 0 & 0 & 127.1 \\
 \bottomrule
 \end{tabular}
+
+% Bảng phân tích theo type
+\begin{tabular}{llrrrrr}
+\toprule
+method & type & n & em & f1 & evidence\_recall & evidence\_all \\
+\midrule
+bm25 & bridge & 150 & 36.0 & 44.9 & 70.3 & 46.0 \\
+bm25 & comparison & 150 & 55.3 & 66.1 & 80.7 & 64.7 \\
+dense & bridge & 150 & 46.0 & 60.1 & 84.7 & 70.7 \\
+dense & comparison & 150 & 68.0 & 77.2 & 99.0 & 98.0 \\
+hybrid & bridge & 150 & 50.0 & 64.3 & 90.3 & 80.7 \\
+hybrid & comparison & 150 & 68.7 & 79.0 & 100.0 & 100.0 \\
+lightrag & bridge & 150 & 50.0 & 63.4 & 86.3 & 75.3 \\
+lightrag & comparison & 150 & 62.0 & 73.2 & 96.3 & 92.7 \\
+lightrag\_global & bridge & 150 & 41.3 & 49.3 & 65.0 & 52.0 \\
+lightrag\_global & comparison & 150 & 22.0 & 24.4 & 33.0 & 18.0 \\
+lightrag\_local & bridge & 150 & 46.0 & 59.9 & 79.0 & 63.3 \\
+lightrag\_local & comparison & 150 & 61.3 & 71.9 & 96.3 & 92.7 \\
+lightrag\_naive & bridge & 150 & 48.7 & 64.1 & 84.3 & 71.3 \\
+lightrag\_naive & comparison & 150 & 64.7 & 74.1 & 98.3 & 96.7 \\
+raptor & bridge & 150 & 47.3 & 60.7 & 87.7 & 76.0 \\
+raptor & comparison & 150 & 66.7 & 76.9 & 98.3 & 96.7 \\
+raptor\_hybrid & bridge & 150 & 44.0 & 56.9 & 85.7 & 71.3 \\
+raptor\_hybrid & comparison & 150 & 64.0 & 75.0 & 97.7 & 95.3 \\
+raptor\_traversal & bridge & 150 & 10.7 & 13.5 & 33.3 & 22.0 \\
+raptor\_traversal & comparison & 150 & 20.7 & 23.4 & 41.0 & 25.3 \\
+sgrag & bridge & 150 & 48.0 & 63.7 & 88.0 & 77.3 \\
+sgrag & comparison & 150 & 65.3 & 74.9 & 97.7 & 97.3 \\
+\bottomrule
+\end{tabular}

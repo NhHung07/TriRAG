@@ -28,13 +28,16 @@ class _OfflineTokenizerImpl:
     """Tokenizer dự phòng không mất dữ liệu (thread-safe, deepcopy-safe) khi chạy offline chưa có cache tiktoken."""
 
     def encode(self, content: str, **_kwargs) -> list[int]:
+        """Mã hoá chuỗi thành danh sách byte UTF-8."""
         return list(content.encode("utf-8"))
 
     def decode(self, tokens: list[int], **_kwargs) -> str:
+        """Giải mã danh sách byte về chuỗi UTF-8."""
         return bytes(tokens).decode("utf-8", errors="ignore")
 
 
 def _make_tokenizer():
+    """Tạo tokenizer tiktoken cho LightRAG, fallback sang UTF-8 byte tokenizer nếu offline."""
     from lightrag.utils import TiktokenTokenizer, Tokenizer
 
     try:
@@ -44,6 +47,7 @@ def _make_tokenizer():
 
 
 def _split_sources(val: str | None, valid_ids: set[str]) -> list[str]:
+    """Tách chuỗi ``file_path`` hoặc ``source_id`` chứa nhiều nguồn phân cách bởi ``<SEP>``/dấu phẩy."""
     if not val:
         return []
     parts = [p.strip() for p in re.split(r"<SEP>|[,;\n]+", str(val)) if p.strip()]
@@ -51,10 +55,13 @@ def _split_sources(val: str | None, valid_ids: set[str]) -> list[str]:
 
 
 class LightRAGRetriever(Retriever):
+    """Adapter tích hợp ``lightrag-hku`` vào giao diện :class:`Retriever` dùng chung."""
+
     type_name = "lightrag"
     chunk_ranked = False  # giữ cả chunk + quan hệ + thực thể khi đóng gói ngữ cảnh
 
     def _make_rag(self, working_dir: Path, llm_tag: str):
+        """Khởi tạo thực thể ``LightRAG`` gắn embedder và ``CachedLLM`` của dự án."""
         from lightrag import LightRAG
         from lightrag.utils import EmbeddingFunc, always_get_an_event_loop
 
@@ -64,6 +71,7 @@ class LightRAGRetriever(Retriever):
 
         async def _llm_func(prompt: str, system_prompt: str | None = None, history_messages: list | None = None,
                             keyword_extraction: bool = False, **kwargs) -> str:
+            """Hàm bọc bất đồng bộ chuyển lời gọi LLM của LightRAG sang ``CachedLLM.generate``."""
             full_prompt = prompt
             if history_messages:
                 hist = "\n".join(f"{m.get('role', 'user')}: {m.get('content', '')}" for m in history_messages)
@@ -79,6 +87,7 @@ class LightRAGRetriever(Retriever):
             )
 
         async def _embed_func(texts: list[str], **kwargs) -> np.ndarray:
+            """Hàm bọc bất đồng bộ chuyển yêu cầu vector hoá sang ``Embedder.encode``."""
             is_q = kwargs.get("context") == "query"
             return await asyncio.to_thread(embedder.encode, list(texts), is_query=is_q)
 
@@ -109,19 +118,8 @@ class LightRAGRetriever(Retriever):
         loop.run_until_complete(rag.initialize_storages())
         return rag
 
-    def _shared_dir(self) -> Path | None:
-        share = self.params.get("share_index_from")
-        root = getattr(self, "experiment_index_root", None)
-        cid = getattr(self, "corpus_id", "all")
-        if share and root:
-            from ..data.io import _safe
-
-            target = Path(root) / share / _safe(cid)
-            if Retriever.is_built(target):
-                return target
-        return None
-
     def _build(self, docs: list[Document], index_dir: Path):
+        """Lập chỉ mục đồ thị + vector LightRAG (hỗ trợ resume và dùng chung chỉ mục)."""
         shared = self._shared_dir()
         if shared is not None:
             log.info("[%s] dùng chung chỉ mục LightRAG từ %s", self.name, shared)
@@ -130,6 +128,7 @@ class LightRAGRetriever(Retriever):
             return {"shared_from": str(shared)}
 
         self.rag = self._make_rag(index_dir, self.llm_tag)
+        # Kiểm tra trạng thái tài liệu đã trích xuất trước đó để chạy tiếp (resume) nếu lần index cũ bị ngắt
         status_path = index_dir / "kv_store_doc_status.json"
         existing_status = read_json(status_path) if status_path.exists() else {}
         pending_docs = [d for d in docs if (existing_status.get(d.doc_id) or {}).get("status") != "processed"]
@@ -154,6 +153,7 @@ class LightRAGRetriever(Retriever):
         return {"mode": self.params.get("mode", "hybrid")}
 
     def _load_chunk_map(self, work_dir: Path) -> None:
+        """Đọc ánh xạ ``chunk_id -> source_doc_id`` từ ``kv_store_text_chunks.json``."""
         self.chunk_to_doc: dict[str, str] = {}
         p = work_dir / "kv_store_text_chunks.json"
         if p.exists():
@@ -164,13 +164,14 @@ class LightRAGRetriever(Retriever):
                     self.chunk_to_doc[cid] = str(fp)
 
     def _load_from(self, work_dir: Path) -> None:
-        self.work_dir = work_dir
+        """Nạp bảng ``valid_doc_ids``, ``chunk_to_doc`` và khởi tạo LightRAG từ ``work_dir``."""
         vpath = work_dir / "valid_doc_ids.json"
         self.valid_doc_ids = set(read_json(vpath)) if vpath.exists() else set()
         self._load_chunk_map(work_dir)
         self.rag = self._make_rag(work_dir, f"retrieve:{self.name}")
 
     def _load(self, index_dir: Path):
+        """Nạp chỉ mục từ thư mục hiện tại hoặc từ thư mục gốc ghi trong ``shared_from.json``."""
         if (index_dir / "shared_from.json").exists():
             target = Path(read_json(index_dir / "shared_from.json")["path"])
             self._load_from(target)
@@ -178,6 +179,7 @@ class LightRAGRetriever(Retriever):
             self._load_from(index_dir)
 
     def _resolve_sources(self, obj: dict) -> list[str]:
+        """Truy vết ``doc_id`` nguồn qua ``file_path`` hoặc fallback qua ``source_id -> chunk_to_doc``."""
         srcs = _split_sources(obj.get("file_path"), self.valid_doc_ids)
         if srcs:
             return srcs
@@ -187,6 +189,7 @@ class LightRAGRetriever(Retriever):
         return list(dict.fromkeys(srcs))
 
     def _retrieve(self, query: str, top_k: int) -> RetrievalResult:
+        """Gọi ``query_data`` theo chế độ cấu hình và sắp xếp kết quả theo thứ tự ưu tiên ``chunk > relation > entity``."""
         from lightrag import QueryParam
 
         mode = self.params.get("mode", "hybrid")
@@ -212,7 +215,7 @@ class LightRAGRetriever(Retriever):
         max_ents = int(self.params.get("max_entities", 10))
 
         items: list[RetrievedItem] = []
-        # 1. Các đoạn văn bản (chunks) lên trước để ưu tiên xếp hạng nguồn và bằng chứng trực tiếp
+        # 1. Các đoạn văn bản (chunks) lên trước với thang điểm 1/(i+1) để ưu tiên xếp hạng nguồn và bằng chứng trực tiếp
         for i, ch in enumerate(chunks[:top_k]):
             text = (ch.get("content") or "").strip()
             if not text:
@@ -229,7 +232,7 @@ class LightRAGRetriever(Retriever):
                     title=srcs[0] if srcs else "",
                 )
             )
-        # 2. Quan hệ và thực thể từ đồ thị tri thức
+        # 2. Quan hệ và thực thể từ đồ thị tri thức (thang điểm giảm dần 0.5/(j+1) và 0.25/(k+1))
         for j, r in enumerate(rels[:max_rels]):
             desc = (r.get("description") or "").strip()
             kw = (r.get("keywords") or "").strip()

@@ -26,6 +26,7 @@ import numpy as np
 
 from ..data.chunking import split_document
 from ..data.schema import Document
+from ..embeddings import _normalize
 from ..utils import PROJECT_ROOT, load_env, read_json, truncate_tokens, write_json
 from .base import RetrievalResult, RetrievedItem, Retriever
 
@@ -41,6 +42,7 @@ class _FallbackTokenizer:
     _TOKEN_RE = re.compile(r"\S+\s*|\n+")
 
     def encode(self, text: str, **_kwargs) -> list[int]:
+        """Tách token thô và ánh xạ mỗi mảnh tối đa 4 ký tự thành một id số nguyên."""
         if not text:
             return []
         ids: list[int] = []
@@ -52,6 +54,7 @@ class _FallbackTokenizer:
         return ids
 
     def decode(self, tokens: list[int], **_kwargs) -> str:
+        """Tạo chuỗi giả lập phục vụ kiểm tra kích thước token (không dùng để sinh văn bản)."""
         return " ".join(f"tok{t}" for t in tokens)
 
 
@@ -73,6 +76,7 @@ def _find_cl100k_cache_dir() -> Path | None:
 
 
 def _import_raptor():
+    """Nạp các thành phần xây dựng cây từ submodule ``third_party/raptor`` một cách gọn nhẹ."""
     import types
 
     if not (RAPTOR_DIR / "raptor").is_dir():
@@ -135,6 +139,7 @@ def _import_raptor():
 def _leaf_doc_ids(
     node_idx: int, all_nodes: dict, leaf_sources: dict[int, str], memo: dict[int, list[str]]
 ) -> list[str]:
+    """Thu thập đệ quy (có memoize) toàn bộ ``source_doc_id`` của các nút lá thuộc cây con ``node_idx``."""
     if node_idx in memo:
         return memo[node_idx]
     if node_idx in leaf_sources:
@@ -151,6 +156,7 @@ def _leaf_doc_ids(
 
 
 def _normalize_mode(raw_mode: str | None) -> str:
+    """Chuẩn hoá tên chế độ truy hồi RAPTOR về ``collapsed``, ``traversal`` hoặc ``hybrid_collapsed``."""
     mode = str(raw_mode or "collapsed").strip().lower()
     if mode in ("collapsed", "collapsed_tree"):
         return "collapsed"
@@ -164,6 +170,7 @@ def _normalize_mode(raw_mode: str | None) -> str:
 
 
 def _safe_split_nodes(nodes: list, step_hint: int | None = None) -> list[list]:
+    """Chia nhóm nút đều theo lát cắt cố định làm phương án dự phòng khi UMAP/GMM không tách được cụm."""
     n = len(nodes)
     if n <= 2:
         return [list(nodes)]
@@ -172,23 +179,14 @@ def _safe_split_nodes(nodes: list, step_hint: int | None = None) -> list[list]:
 
 
 class RaptorRetriever(Retriever):
+    """Adapter cho RAPTOR (ICLR 2024) hỗ trợ cây tóm tắt phân cấp và 3 chế độ truy hồi."""
+
     type_name = "raptor"
 
-    def _shared_dir(self) -> Path | None:
-        share = self.params.get("share_index_from")
-        root = getattr(self, "experiment_index_root", None)
-        cid = getattr(self, "corpus_id", "all")
-        if share and root:
-            from ..data.io import _safe
-
-            target = Path(root) / share / _safe(cid)
-            if Retriever.is_built(target) and (target / "raptor_tree.pkl").exists():
-                return target
-        return None
-
     def _build(self, docs: list[Document], index_dir: Path):
+        """Cắt nút lá, gom cụm UMAP/GMM, tóm tắt phân tầng bằng LLM và lưu ``raptor_tree.pkl``."""
         _normalize_mode(self.params.get("mode", "collapsed"))
-        shared = self._shared_dir()
+        shared = self._shared_dir("raptor_tree.pkl")
         if shared is not None:
             log.info("[%s] dùng chung cây RAPTOR từ %s", self.name, shared)
             try:
@@ -223,11 +221,17 @@ class RaptorRetriever(Retriever):
         max_ctx_tokens = int(self.params.get("summary_input_tokens", 3000))
 
         class _EmbedModel(BaseEmbeddingModel):
+            """Cầu nối embedding của RAPTOR về ``Embedder`` dùng chung (chạy trên nút tóm tắt mới sinh)."""
+
             def create_embedding(self, text: str):
+                """Sinh vector biểu diễn cho văn bản tóm tắt của một nút cha."""
                 return embedder.encode([text])[0].tolist()
 
         class _SumModel(BaseSummarizationModel):
+            """Cầu nối tóm tắt cụm văn bản của RAPTOR qua ``CachedLLM``."""
+
             def summarize(self, context: str, max_tokens: int = 150):
+                """Tóm tắt cụm nút tầng dưới, giữ lại thực thể, con số, ngày tháng và quan hệ."""
                 ctx = truncate_tokens(context, max_ctx_tokens)
                 prompt = (
                     "Write a concise summary of the following passages, preserving key entities, "
@@ -236,6 +240,8 @@ class RaptorRetriever(Retriever):
                 return llm.generate(prompt, max_tokens=max_tokens, temperature=0.0, tag=tag)
 
         class _SafeClustering(RAPTOR_Clustering):
+            """Bọc thuật toán UMAP/GMM gốc của RAPTOR với cơ chế chặn đệ quy vô tận và fallback an toàn."""
+
             @staticmethod
             def perform_clustering(
                 nodes,
@@ -247,6 +253,7 @@ class RaptorRetriever(Retriever):
                 verbose=False,
                 _depth=0,
             ):
+                """Phân cụm ``nodes`` theo embedding; tự chia đều nếu cụm vượt ngữ cảnh hoặc quá ít nút."""
                 n = len(nodes)
                 if n <= 2:
                     return [list(nodes)]
@@ -369,6 +376,7 @@ class RaptorRetriever(Retriever):
         }
 
     def _prepare_arrays(self, emb_key: str) -> None:
+        """Chuẩn hoá ma trận embedding mọi nút và dựng bảng tra cứu nhanh phục vụ truy hồi vector."""
         self.node_layer: dict[int, int] = {}
         for layer, nodes in self.tree.layer_to_nodes.items():
             for n in nodes:
@@ -376,10 +384,8 @@ class RaptorRetriever(Retriever):
         self.node_list = [self.tree.all_nodes[k] for k in sorted(self.tree.all_nodes)]
         self.idx_to_pos = {n.index: pos for pos, n in enumerate(self.node_list)}
         if self.node_list:
-            mat = np.asarray([n.embeddings[emb_key] for n in self.node_list], dtype=np.float32)
-            norms = np.linalg.norm(mat, axis=1, keepdims=True)
-            norms[norms == 0] = 1.0
-            self.node_emb = mat / norms
+            # Chuẩn hoá L2 toàn bộ vector nút để tính cosine similarity bằng 1 phép nhân ma trận
+            self.node_emb = _normalize([n.embeddings[emb_key] for n in self.node_list])
         else:
             self.node_emb = np.zeros((0, self.c.embedder.dim), dtype=np.float32)
         self._memo_sources: dict[int, list[str]] = {}
@@ -390,6 +396,7 @@ class RaptorRetriever(Retriever):
                 self._doc_leaf_pos[src_doc_id].append(self.idx_to_pos[leaf_idx])
 
     def _load_from(self, work_dir: Path) -> None:
+        """Nạp cây RAPTOR từ ``raptor_tree.pkl`` trong ``work_dir`` và chuẩn bị ma trận tìm kiếm."""
         _import_raptor()
         with (work_dir / "raptor_tree.pkl").open("rb") as f:
             obj = pickle.load(f)
@@ -399,7 +406,8 @@ class RaptorRetriever(Retriever):
         self._prepare_arrays(obj.get("emb_key", "default"))
 
     def _load(self, index_dir: Path):
-        shared = self._shared_dir()
+        """Nạp cây từ thư mục dùng chung (ưu tiên đường dẫn tương đối) hoặc thư mục hiện tại."""
+        shared = self._shared_dir("raptor_tree.pkl")
         if shared is not None:
             self._load_from(shared)
             return
@@ -413,6 +421,7 @@ class RaptorRetriever(Retriever):
             self._load_from(index_dir)
 
     def _node_to_item(self, node, score: float, all_sims: np.ndarray | None = None) -> RetrievedItem:
+        """Chuyển một nút cây RAPTOR thành :class:`RetrievedItem` kèm ``source_doc_ids`` đã xếp hạng."""
         layer = self.node_layer.get(node.index, 0)
         srcs = list(_leaf_doc_ids(node.index, self.tree.all_nodes, self.leaf_sources, self._memo_sources))
         # Với nút tóm tắt gom nhiều tài liệu, xếp hạng các source_doc_id theo độ tương đồng lá cao nhất với câu hỏi
@@ -433,6 +442,7 @@ class RaptorRetriever(Retriever):
         )
 
     def _ensure_node_bm25(self):
+        """Khởi tạo lười chỉ mục BM25 trên toàn bộ nút cây cho chế độ ``hybrid_collapsed``."""
         if self._node_bm25 is None:
             from rank_bm25 import BM25Okapi
 
@@ -468,6 +478,7 @@ class RaptorRetriever(Retriever):
         fused = rrf_fuse(rankings, k=int(self.params.get("rrf_k", 60)), weights=weights)
         chosen = list(fused[:top_k])
 
+        # Neo giữ tối thiểu `min_leaf_items` nút lá gốc thay cho các nút tóm tắt cuối danh sách khi cần chi tiết
         min_leaf = int(self.params.get("min_leaf_items", 1)) if top_k >= 3 else 0
         if min_leaf > 0:
             is_leaf = lambda pos: self.node_layer.get(self.node_list[pos].index, 0) == 0
@@ -492,6 +503,7 @@ class RaptorRetriever(Retriever):
         )
 
     def _retrieve(self, query: str, top_k: int) -> RetrievalResult:
+        """Truy hồi trên cây RAPTOR theo chế độ ``collapsed``, ``traversal`` hoặc ``hybrid_collapsed``."""
         if not self.node_list or top_k <= 0:
             return RetrievalResult([])
         mode = _normalize_mode(self.params.get("mode", "collapsed"))

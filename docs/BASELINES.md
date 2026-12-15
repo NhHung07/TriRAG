@@ -170,8 +170,35 @@ Runner hỗ trợ resume theo QID trong `results/hotpot_common/<method>.jsonl`. 
 
 Các kết quả gốc của máy chạy nằm trong `.cache/retrieval300-b4ac588/`, gồm `summary.json`, `local.json` chứa QID/cấu hình/hash mã nguồn, và `local/hotpot_common/{bm25,dense,hybrid}.jsonl`. Các file trong `.cache` được Git bỏ qua. Bảng số liệu trong tài liệu này được giữ trong repository để nhóm tham khảo.
 
-## 7. Vai trò trong so sánh với các mô hình RAG
+## 7. Kết quả End-to-End (Sinh câu trả lời) & Đối chiếu Liên tập dữ liệu
 
-BM25 tạo mốc truy hồi từ khóa với chi phí thấp. Dense tạo mốc ngữ nghĩa mạnh trên cùng đơn vị tài liệu. Hybrid BGE là mốc chất lượng cao nhất trong ba baseline ở lượt đo này, với All Recall@5 đạt 90,3%.
+Bên cạnh lượt đo Retrieval Only trên GPU cục bộ (Mục 4), nhóm đã hoàn tất đánh giá **End-to-End** (sử dụng cùng mô hình sinh `gemini-3.1-flash-lite`, `top_k = 5`, ngân sách `2.000` token) cho cả 3 baseline trên HotpotQA, QASPER, UltraDomain và FB-ERQA (xem bảng gốc tại [`results/hotpot_common/summary.md`](../results/hotpot_common/summary.md), [`results/repro_raptor_qasper/summary.md`](../results/repro_raptor_qasper/summary.md) và [`results/repro_lightrag_ud/summary.md`](../results/repro_lightrag_ud/summary.md)).
 
-Khi so sánh với RAPTOR, LightRAG và SG-RAG, cần giữ cùng QID, kho nguồn, mô hình embedding và ngân sách context. Với phương pháp trả về nút tóm tắt hoặc đồ thị, cần phân biệt ID nguồn được gán cho kết quả với bằng chứng thực sự hiện diện trong context. Các số liệu hiện tại là kết quả Retrieval Only cấp tài liệu, chưa đo chất lượng đáp án cuối hoặc chứng minh mức cải thiện có ý nghĩa thống kê trên một tập độc lập.
+### 7.1. HotpotQA End-to-End (`n = 300`, `gemini-3.1-flash-lite`)
+
+| Phương pháp | EM (%) | Token F1 (%) | Bridge EM / F1 | Comp EM / F1 | Retrieval p50 (ms) | Generation p50 (ms) | Số câu `F1 < 0.5` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `bm25` | 45,7 | 55,5 | 36,0 / 44,9 | 55,3 / 66,1 | **19,8** | 1.731,8 | 127 |
+| `dense` | 57,0 | 68,7 | 46,0 / 60,1 | 68,0 / 77,2 | 400,8 | 1.549,5 | 86 |
+| **`hybrid`** *(+ `bge-reranker-v2-m3`)* | **59,3** | **71,7** | **50,0 / 64,3** | **68,7 / 79,0** | 1.245,8 | **1.223,8** | **76** |
+
+- **`hybrid` dẫn đầu toàn bộ 11 phương pháp được khảo sát** về `EM` (**59,3%**), `Token F1` (**71,7%**), `Evidence Recall` (**95,2%**) và `All-Evidence Recall` (**90,3%**), với độ phủ bằng chứng nhóm `Comparison` đạt tuyệt đối **100,0%**.
+- Khi truy hồi đã đủ bằng chứng (`evidence_all = 1`), nút thắt còn lại chuyển sang bước đọc hiểu & chuẩn hoá câu trả lời ngắn của LLM (`55/76` lỗi ở `hybrid` và `51/86` lỗi ở `dense` thuộc nhóm `generation_or_hallucination`).
+
+### 7.2. Tổng hợp các baseline trên QASPER, UltraDomain và FB-ERQA
+
+| Tập dữ liệu | Phương pháp | EM (%) | F1 (%) | Evidence Recall (%) | Evidence All (%) | MRR (%) | Ghi chú |
+|---|---|---:|---:|---:|---:|---:|---|
+| **QASPER** (`n = 50`) | `bm25` | 4,0 | 22,0 | 33,2 | 28,0 | 24,1 | Trượt nhiều ở bài báo dùng từ đồng nghĩa |
+| **QASPER** (`n = 50`) | `dense` | **4,0** | **29,9** | **51,5** | **42,0** | 41,5 | Đạt `F1` cao nhất QASPER (bám sát câu trích nguyên văn) |
+| **QASPER** (`n = 50`) | `hybrid` | **4,0** | 28,8 | 50,6 | **42,0** | **46,0** | Cao hơn `dense` về MRR nhưng thua nhẹ ở Token F1 |
+| **FB-ERQA** (`n = 300`) | `bm25` *(retrieval-only)* | – | – | 86,7 | 86,7 | 79,3 | Thua `sgrag` (`95,3%` EvidRec, `88,4%` F1) |
+| **UltraDomain** (`n = 40`) | `dense` | – | – | – | – | – | Thắng **46,8%** vs `lightrag` **53,2%** (`Overall`, LLM-judge) |
+
+> **Mở rộng baseline suy luận lặp trong registry ([`ircot.py`](../src/trirag/retrievers/ircot.py)):** Ngoài 3 baseline tĩnh (`bm25`, `dense`, `hybrid`), mã nguồn còn hỗ trợ `IRCoTRetriever` (*Interleaving Retrieval with Chain-of-Thought* trên nền `DenseRetriever` + RRF qua tối đa `max_rounds` vòng, được kiểm thử đơn vị tại [test_baseline_variants.py](../tests/test_baseline_variants.py)). Phương pháp này là tùy chọn mở rộng trong codebase, chưa nằm trong bộ 11 cấu hình chấm điểm chuẩn của `hotpot_common`.
+
+## 8. Vai trò trong so sánh với các mô hình RAG
+
+BM25 tạo mốc truy hồi từ khóa với chi phí thấp (`45,7% EM / 55,5% F1` trên HotpotQA). Dense tạo mốc ngữ nghĩa mạnh trên cùng đơn vị tài liệu (`57,0% EM / 68,7% F1`). Hybrid BGE đạt hiệu năng End-to-End cao nhất toàn hệ thống trên tập câu hỏi Wikipedia ngắn rời rạc (`59,3% EM / 71,7% F1`, `All Recall@5 = 90,3%`), trở thành thước đo chuẩn để đánh giá giá trị gia tăng của RAPTOR (trội ở tài liệu dài phân tầng như QASPER), LightRAG (trội ở tổng hợp khái quát như UltraDomain) và SG-RAG (trội ở khớp đồ thị đa ràng buộc như FB-ERQA).
+
+Khi so sánh chéo giữa các nhóm kiến trúc, hệ thống luôn giữ nguyên QID, kho nguồn, mô hình embedding `BAAI/bge-m3`, ngân sách `2.000` token và `Generator` dùng chung; với các phương pháp trả về nút tóm tắt hoặc cạnh đồ thị, [BENCHMARKS.md](BENCHMARKS.md) tổng hợp cả chỉ số retrieval lẫn kết quả sinh End-to-End của tất cả các cấu hình.

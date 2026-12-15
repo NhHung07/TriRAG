@@ -1,4 +1,4 @@
-"""IRCoT-Dense adapted to the project's per-method indexes and answer generator."""
+"""IRCoT-Dense (Interleaving Retrieval with Chain-of-Thought) thích ứng theo giao diện chỉ mục của TriRAG."""
 
 from __future__ import annotations
 
@@ -20,9 +20,12 @@ STEP_SYSTEM = (
 
 
 class IRCoTRetriever(Retriever):
+    """Bộ truy hồi lặp đa bước đan xen suy luận CoT (IRCoT) trên nền chỉ mục Dense."""
+
     type_name = "ircot"
 
     def __init__(self, name, params, components):
+        """Khởi tạo IRCoT với ``DenseRetriever`` nền, số vòng tối đa và số đoạn mỗi vòng."""
         super().__init__(name, params, components)
         self.dense = DenseRetriever(f"{name}/dense", {}, components)
         self.max_rounds = int(params.get("max_rounds", 5))
@@ -31,14 +34,23 @@ class IRCoTRetriever(Retriever):
             raise ValueError("IRCoT max_rounds and per_round_k must be positive")
 
     def _build(self, docs: list[Document], index_dir: Path):
+        """Dựng chỉ mục Dense ở thư mục con dùng cho các vòng truy hồi lặp."""
         self.dense.build_index(docs, index_dir / "dense")
         return {"embedding_model": self.c.embedder.name}
 
     def _load(self, index_dir: Path):
+        """Nạp chỉ mục Dense đã dựng sẵn."""
         self.dense.load(index_dir / "dense")
 
     def _retrieve(self, query: str, top_k: int) -> RetrievalResult:
-        # Import here to avoid the generation -> retrievers import cycle.
+        """Truy hồi đan xen suy luận từng bước và hợp nhất thứ hạng theo điểm RRF.
+
+        Mỗi vòng dùng ``current_query`` truy hồi ``per_round_k`` đoạn, cộng dồn điểm
+        ``1 / (60 + rank)`` theo công thức RRF, rồi nhờ LLM sinh câu suy luận tiếp theo.
+        Vòng lặp dừng khi gặp một trong 5 điều kiện: ``no_new_evidence``,
+        ``max_rounds``, ``sufficient_evidence``, ``empty_query``, hoặc ``repeated_query``.
+        """
+        # Import cục bộ để tránh vòng lặp import giữa `generation` và `retrievers`
         from ..generation import pack_context
 
         current_query = query
@@ -54,6 +66,7 @@ class IRCoTRetriever(Retriever):
                 if doc_id not in items:
                     new_ids.append(doc_id)
                     items[doc_id] = item
+                # Tích luỹ điểm RRF qua các vòng truy hồi thay vì chỉ giữ lần xuất hiện cuối
                 scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (60 + rank)
             entry = {"query": current_query, "doc_ids": result.ranked_doc_ids(), "new_doc_ids": new_ids}
             trace.append(entry)
@@ -93,7 +106,7 @@ class IRCoTRetriever(Retriever):
             seen_queries.add(current_query.casefold())
             sentences.append(current_query)
         ranked = sorted(items, key=lambda d: -scores[d])
-        # New items avoid modifying the Dense retriever's results.
+        # Tạo bản sao item mới để không làm biến đổi điểm của kết quả lưu tạm trong DenseRetriever
         from dataclasses import replace
         return RetrievalResult(
             [replace(items[d], score=scores[d]) for d in ranked[:top_k]],

@@ -8,6 +8,8 @@ from .base import LLMBackend, LLMResponse, RetryableError
 
 
 class OpenAICompatBackend(LLMBackend):
+    """Backend dùng client ``openai`` cho mọi endpoint tương thích Chat Completions."""
+
     def __init__(
         self,
         model: str,
@@ -16,6 +18,7 @@ class OpenAICompatBackend(LLMBackend):
         api_key_env: str = "JUDGE_API_KEY",
         base_url_env: str = "JUDGE_BASE_URL",
     ):
+        """Khởi tạo client OpenAI-compatible từ tham số trực tiếp hoặc biến môi trường."""
         import openai
 
         self.model = model
@@ -26,6 +29,7 @@ class OpenAICompatBackend(LLMBackend):
         self._openai = openai
 
     def complete(self, prompt, *, system, temperature, max_tokens) -> LLMResponse:
+        """Gọi Chat Completions và ánh xạ các lỗi mạng/rate-limit sang :class:`RetryableError`."""
         messages = []
         if system:
             messages.append({"role": "system", "content": system})
@@ -40,6 +44,7 @@ class OpenAICompatBackend(LLMBackend):
             self._openai.APIConnectionError,
             self._openai.InternalServerError,
         ) as e:
+            # Quy đổi sang RetryableError để CachedLLM thực hiện backoff và thử lại thống nhất
             raise RetryableError(str(e)[:200]) from e
         usage = resp.usage
         return LLMResponse(

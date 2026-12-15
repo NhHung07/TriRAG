@@ -11,6 +11,7 @@ TRACKER = UsageTracker()  # thống kê toàn cục cho một tiến trình
 
 
 def _cache(path: Path) -> SQLiteCache:
+    """Lấy hoặc khởi tạo :class:`SQLiteCache` dùng chung theo đường dẫn file."""
     key = str(path)
     if key not in _CACHES:
         _CACHES[key] = SQLiteCache(path)
@@ -18,6 +19,7 @@ def _cache(path: Path) -> SQLiteCache:
 
 
 def make_backend(spec: dict) -> LLMBackend:
+    """Khởi tạo backend LLM cụ thể dựa trên trường ``provider`` trong cấu hình."""
     provider = spec.get("provider", "gemini")
     if provider == "gemini":
         from .gemini import GeminiBackend
@@ -46,8 +48,10 @@ def make_backend(spec: dict) -> LLMBackend:
 
 
 def make_llm(spec: dict, cache_dir: str | Path, default_tag: str) -> CachedLLM:
+    """Tạo :class:`CachedLLM` hoàn chỉnh từ spec cấu hình, gắn cache SQLite và tracker."""
     backend = make_backend(spec)
     cache = _cache(Path(cache_dir) / "llm_cache.sqlite") if spec.get("cache", True) else None
+    # Bỏ qua RateLimiter ở CachedLLM nếu backend (như GeminiBackend) đã tự điều tiết theo từng API key
     managed = getattr(backend, "manages_rate_limit", False)
     return CachedLLM(
         backend,

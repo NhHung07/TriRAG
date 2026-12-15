@@ -27,6 +27,14 @@ log = logging.getLogger(__name__)
 
 @dataclass
 class LLMResponse:
+    """Kết quả trả về chuẩn hoá từ một lượt gọi LLM.
+
+    Attributes:
+        text: Nội dung văn bản mô hình sinh ra.
+        input_tokens: Số token đầu vào (prompt + system).
+        output_tokens: Số token đầu ra mô hình sinh ra.
+    """
+
     text: str
     input_tokens: int = 0
     output_tokens: int = 0
@@ -44,11 +52,15 @@ class LLMBackend(ABC):
     @abstractmethod
     def complete(
         self, prompt: str, *, system: str | None, temperature: float, max_tokens: int
-    ) -> LLMResponse: ...
+    ) -> LLMResponse:
+        """Gọi API suy luận đồng bộ và trả về :class:`LLMResponse`."""
 
 
 class SQLiteCache:
+    """Cache phản hồi LLM trên SQLite (chế độ WAL) để tái lập kết quả và tiết kiệm quota."""
+
     def __init__(self, path: str | Path):
+        """Mở kết nối SQLite và tạo bảng ``llm_cache`` nếu chưa tồn tại."""
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
@@ -61,6 +73,7 @@ class SQLiteCache:
         self._conn.commit()
 
     def get(self, key: str) -> LLMResponse | None:
+        """Tra cứu phản hồi đã lưu theo khoá SHA-256 (trả về ``None`` nếu chưa có)."""
         with self._lock:
             row = self._conn.execute(
                 "SELECT response, input_tokens, output_tokens FROM llm_cache WHERE key=?", (key,)
@@ -68,6 +81,7 @@ class SQLiteCache:
         return LLMResponse(row[0], row[1], row[2]) if row else None
 
     def put(self, key: str, model: str, resp: LLMResponse) -> None:
+        """Lưu hoặc ghi đè phản hồi LLM vào bảng cache."""
         with self._lock:
             self._conn.execute(
                 "INSERT OR REPLACE INTO llm_cache VALUES (?,?,?,?,?,?)",
@@ -80,6 +94,7 @@ class RateLimiter:
     """Giới hạn số request/phút (RPM) và tuỳ chọn token/phút (TPM) theo cửa sổ trượt."""
 
     def __init__(self, rpm: float | None, tpm: int | None = None):
+        """Khởi tạo bộ điều tiết tốc độ theo RPM và TPM."""
         self.interval = 60.0 / rpm if rpm else 0.0
         self.tpm = int(tpm) if tpm else None
         self._lock = threading.Lock()
@@ -88,8 +103,10 @@ class RateLimiter:
         self._tok_sum = 0
 
     def _compute_wait_locked(self, now: float, est_tokens: int) -> float:
+        """Tính số giây tối thiểu phải chờ ở thời điểm ``now`` (caller phải giữ ``_lock``)."""
         sleep_for = 0.0
         if self.tpm:
+            # Dùng cửa sổ 60.5s để bù sai số đồng hồ và độ trễ mạng nhẹ ở biên phút
             cutoff = now - 60.5
             while self._tok_window and self._tok_window[0][0] <= cutoff:
                 _, old_tok = self._tok_window.popleft()
@@ -109,6 +126,7 @@ class RateLimiter:
             return self._compute_wait_locked(time.monotonic(), est_tokens)
 
     def wait(self, est_tokens: int = 0) -> None:
+        """Chờ cho đến khi đủ quota RPM/TPM rồi đăng ký mức tiêu thụ cho request hiện tại."""
         if not self.interval and not self.tpm:
             return
         est_tokens = max(0, int(est_tokens))
@@ -123,11 +141,14 @@ class RateLimiter:
                         self._tok_window.append((now, est_tokens))
                         self._tok_sum += est_tokens
                     return
+            # Ngủ từng nhịp tối đa 5s để các luồng khác có thể thức dậy sớm khi cửa sổ token trượt qua
             time.sleep(min(sleep_for, 5.0) if sleep_for > 0 else 0.05)
 
 
 @dataclass
 class UsageStats:
+    """Thống kê số lần gọi, cache hit, lượng token và thời gian gọi API."""
+
     calls: int = 0
     cache_hits: int = 0
     input_tokens: int = 0
@@ -135,6 +156,7 @@ class UsageStats:
     api_seconds: float = 0.0
 
     def as_dict(self) -> dict:
+        """Chuyển thống kê thành dictionary thuần."""
         return dict(self.__dict__)
 
 
@@ -146,6 +168,7 @@ class UsageTracker:
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def record(self, tag: str, resp: LLMResponse, cached: bool, seconds: float) -> None:
+        """Ghi nhận một lượt gọi (hoặc cache hit) vào bộ đếm theo ``tag``."""
         with self._lock:
             s = self.by_tag.setdefault(tag, UsageStats())
             if cached:
@@ -157,6 +180,7 @@ class UsageTracker:
                 s.api_seconds += seconds
 
     def snapshot(self, tag: str) -> dict:
+        """Chụp bản sao thống kê hiện tại của ``tag`` (dùng để đo chênh lệch trước/sau index)."""
         with self._lock:
             return self.by_tag.get(tag, UsageStats()).as_dict()
 
@@ -174,6 +198,17 @@ class CachedLLM:
         default_tag: str = "default",
         tpm: int | None = None,
     ):
+        """Khởi tạo lớp bọc CachedLLM.
+
+        Args:
+            backend: Backend LLM thực tế.
+            cache: Bộ nhớ đệm SQLite (``None`` để tắt cache).
+            rpm: Giới hạn số request/phút ở tầng wrapper.
+            max_retries: Số lần thử lại tối đa khi gặp ``RetryableError``.
+            tracker: Bộ theo dõi chi phí token/lời gọi.
+            default_tag: Nhãn mặc định khi caller không truyền ``tag``.
+            tpm: Giới hạn token/phút ở tầng wrapper.
+        """
         self.backend = backend
         self.cache = cache
         self.limiter = RateLimiter(rpm, tpm=tpm)
@@ -183,9 +218,11 @@ class CachedLLM:
 
     @property
     def model(self) -> str:
+        """Tên model của backend bên dưới."""
         return self.backend.model
 
     def cache_key(self, prompt: str, system: str | None, temperature: float, max_tokens: int) -> str:
+        """Tạo khoá SHA-256 duy nhất từ model, system prompt, user prompt và tham số sinh."""
         return sha256(f"{self.backend.model}\x1f{system or ''}\x1f{prompt}\x1f{temperature}\x1f{max_tokens}")
 
     def generate(
@@ -198,6 +235,7 @@ class CachedLLM:
         tag: str | None = None,
         use_cache: bool = True,
     ) -> str:
+        """Gọi sinh văn bản và trả về trực tiếp chuỗi kết quả."""
         return self.generate_full(
             prompt, system=system, temperature=temperature, max_tokens=max_tokens, tag=tag, use_cache=use_cache
         )[0].text
@@ -212,7 +250,22 @@ class CachedLLM:
         tag: str | None = None,
         use_cache: bool = True,
     ) -> tuple[LLMResponse, bool]:
-        """Trả về (response, cached)."""
+        """Gọi LLM kèm cache, rate limit và retry exponential backoff.
+
+        Args:
+            prompt: Nội dung prompt người dùng.
+            system: System instruction tuỳ chọn.
+            temperature: Nhiệt độ lấy mẫu (mặc định ``0.0`` để tái lập).
+            max_tokens: Giới hạn số token đầu ra.
+            tag: Nhãn thống kê chi phí (VD ``answer``, ``index:raptor``).
+            use_cache: Bật/tắt đọc và ghi cache SQLite.
+
+        Returns:
+            Bộ ``(response, cached)`` gồm :class:`LLMResponse` và cờ báo trúng cache.
+
+        Raises:
+            RetryableError: Nếu hết ``max_retries`` lần thử lại mà vẫn gặp lỗi tạm thời.
+        """
         tag = tag or self.default_tag
         key = self.cache_key(prompt, system, temperature, max_tokens)
         if use_cache and self.cache is not None:
@@ -221,6 +274,7 @@ class CachedLLM:
                 self.tracker.record(tag, hit, cached=True, seconds=0.0)
                 return hit, True
 
+        # Ước lượng sơ bộ token (~4 ký tự/token) phục vụ giới hạn TPM trước khi gọi API
         est_tokens = max(1, (len(prompt) + len(system or "")) // 4) + max(1, max_tokens // 4)
         delay = 2.0
         for attempt in range(self.max_retries + 1):
@@ -234,6 +288,7 @@ class CachedLLM:
             except RetryableError as e:
                 if attempt == self.max_retries:
                     raise
+                # Exponential backoff giới hạn trần 120s + jitter 0-25% tránh dồn request đồng thời
                 sleep = min(delay * (2**attempt), 120) * (1 + random.random() * 0.25)
                 log.warning("LLM lỗi tạm thời (%s) — thử lại sau %.1fs", e, sleep)
                 time.sleep(sleep)

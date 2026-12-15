@@ -1140,9 +1140,9 @@
 
 ---
 
-## Phân tích lỗi truy hồi (`--retrieval-only`): nhóm `lightrag*`
+## Phân tích lỗi truy hồi bổ sung (`evidence_all < 1`): nhóm `lightrag*`
 
-*(4 biến thể LightRAG được chạy ở chế độ `--retrieval-only` nên phân loại lỗi theo `evidence_all < 1` thay vì `EM/F1`)*
+*(Bảng bổ sung tách riêng các câu thiếu bằng chứng truy hồi `evidence_all < 1` của 4 biến thể LightRAG để đối chiếu với bảng lỗi End-to-End `F1 < 0.5` ở đầu tài liệu.)*
 
 | method | n_total | n_incomplete | missing_evidence | constraint_or_hop_omission | wrong_distractor |
 |---|---|---|---|---|---|

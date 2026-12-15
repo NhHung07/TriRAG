@@ -12,14 +12,14 @@ from pathlib import Path
 
 from .schema import Dataset, Document, QAExample
 
-URL = "https://qasper-dataset.s3.us-west-2.amazonaws.com/qasper-train-dev-v0.3.tgz"
-
 
 def _norm_ws(text: str) -> str:
+    """Chuẩn hoá khoảng trắng liên tiếp thành một dấu cách đơn để khớp chuỗi ổn định."""
     return " ".join((text or "").split())
 
 
 def _answer_strings(qa: dict) -> list[str]:
+    """Trích và khử trùng danh sách đáp án tham chiếu từ 4 định dạng trả lời của QASPER."""
     out = []
     for a in qa.get("answers", []):
         ans = a["answer"]
@@ -41,6 +41,8 @@ def _build_paper_docs(pid: str, paper: dict) -> tuple[list[Document], dict[str, 
     norm_to_id: dict[str, str] = {}
     fig_to_id: dict[str, str] = {}
     sec_to_first_id: dict[str, str] = {}
+    # Một số mục cha trong QASPER chỉ có tiêu đề mà không có đoạn văn trực tiếp;
+    # gán tạm vào hàng đợi để trỏ tới đoạn văn đầu tiên của mục con kế tiếp.
     pending_empty_secs: list[str] = []
 
     abstract = (paper.get("abstract") or "").strip()
@@ -71,6 +73,7 @@ def _build_paper_docs(pid: str, paper: dict) -> tuple[list[Document], dict[str, 
         elif sec_norm:
             pending_empty_secs.append(sec_norm)
 
+    # Đưa chú thích hình/bảng vào kho tài liệu để hỗ trợ bằng chứng dạng `FLOAT SELECTED:`
     for fi, fig in enumerate(paper.get("figures_and_tables", [])):
         cap = (fig.get("caption") or "").strip()
         if not cap:
@@ -90,6 +93,7 @@ def _resolve_evidence_ids(
     fig_to_id: dict[str, str],
     sec_to_first_id: dict[str, str],
 ) -> list[str]:
+    """Ánh xạ chuỗi bằng chứng thô của QASPER (đoạn văn, ``FLOAT SELECTED:``, tiêu đề mục) về ``doc_id``."""
     matched: set[str] = set()
     for ev in raw_evidence:
         ev_norm = _norm_ws(ev)
@@ -115,10 +119,23 @@ def load_qasper(
     max_questions: int | None = 100,
     skip_unanswerable: bool = True,
 ) -> Dataset:
+    """Nạp bộ dữ liệu QASPER với mỗi bài báo là một kho tài liệu riêng (``corpus_id = paper_id``).
+
+    Args:
+        path: Đường dẫn file ``qasper-dev-v0.3.json``.
+        n_papers: Số bài báo lấy mẫu.
+        seed: Hạt giống ngẫu nhiên khi chọn bài báo và xáo trộn câu hỏi.
+        max_questions: Số câu hỏi tối đa giữ lại (``None`` để lấy toàn bộ).
+        skip_unanswerable: Bỏ qua các câu hỏi mà mọi đáp án đều đánh dấu ``unanswerable``.
+
+    Returns:
+        :class:`Dataset` QASPER kèm ``corpora`` tách riêng theo từng bài báo được dùng.
+    """
     raw: dict = json.loads(Path(path).read_text(encoding="utf-8"))
     rng = random.Random(seed)
 
     def usable(qa: dict) -> bool:
+        """Kiểm tra câu hỏi có đáp án hợp lệ (và không phải unanswerable nếu đang lọc)."""
         ans = _answer_strings(qa)
         return bool(ans) and not (skip_unanswerable and all(a == "unanswerable" for a in ans))
 
@@ -152,6 +169,7 @@ def load_qasper(
     rng.shuffle(examples)
     if max_questions:
         examples = examples[:max_questions]
+        # Chỉ giữ lại các bài báo có câu hỏi xuất hiện trong lát cắt cuối cùng
         keep = {e.corpus_id for e in examples}
         corpora = {k: v for k, v in corpora.items() if k in keep}
     return Dataset("qasper", examples, corpora)

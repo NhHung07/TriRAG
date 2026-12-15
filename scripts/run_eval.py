@@ -17,6 +17,7 @@ log = logging.getLogger("run_eval")
 
 
 def run_pairwise_judge(runner: ExperimentRunner, method_a: str, method_b: str, limit: int | None = None) -> dict:
+    """Chấm đối kháng 2 phương pháp theo giao thức LLM-as-a-judge đảo vị trí và lưu file JSON."""
     recs_a = {r["qid"]: r for r in read_jsonl(runner.results_dir / f"{method_a}.jsonl")}
     recs_b = {r["qid"]: r for r in read_jsonl(runner.results_dir / f"{method_b}.jsonl")}
     qids = [q for q in recs_a if q in recs_b]
@@ -36,6 +37,7 @@ def run_pairwise_judge(runner: ExperimentRunner, method_a: str, method_b: str, l
 
 
 def main() -> None:
+    """Điểm vào CLI: chạy đánh giá các phương pháp, in bảng tổng kết và chạy judge cặp nếu có."""
     load_env()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", required=True, help="Đường dẫn tới file YAML cấu hình")

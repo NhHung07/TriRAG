@@ -35,14 +35,18 @@ from .base import RetrievalResult, RetrievedItem, Retriever
 
 log = logging.getLogger(__name__)
 
+# Mẫu tách các chuỗi năm phối hợp kèm tên sự kiện (VD: "1988, 2012, and 1984 Summer Olympics")
 _COORD_YEARS_RE = re.compile(
     r"\b((?:(?:18|19|20)\d{2}\s*(?:,\s*|\s+and\s+|\s+or\s+))+(?:18|19|20)\d{2})\s+"
     r"([A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+){0,3})"
 )
+# Mẫu trích chuỗi nằm trong ngoặc kép chuẩn hoặc ngoặc cong
 _QUOTED_RE = re.compile(r'["“”\']([^"“”\']{2,80})["“”\']')
+# Mẫu trích cụm danh từ viết hoa liên tiếp (hỗ trợ cả ký tự tiếng Việt có dấu)
 _CAP_SPAN_RE = re.compile(
     r"\b(?:[A-ZÀ-Ỹ][A-Za-zÀ-ỹ0-9'\-]*(?:\s+(?:of|the|for|in|on|and|de|van|von|[A-ZÀ-Ỹ][A-Za-zÀ-ỹ0-9'\-]*)){0,5})"
 )
+# Mẫu bắt cặp năm + tên sự kiện/cuộc thi viết hoa
 _YEAR_EVENT_RE = re.compile(r"\b((?:18|19|20)\d{2}\s+[A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+){0,3})")
 _STOP_SPANS = {
     "Which",
@@ -67,6 +71,7 @@ _STOP_SPANS = {
     "Were",
 }
 
+# Ánh xạ từ khoá loại câu trả lời trong câu hỏi -> từ khoá quan hệ mong đợi trên nút đích
 _TARGET_HINTS = {
     "sport": ("sport", "athletes", "olympic_sport", "discipline"),
     "event": ("olympic_games", "olympics", "event", "games", "tournament", "championship"),
@@ -82,11 +87,13 @@ _TARGET_HINTS = {
 
 
 def _norm_ent(s: str) -> str:
+    """Chuẩn hoá tên thực thể về chữ thường không dấu câu ở hai đầu để làm khoá nút KG."""
     s = re.sub(r"\s+", " ", s.strip().strip(".,;:!?\"'“”()[]"))
     return s.lower()
 
 
 def extract_entities_from_text(text: str) -> list[str]:
+    """Trích danh sách ứng viên thực thể từ văn bản dựa trên ngoặc kép, năm-sự kiện và cụm viết hoa."""
     out: list[str] = []
     for m in _QUOTED_RE.finditer(text):
         val = m.group(1).strip()
@@ -111,7 +118,14 @@ def extract_entities_from_text(text: str) -> list[str]:
 
 
 def extract_query_constraints(query: str) -> tuple[list[str], list[str]]:
-    """Tách danh sách ràng buộc thực thể trong câu hỏi và từ khoá loại thực thể đích."""
+    """Tách danh sách ràng buộc thực thể trong câu hỏi và từ khoá loại thực thể đích.
+
+    Args:
+        query: Câu hỏi đầu vào.
+
+    Returns:
+        Tuple ``(constraints, target_keywords)`` phục vụ bước neo thực thể và chấm điểm nút đích.
+    """
     constraints: list[str] = []
     # 1. Mở rộng cấu trúc phối hợp năm: "1988, 2012, and 1984 Summer Olympics"
     for m in _COORD_YEARS_RE.finditer(query):
@@ -144,10 +158,13 @@ def extract_query_constraints(query: str) -> tuple[list[str], list[str]]:
 
 
 class SGRAGLiteRetriever(Retriever):
+    """Bộ truy hồi SG-RAG sử dụng khớp đồ thị con sao-cầu (bridge-star) kết hợp điểm dense."""
+
     type_name = "sgrag_lite"
     chunk_ranked = False  # giữ cả cấu trúc đường đi (path) + đoạn văn bản (chunk)
 
     def _try_load_lightrag_graph(self, g: nx.MultiGraph) -> int:
+        """Tận dụng đồ thị ``graph_chunk_entity_relation.graphml`` do LightRAG dựng (nếu tồn tại)."""
         root = getattr(self, "experiment_index_root", None)
         cid = getattr(self, "corpus_id", "all")
         if not root:
@@ -178,6 +195,7 @@ class SGRAGLiteRetriever(Retriever):
     def _add_triple(
         g: nx.MultiGraph, head: str, rel: str, desc: str, tail: str, source_doc_ids: list[str]
     ) -> None:
+        """Thêm một cạnh quan hệ vào đồ thị ``MultiGraph`` kèm ``sources`` và từ khoá ``rel_tokens`` ở mỗi nút."""
         u, v = _norm_ent(head), _norm_ent(tail)
         if not u or not v or u == v:
             return
@@ -190,6 +208,7 @@ class SGRAGLiteRetriever(Retriever):
         g.add_edge(u, v, relation=rel, description=desc, sources=set(source_doc_ids))
 
     def _build_text_triples(self, docs: list[Document], g: nx.MultiGraph) -> None:
+        """Trích thực thể và cạnh đồng xuất hiện theo câu từ văn bản phẳng khi không có sẵn KG."""
         sent_re = re.compile(r"(?<=[.!?])\s+|\n+")
         for d in docs:
             src_id = d.meta.get("source_doc_id", d.doc_id)
@@ -208,10 +227,11 @@ class SGRAGLiteRetriever(Retriever):
                     self._add_triple(g, ents[i], "co_occurs", rel_snippet, ents[i + 1], [src_id])
 
     def _build(self, docs: list[Document], index_dir: Path):
+        """Dựng đồ thị KG, mã hoá biểu diễn nút trội + đoạn văn bản và lưu ``sgrag.pkl``."""
         self.docs = docs
-        self.doc_by_id = {d.meta.get("source_doc_id", d.doc_id): d for d in docs}
         g = nx.MultiGraph()
 
+        # Nguồn 1: Dùng bộ triples có sẵn trong metadata (VD đồ thị FB-ERQA)
         n_erqa = 0
         for d in docs:
             src_id = d.meta.get("source_doc_id", d.doc_id)
@@ -219,6 +239,7 @@ class SGRAGLiteRetriever(Retriever):
                 self._add_triple(g, h, rel, desc, t, [src_id])
                 n_erqa += 1
 
+        # Nguồn 2 & 3: Nếu văn bản phẳng, nạp thêm đồ thị LightRAG (nếu có) và trích đồng xuất hiện theo câu
         n_lightrag = 0
         if n_erqa == 0:
             n_lightrag = self._try_load_lightrag_graph(g)
@@ -256,10 +277,10 @@ class SGRAGLiteRetriever(Retriever):
         }
 
     def _load(self, index_dir: Path):
+        """Nạp đồ thị, tài liệu và ma trận embedding nút/đoạn từ ``sgrag.pkl``."""
         with (index_dir / "sgrag.pkl").open("rb") as f:
             obj = pickle.load(f)
         self.docs = [Document.from_dict(d) for d in obj["docs"]]
-        self.doc_by_id = {d.meta.get("source_doc_id", d.doc_id): d for d in self.docs}
         self.graph = obj["graph"]
         self.node_ids = obj["node_ids"]
         self.node_emb = obj["node_emb"]
@@ -271,9 +292,8 @@ class SGRAGLiteRetriever(Retriever):
             return []
         q_low = query.lower()
         groups: list[dict[str, float]] = []
-        used_exact: set[str] = set()
 
-        # 1. Khớp theo từng điều kiện tách được
+        # 1. Khớp theo từng điều kiện tách được (ưu tiên khớp chính xác 1.0 > chuỗi con 0.92 > vector * 0.85)
         if constraints:
             c_vecs = self.c.embedder.encode(constraints, is_query=True)
             sims = c_vecs @ self.node_emb.T  # (m, |V|)
@@ -282,9 +302,8 @@ class SGRAGLiteRetriever(Retriever):
                 cand: dict[str, float] = {}
                 if cn in self.graph:
                     cand[cn] = 1.0
-                    used_exact.add(cn)
                 else:
-                    for j, nid in enumerate(self.node_ids):
+                    for nid in self.node_ids:
                         if cn in nid or nid in cn:
                             cand[nid] = max(cand.get(nid, 0.0), 0.92)
                 for j in np.argsort(-sims[i])[:top_per_constraint]:
@@ -304,6 +323,7 @@ class SGRAGLiteRetriever(Retriever):
         return groups
 
     def _retrieve(self, query: str, top_k: int) -> RetrievalResult:
+        """Tìm đồ thị con sao-cầu thoả nhiều ràng buộc nhất rồi trộn điểm cấu trúc với dense để xếp hạng chunk."""
         q_vec = self.c.embedder.encode([query], is_query=True)[0]
         doc_sims = self.doc_emb @ q_vec
 
@@ -317,12 +337,13 @@ class SGRAGLiteRetriever(Retriever):
         star_paths: dict[str, list[tuple[str, str, str, list[str], float]]] = defaultdict(list)
         doc_graph_votes: dict[str, float] = defaultdict(float)
 
-        for gi, grp in enumerate(anchor_groups):
+        for grp in anchor_groups:
             best_for_candidate: dict[str, tuple[float, tuple[str, str, str, list[str], float]]] = {}
             for anchor, a_score in grp.items():
                 if anchor not in self.graph:
                     continue
                 for nbr in self.graph.neighbors(anchor):
+                    # Bỏ qua ứng viên trùng với mỏ neo khác khi có >= 2 ràng buộc để tránh tự nối sai
                     if nbr in exact_anchors and len(anchor_groups) >= 2:
                         continue
                     edge_dict = self.graph.get_edge_data(nbr, anchor) or {}
@@ -361,7 +382,6 @@ class SGRAGLiteRetriever(Retriever):
         for rank_idx, u in enumerate(ranked_stars[:max_paths]):
             label = self.graph.nodes[u]["label"]
             paths = star_paths[u]
-            srcs: list[str] = []
             edge_strs: list[str] = []
             # Tìm doc nguồn chứa đồng thời nhiều cạnh của sao u nhất
             doc_edge_counts: dict[str, int] = defaultdict(int)
@@ -391,7 +411,7 @@ class SGRAGLiteRetriever(Retriever):
                 )
             )
 
-        # Kết hợp điểm cấu trúc đồ thị + điểm tương đồng dense để chọn các chunk nguồn tốt nhất
+        # Kết hợp điểm cấu trúc đồ thị + điểm tương đồng dense (`doc_sims + 1.5 * doc_graph_votes`) để chọn chunk nguồn tốt nhất
         combined_doc_scores: list[tuple[int, float]] = []
         for i, d in enumerate(self.docs):
             did = d.meta.get("source_doc_id", d.doc_id)
@@ -420,3 +440,9 @@ class SGRAGLiteRetriever(Retriever):
                 "top_candidates": [self.graph.nodes[u]["label"] for u in ranked_stars[:3]],
             },
         )
+
+
+class SGRAGRetriever(SGRAGLiteRetriever):
+    """Lớp bọc đại diện phương pháp ``sgrag`` chính thức, dùng chung lõi khớp sao-cầu cho cả ERQA ``.graphml`` lẫn văn bản phẳng."""
+
+    type_name = "sgrag"

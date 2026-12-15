@@ -8,9 +8,8 @@ import random
 from collections import Counter
 from pathlib import Path
 
-from trirag.config import DEFAULTS, load_config
+from trirag.config import resolve_cli_config
 from trirag.eval.summary import load_results, to_markdown
-from trirag.utils import PROJECT_ROOT
 
 ERROR_CATEGORIES = {
     "missing_evidence": "Truy hồi thiếu hoàn toàn bằng chứng (evidence_recall = 0)",
@@ -21,6 +20,7 @@ ERROR_CATEGORIES = {
 
 
 def classify_error(rec: dict) -> str:
+    """Phân loại một câu hỏi trả lời sai vào 1 trong 4 nhóm lỗi theo độ đo truy hồi."""
     rm = rec.get("retrieval_metrics") or {}
     ev_rec = rm.get("evidence_recall", 0.0)
     ev_all = rm.get("evidence_all", 0.0)
@@ -34,6 +34,7 @@ def classify_error(rec: dict) -> str:
 
 
 def main() -> None:
+    """Điểm vào CLI: thống kê phân bố lỗi và trích mẫu ngẫu nhiên vào ``error_analysis.md``."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", default="", help="Đường dẫn tới file YAML cấu hình")
     ap.add_argument("--exp", default="", help="Tên experiment")
@@ -41,13 +42,9 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
-    if args.config:
-        cfg = load_config(args.config)
-    elif args.exp:
-        cfg = dict(DEFAULTS, experiment=args.exp)
-        cfg["paths"] = {k: str(PROJECT_ROOT / v) for k, v in DEFAULTS["paths"].items()}
-    else:
+    if not args.config and not args.exp:
         ap.error("Cần truyền --config hoặc --exp")
+    cfg = resolve_cli_config(args.config, args.exp)
 
     res_dir = Path(cfg["paths"]["results_dir"]) / cfg["experiment"]
     all_res = load_results(res_dir)

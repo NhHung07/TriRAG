@@ -41,13 +41,14 @@ Return ONLY valid JSON:
 
 
 def _parse(text: str) -> dict[str, int]:
-    """Trả về {criterion: 1 hoặc 2} (0 nếu không đọc được)."""
+    """Giải mã kết quả chấm cặp từ phản hồi JSON của LLM (trả về ``1``, ``2``, hoặc ``0`` nếu lỗi)."""
     m = re.search(r"\{.*\}", text, re.S)
     out = {c: 0 for c in CRITERIA}
     if not m:
         return out
     raw = m.group(0)
     data = None
+    # Thử sửa trường hợp LLM cắt cụt thiếu dấu `}` đóng ở cuối khối JSON
     for candidate in (raw, raw + "}"):
         try:
             data = json.loads(candidate)
@@ -59,6 +60,7 @@ def _parse(text: str) -> dict[str, int]:
             w = str((data.get(c) or {}).get("winner", ""))
             out[c] = 1 if "1" in w else 2 if "2" in w else 0
         return out
+    # Fallback regex theo từng tiêu chí khi JSON vẫn không hợp lệ (VD do ký tự nháy kép trong reason)
     for c in CRITERIA:
         cm = re.search(rf'"{re.escape(c)}"\s*:\s*\{{[^}}]*?"winner"\s*:\s*"([^"]+)"', raw, re.S)
         if cm:
@@ -68,7 +70,17 @@ def _parse(text: str) -> dict[str, int]:
 
 
 def judge_pair(llm, question: str, ans_a: str, ans_b: str) -> dict:
-    """Chấm 2 lượt (A,B) và (B,A). Trả về số phiếu cho A / B theo từng tiêu chí."""
+    """Chấm 2 lượt (A,B) và (B,A) để khử thiên lệch vị trí.
+
+    Args:
+        llm: Instance :class:`CachedLLM` đóng vai trò giám khảo.
+        question: Nội dung câu hỏi.
+        ans_a: Câu trả lời của phương pháp A.
+        ans_b: Câu trả lời của phương pháp B.
+
+    Returns:
+        Dictionary chứa ``votes`` (số phiếu cho A/B theo từng tiêu chí) và ``raw`` (2 lượt thô).
+    """
     votes = {c: {"A": 0, "B": 0} for c in CRITERIA}
     raw = []
     for order in ("AB", "BA"):
@@ -87,6 +99,7 @@ def judge_pair(llm, question: str, ans_a: str, ans_b: str) -> dict:
 
 
 def win_rates(results: list[dict]) -> dict[str, dict[str, float]]:
+    """Tổng hợp tỷ lệ thắng ``A``, ``B`` và tổng số phiếu hợp lệ ``n_votes`` theo từng tiêu chí."""
     tot: dict[str, dict[str, int]] = defaultdict(lambda: {"A": 0, "B": 0})
     for r in results:
         for c, v in r["votes"].items():

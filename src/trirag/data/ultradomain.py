@@ -20,8 +20,10 @@ from .schema import Dataset, Document, QAExample
 
 
 def load_ultradomain_corpus(path: str | Path, max_tokens: int = 150_000, chunk_tokens: int = 1200) -> list[Document]:
+    """Đọc file JSONL UltraDomain, khử trùng sách và cắt thành các chunk theo ngân sách ``max_tokens``."""
     contexts: list[str] = []
     seen = set()
+    # Khử trùng toàn văn vì nhiều câu hỏi gốc trong UltraDomain lặp lại cùng một cuốn sách
     with Path(path).open(encoding="utf-8") as f:
         for line in f:
             ctx = json.loads(line).get("context", "")
@@ -57,6 +59,7 @@ Return ONLY valid JSON with this structure:
 
 
 def corpus_description(docs: list[Document], tokens: int = 2000) -> str:
+    """Lấy trích đoạn đầu và cuối kho tài liệu làm mô tả ngữ cảnh để sinh câu hỏi khái quát."""
     text = "\n".join(d.text for d in docs)
     head = truncate_tokens(text, tokens // 2)
     if len(head) >= len(text):
@@ -65,6 +68,7 @@ def corpus_description(docs: list[Document], tokens: int = 2000) -> str:
 
 
 def _parse_json(text: str) -> dict:
+    """Tách và giải mã khối JSON đầu tiên từ phản hồi LLM."""
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
         raise ValueError("LLM không trả về JSON")
@@ -72,6 +76,7 @@ def _parse_json(text: str) -> dict:
 
 
 def generate_questions(llm, docs: list[Document], n_users=2, n_tasks=4, n_questions=5) -> list[QAExample]:
+    """Sinh tự động ``n_users * n_tasks * n_questions`` câu hỏi mức khái quát bằng LLM."""
     prompt = QUESTION_PROMPT.format(
         description=corpus_description(docs), n_users=n_users, n_tasks=n_tasks, n_questions=n_questions
     )
@@ -87,6 +92,7 @@ def generate_questions(llm, docs: list[Document], n_users=2, n_tasks=4, n_questi
 
 
 def load_ultradomain(path, max_tokens=150_000, chunk_tokens=1200, llm=None, **qkw) -> Dataset:
+    """Nạp kho tài liệu UltraDomain và sinh bộ câu hỏi khái quát (nếu truyền ``llm``)."""
     docs = load_ultradomain_corpus(path, max_tokens, chunk_tokens)
     examples = generate_questions(llm, docs, **qkw) if llm is not None else []
     return Dataset("ultradomain", examples, {"all": docs})

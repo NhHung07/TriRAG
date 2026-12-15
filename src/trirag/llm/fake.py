@@ -10,6 +10,7 @@ from .base import LLMBackend, LLMResponse
 
 
 def _default_responder(prompt: str, system: str | None) -> str:
+    """Hàm trả lời giả lập mặc định dựa trên 5 mẫu nhận diện prompt phổ biến của pipeline."""
     # 1. LightRAG trích từ khoá truy vấn
     if "high_level_keywords" in prompt and "low_level_keywords" in prompt:
         q_match = re.search(r"Query:\s*(.+)", prompt)
@@ -46,12 +47,16 @@ def _default_responder(prompt: str, system: str | None) -> str:
 
 
 class FakeBackend(LLMBackend):
+    """Backend LLM giả lập chạy cục bộ, phục vụ unit test và smoke test offline."""
+
     def __init__(self, responder: Callable[[str, str | None], str] | None = None, model: str = "fake"):
+        """Khởi tạo backend giả lập với hàm ``responder`` tuỳ chọn."""
         self.model = model
         self.responder = responder or _default_responder
         self.calls = 0
 
     def complete(self, prompt, *, system, temperature, max_tokens) -> LLMResponse:
+        """Gọi ``responder`` đồng bộ và ước lượng token trả về."""
         self.calls += 1
         text = self.responder(prompt, system)
         return LLMResponse(text=text, input_tokens=max(1, len(prompt) // 4), output_tokens=max(1, len(text) // 4))

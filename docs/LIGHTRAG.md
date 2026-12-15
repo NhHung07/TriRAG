@@ -44,66 +44,72 @@ LightRAG khắc phục hai nhược điểm của RAG phân mảnh truyền th�
 
 ## 4. Hướng dẫn tái lập thực nghiệm LightRAG
 
-1. **Đánh giá retrieval trên HotpotQA** ([`configs/hotpot_common.yaml`](../configs/hotpot_common.yaml)):
+1. **Đánh giá đầy đủ Retrieval + Generation trên HotpotQA** ([`configs/hotpot_common.yaml`](../configs/hotpot_common.yaml)):
    ```bash
    .venv/bin/python scripts/prepare_data.py --config configs/hotpot_common.yaml
-   .venv/bin/python scripts/run_eval.py --config configs/hotpot_common.yaml --methods lightrag,lightrag_local,lightrag_global,lightrag_naive --retrieval-only
+   .venv/bin/python scripts/run_eval.py --config configs/hotpot_common.yaml --methods lightrag,lightrag_local,lightrag_global,lightrag_naive
+   .venv/bin/python scripts/make_tables.py --config configs/hotpot_common.yaml --group-by type
+   .venv/bin/python scripts/error_sample.py --config configs/hotpot_common.yaml
    ```
-   *(Để chạy thêm bước sinh câu trả lời `EM`/`F1` tái sử dụng ngữ cảnh đã lưu trong `results/hotpot_common/lightrag*.jsonl`, bỏ cờ `--retrieval-only`.)*
+   *(Nếu chỉ muốn đo nhanh phần truy hồi không gọi LLM sinh câu trả lời, thêm cờ `--retrieval-only`; sau đó có thể chạy lại bỏ cờ này để tái sử dụng `context` đã lưu và bổ sung bước sinh `EM`/`F1`.)*
 
 2. **Tái lập trên UltraDomain (cần generator + LLM-as-a-Judge, không có `gold_doc_ids`)** ([`configs/repro_lightrag_ud.yaml`](../configs/repro_lightrag_ud.yaml)):
    ```bash
    .venv/bin/python scripts/prepare_data.py --config configs/repro_lightrag_ud.yaml
    .venv/bin/python scripts/run_eval.py --config configs/repro_lightrag_ud.yaml --methods dense,lightrag,lightrag_naive --judge-pair lightrag,dense
+   .venv/bin/python scripts/run_eval.py --config configs/repro_lightrag_ud.yaml --methods lightrag,lightrag_naive --judge-pair lightrag,lightrag_naive
+   .venv/bin/python scripts/make_tables.py --config configs/repro_lightrag_ud.yaml
    ```
 
 ---
 
-## 5. Kết quả thực nghiệm Retrieval & Phân tích chuyên sâu (HotpotQA, `n = 300`)
+## 5. Kết quả thực nghiệm Toàn diện trên HotpotQA (`n = 300`)
 
-Xem bảng đầy đủ các phương pháp tại [`results/hotpot_common/summary.md`](../results/hotpot_common/summary.md) và các mẫu lỗi tại [`results/hotpot_common/error_analysis.md`](../results/hotpot_common/error_analysis.md).
+Xem bảng đầy đủ 11 phương pháp tại [`results/hotpot_common/summary.md`](../results/hotpot_common/summary.md) và các mẫu lỗi chi tiết tại [`results/hotpot_common/error_analysis.md`](../results/hotpot_common/error_analysis.md).
 
-### 5.1. Thiết lập lập chỉ mục & truy hồi
+### 5.1. Thiết lập lập chỉ mục, truy hồi & sinh câu trả lời
 - **Kho dữ liệu**: HotpotQA `dev` (`distractor`), `300` câu hỏi (`150 bridge` + `150 comparison`), `2.956` đoạn tài liệu Wikipedia.
-- **Mô hình**: Embedding cục bộ `BAAI/bge-m3` (`max_seq_length = 512`), `index_llm = gemini-3.5-flash-lite` (`max_async = 2`, `embedding_max_async = 2`), `context_token_budget = 2000`.
+- **Mô hình**: Embedding cục bộ `BAAI/bge-m3` (`max_seq_length = 512`), `index_llm = gemini-3.5-flash-lite` (`max_async = 2`, `embedding_max_async = 2`), model sinh câu trả lời dùng chung `gemini-3.1-flash-lite` (`thinking_level = minimal`, `prompt = qa_short`, `max_tokens = 64`, `temperature = 0.0`, `context_token_budget = 2000`).
 - **Chi phí lập chỉ mục (`lightrag`)**: `617.2s`, `150` lời gọi LLM (`280,729` input tokens, `84,407` output tokens), dung lượng `408.6 MB`. Ba chế độ `lightrag_local`, `lightrag_global`, `lightrag_naive` dùng chung chỉ mục (`0` LLM call thêm, `0.0 MB` đĩa riêng, `3.4–3.9s` khởi tạo).
 
-### 5.2. So sánh các biến thể LightRAG và đối chiếu toàn bộ hệ thống (`--retrieval-only`)
+### 5.2. So sánh End-to-End 4 biến thể LightRAG và các đại diện hệ thống (`n = 300`)
 
-| method | n | evidence_recall | evidence_all | recall@5 | all_recall@5 | mrr | ndcg@10 | context_tokens | retrieval_ms_p50 |
+| method | em | f1 | evidence_recall | evidence_all | recall@5 | all_recall@5 | mrr | ndcg@10 | context_tokens | retrieval_ms_p50 | generation_ms_p50 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `bm25` | 45.7 | 55.5 | 75.5 | 55.3 | 75.5 | 55.3 | 84.3 | 77.1 | 595.5 | 19.8 | 1,731.8 |
+| `dense` | 57.0 | 68.7 | 91.8 | 84.3 | 91.8 | 84.3 | 97.1 | 92.0 | 619.9 | 400.8 | 1,549.5 |
+| **`hybrid`** *(+ rerank)* | **59.3** | **71.7** | **95.2** | **90.3** | **95.2** | **90.3** | **98.8** | **95.2** | 624.5 | 1,245.8 | **1,223.8** |
+| **`lightrag`** *(hybrid)* | 56.0 | 68.3 | 91.3 | 84.0 | 87.5 | 77.0 | 94.7 | 86.9 | 1,978.9 | 3,009.9 | 2,354.9 |
+| **`lightrag_naive`** | **56.7** | **69.1** | 91.3 | 84.0 | **88.3** | **78.7** | **95.0** | **88.7** | **1,374.4** | **7.3** | 2,757.8 |
+| `lightrag_local` | 53.7 | 65.9 | 87.7 | 78.0 | 85.2 | 73.3 | 94.3 | 85.8 | 1,972.3 | 225.1 | 3,420.7 |
+| `lightrag_global` | 31.7 | 36.8 | 49.0 | 35.0 | 46.7 | 30.7 | 59.9 | 48.6 | 1,982.2 | 236.7 | 2,763.4 |
+| `raptor` *(collapsed)* | 57.0 | 68.8 | 93.0 | 86.3 | 86.2 | 73.7 | 96.8 | 89.0 | 659.4 | **1.3** | 1,757.0 |
+| `sgrag` | **56.7** | 69.3 | 92.8 | 87.3 | 76.0 | 60.0 | 61.4 | 66.8 | 1,823.4 | 850.2 | 5,275.9 |
+
+### 5.3. Phân tích theo loại câu hỏi (`bridge` vs `comparison`) & Phân bố lỗi End-to-End
+
+| method | bridge EM / F1 | bridge EvidRec / EvidAll | comp EM / F1 | comp EvidRec / EvidAll | n_incomplete (`EvidAll < 1`) | n_wrong (`F1 < 0.5`) | hop_omission | wrong_distractor | gen_or_halluc |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `bm25` | 300 | 75.5 | 55.3 | 75.5 | 55.3 | 84.3 | 77.1 | 595.5 | 19.8 |
-| `dense` | 300 | 91.8 | 84.3 | 91.8 | 84.3 | 97.1 | 92.0 | 619.9 | 400.8 |
-| **`hybrid`** *(+ rerank)* | **300** | **95.2** | **90.3** | **95.2** | **90.3** | **98.8** | **95.2** | 624.5 | 1,245.8 |
-| **`lightrag`** *(hybrid)* | **300** | **91.3** | **84.0** | 87.5 | 77.0 | 94.7 | 86.9 | 1,978.9 | 3,009.9 |
-| **`lightrag_naive`** | **300** | **91.3** | **84.0** | **88.3** | **78.7** | **95.0** | **88.7** | **1,374.4** | **7.3** |
-| `lightrag_local` | 300 | 87.7 | 78.0 | 85.2 | 73.3 | 94.3 | 85.8 | 1,972.3 | 225.1 |
-| `lightrag_global` | 300 | 49.0 | 35.0 | 46.7 | 30.7 | 59.9 | 48.6 | 1,982.2 | 236.7 |
-| `raptor` *(collapsed)* | 300 | 93.0 | 86.3 | 86.2 | 73.7 | 96.8 | 89.0 | 659.4 | 1.3 |
-| `sgrag` | 300 | 92.8 | 87.3 | 76.0 | 60.0 | 61.4 | 66.8 | 1,823.4 | 850.2 |
-
-### 5.3. Phân tích theo loại câu hỏi (`bridge` vs `comparison`) & Phân bố lỗi truy hồi
-
-| method | bridge EvidRec / EvidAll | comp EvidRec / EvidAll | n_incomplete (`EvidAll < 1`) | missing_evidence | constraint_or_hop_omission | wrong_distractor |
-|---|---:|---:|---:|---:|---:|---:|
-| `lightrag` *(hybrid)* | **86.3 / 75.3** | 96.3 / 92.7 | **48** | 0 (0.0%) | **44 (91.7%)** | **4 (8.3%)** |
-| `lightrag_naive` | 84.3 / 71.3 | **98.3 / 96.7** | **48** | 0 (0.0%) | **44 (91.7%)** | **4 (8.3%)** |
-| `lightrag_local` | 79.0 / 63.3 | 96.3 / 92.7 | 66 | 0 (0.0%) | 58 (87.9%) | 8 (12.1%) |
-| `lightrag_global` | 65.0 / 52.0 | 33.0 / 18.0 | 195 | 0 (0.0%) | 84 (43.1%) | 111 (56.9%) |
+| **`lightrag`** *(hybrid)* | **50.0 / 63.4** | **86.3 / 75.3** | 62.0 / 73.2 | 96.3 / 92.7 | **48** | 86 | 25 (29.1%) | 4 (4.7%) | 57 (66.3%) |
+| **`lightrag_naive`** | 48.7 / **64.1** | 84.3 / 71.3 | **64.7 / 74.1** | **98.3 / 96.7** | **48** | **82** | **20 (24.4%)** | 4 (4.9%) | 58 (70.7%) |
+| `lightrag_local` | 46.0 / 59.9 | 79.0 / 63.3 | 61.3 / 71.9 | 96.3 / 92.7 | 66 | 94 | 35 (37.2%) | 8 (8.5%) | 51 (54.3%) |
+| `lightrag_global` | 41.3 / 49.3 | 65.0 / 52.0 | 22.0 / 24.4 | 33.0 / 18.0 | 195 | 185 | 55 (29.7%) | 110 (59.5%) | 20 (10.8%) |
 
 ### 5.4. Các phát hiện chính từ dữ liệu thực nghiệm
-1. **Tính bổ trợ giữa `lightrag` (`hybrid`) và `lightrag_naive`**:
-   - Cả hai cùng đạt `EvidRecall = 91.3%` và `EvidAll = 84.0%` (`252/300` câu đủ bằng chứng, `48` câu thiếu), nhưng tập câu làm đúng có phần bổ trợ nhau: `240` câu cùng đúng, **`12` câu chỉ `lightrag` (`hybrid`) làm đúng**, và **`12` câu chỉ `lightrag_naive` làm đúng** (`36` câu cùng thiếu).
-   - Ở nhóm câu hỏi suy luận 2 bước **`bridge`**, `lightrag` (`hybrid`) vượt `lightrag_naive` rõ rệt (`EvidAll = 75.3%` vs `71.3%`) nhờ kéo thêm `~9.1` quan hệ và `~3.1` thực thể từ đồ thị tri thức (VD câu `5ab870ee5542990e739ec8f6` nối *"A Wind in the Door"* sang *"Time Quintet"*, hay `5addffff5542992200553bdd` nối *"Jimmy Bryant"* sang *"West Side Story"*).
-   - Ngược lại, ở nhóm **`comparison`** (nhắc rõ tên 2 thực thể cần so sánh), `lightrag_naive` đạt `EvidAll = 96.7%` (cao hơn `hybrid` `92.7%`), `MRR` (`95.0%` vs `94.7%`), `nDCG@10` (`88.7%` vs `86.9%`), tiết kiệm token (`1,374.4` vs `1,978.9`) và nhanh hơn ~410 lần lúc truy vấn (`7.3 ms` vs `3,009.9 ms`) vì không phải gọi LLM tách từ khóa cho mỗi câu hỏi.
-2. **Ảnh hưởng của ngân sách `2000` tokens đối với ngữ cảnh đồ thị**:
-   - Do `lightrag` (`hybrid`) nạp trung bình `10.0` chunk + `9.1` quan hệ + `3.1` thực thể (xấp xỉ `1,978.9` tokens), có **`4` câu hỏi** tài liệu vàng nằm trong `ranked_doc_ids` top-20 nhưng bị cắt khỏi `context_doc_ids` khi đóng gói theo ngân sách `2000` tokens (trong khi `lightrag_naive` chỉ dùng chunks nên có `0` câu bị cắt bởi budget).
-3. **Suy giảm của `lightrag_local` (`78.0%` EvidAll) và `lightrag_global` (`35.0%` EvidAll)**:
-   - `lightrag_local` giữ vững chất lượng ở `comparison` (`92.7%` `EvidAll`), nhưng tụt ở `bridge` (`63.3%` `EvidAll`, `55` câu lỗi nằm ở nhóm `bridge`) do chỉ dựa vào từ khóa thực thể cấp thấp nên dễ mất bước nhảy thứ hai nếu thực thể đích chưa xuất hiện trực tiếp trong câu hỏi.
-   - `lightrag_global` chỉ dùng từ khóa cấp cao để tra quan hệ tổng quát toàn kho nên sai lệch mạnh trên câu hỏi tra cứu thực thể cụ thể (`195/300` câu thiếu bằng chứng, `111` ca `wrong_distractor`), đặc biệt trên nhóm `comparison` chỉ đạt `18.0%` `EvidAll` (VD `5a79bed05542994bb9457053` so sánh tuổi 2 nghệ sĩ *"Dan Bejar"* và *"Makoto Koshinaka"* nhưng ngữ cảnh trả về toàn chủ đề giải trí không liên quan).
-4. **Tổng kết ưu — nhược điểm & Khuyến nghị khi chỉ xét Retrieval**:
-   - **Ưu điểm**: Đồ thị quan hệ của `lightrag` (`hybrid`) giúp cải thiện suy luận bắc cầu `bridge` so với vector thuần trên cùng chunking lớn (`75.3%` vs `71.3%` `EvidAll`), và phù hợp cho bài toán tổng hợp đa tài liệu nhiều quan hệ chéo (như UltraDomain).
-   - **Hạn chế**: Trên tập câu hỏi Wikipedia thực thể ngắn như HotpotQA, độ phủ retrieval của `lightrag` (`91.3%` / `84.0%`) vẫn đứng sau **`hybrid` (BM25 + Dense `bge-m3` + `bge-reranker-v2-m3`: `95.2%` / `90.3%`)**, **`raptor` (`93.0%` / `86.3%`)** và **`sgrag` (`92.8%` / `87.3%`)**, đồng thời tốn `150` lượt LLM index (`408.6 MB`) và độ trễ truy vấn `~3s` mỗi câu (khi tách từ khóa bằng LLM). Nếu ưu tiên tốc độ và ngân sách token khi dùng chung index LightRAG trên văn bản ngắn, `lightrag_naive` đạt chất lượng xếp hạng tương đương/nhỉnh hơn `hybrid` ở mức `7.3 ms`.
+1. **`lightrag` (`hybrid`) dẫn đầu nhóm suy luận `bridge` về Exact Match (`50.0%`)**:
+   - Trên 150 câu `bridge`, `lightrag` (`hybrid`) đạt **`EM = 50.0%`** (đồng hạng #1 toàn bảng với `hybrid` RRF+Rerank, vượt `dense` `46.0%`, `raptor` `47.3%`, `sgrag` `48.0%`), nhờ kéo thêm `~9.1` quan hệ và `~3.1` thực thể từ đồ thị tri thức giúp nối bước nhảy thực thể (tăng `bridge EvidAll` lên `75.3%` so với `71.3%` của `lightrag_naive`).
+2. **`lightrag_naive` vượt nhẹ `lightrag` (`hybrid`) về điểm tổng thể (`56.7% EM / 69.1% F1` vs `56.0% / 68.3%`)**:
+   - Hai biến thể có độ phủ bằng chứng trung bình bằng nhau (`EvidRec = 91.3%`, `EvidAll = 84.0%`, `n_incomplete = 48`), nhưng tập câu đúng bổ trợ nhau (`240` câu cùng đủ, `12` câu chỉ `hybrid` đủ và `12` câu chỉ `naive` đủ).
+   - Ở khâu sinh câu trả lời, `lightrag_naive` ít sai hơn (`82` vs `86` câu `F1 < 0.5`), ít trả lời `"unknown"` hơn (`37` vs `45` câu) và đạt trội hơn trên câu `comparison` (`64.7% EM / 74.1% F1` vs `62.0% / 73.2%`), vì ngữ cảnh gọn hơn (`1,374.4` vs `1,978.9` tokens), không bị mô tả thực thể/quan hệ phụ làm loãng câu trả lời ngắn kiểu Wikipedia (`max_tokens = 64`), đồng thời truy vấn nhanh hơn **~412 lần** (`7.3 ms` vs `3,009.9 ms`).
+3. **Nút thắt ở khâu sinh & ngân sách token (`generation_or_hallucination` chiếm `66.3–70.7%` tổng số lỗi)**:
+   - Ngay cả khi đã truy hồi đủ cả 2 tài liệu vàng, `lightrag` vẫn gặp `57/86` lỗi sinh câu trả lời (VD `5a8db348554299068b959dc2`: đủ `"Love Incredible"` và `"Interscope Records"` nhưng đoán `"Universal Music Group"` thay vì `"Vivendi S.A."`, hoặc nhiều ca trả lời `"unknown"` vì thông tin nối bước nằm sâu ở cuối cửa sổ `2.000` token).
+   - Ngoài ra có `4` câu của `lightrag` (`hybrid`) mà tài liệu vàng nằm trong top-20 nhưng bị cắt khi đóng gói chung chunks + entities + relations vào ngân sách `2.000` tokens.
+4. **Suy giảm của `lightrag_local` (`53.7% / 65.9%`) và `lightrag_global` (`31.7% / 36.8%`)**:
+   - `lightrag_local` giữ tốt ở `comparison` (`61.3% EM / 71.9% F1`), nhưng hụt ở `bridge` (`46.0% / 59.9%`) do chỉ dùng từ khóa thực thể cấp thấp.
+   - `lightrag_global` chỉ dùng từ khóa cấp cao để tra quan hệ tổng quát nên sai lệch mạnh trên truy vấn thực thể cụ thể (`195/300` câu thiếu bằng chứng, `110` ca lỗi `wrong_distractor`, `163` lần trả lời `"unknown"`, đặc biệt trên `comparison` chỉ đạt `22.0% EM / 24.4% F1`).
+5. **Tổng kết ưu — nhược điểm & Khuyến nghị lựa chọn**:
+   - **Ưu điểm**: Đồ thị thực thể-quan hệ của `lightrag` (`hybrid`) phát huy rõ rệt ở **suy luận đa bước `bridge`** (`50.0%` EM) và **hỏi đáp tổng hợp khái quát** (thắng `dense` lẫn `lightrag_naive` ở `Overall` trên UltraDomain).
+   - **Hạn chế**: Trên tập câu hỏi Wikipedia thực thể ngắn (HotpotQA), `lightrag` (`56.0% / 68.3%`) chưa vượt qua `hybrid` RRF+Rerank (`59.3% / 71.7%`), `sgrag` (`56.7% / 69.3%`), `raptor` (`57.0% / 68.8%`) hay chính biến thể vector phẳng cùng chỉ mục `lightrag_naive` (`56.7% / 69.1%`), trong khi tốn chi phí index đồ thị lớn (`150` LLM calls, `408.6 MB`) và độ trễ truy vấn `~3.0s`/câu. Vì vậy, nên dùng `lightrag` (`hybrid`) cho kho tài liệu dài/tổng hợp chủ đề rộng, còn với câu hỏi thực thể ngắn trên cùng index nên dùng `lightrag_naive` (`7.3 ms`) hoặc `hybrid` + Reranker.
 
 ---
 

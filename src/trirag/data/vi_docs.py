@@ -22,12 +22,14 @@ HEADING_RE = re.compile(
 
 
 def _norm(text: str) -> str:
+    """Chuẩn hoá văn bản tiếng Việt về Unicode NFC và gom khoảng trắng thừa."""
     text = unicodedata.normalize("NFC", text)
     text = text.replace("\u00a0", " ")
     return re.sub(r"[ \t]+", " ", text).strip()
 
 
 def _read_pages(path: Path) -> list[tuple[int, str]]:
+    """Đọc nội dung theo từng trang PDF (qua PyMuPDF) hoặc coi file text/markdown là 1 trang."""
     if path.suffix.lower() == ".pdf":
         try:
             import pymupdf as fitz
@@ -40,6 +42,7 @@ def _read_pages(path: Path) -> list[tuple[int, str]]:
 
 
 def is_heading(line: str) -> bool:
+    """Nhận diện dòng tiêu đề đề mục tiếng Việt (Chương/Phần/Bài/Mục/Tuần hoặc đánh số phân cấp)."""
     return len(line) <= 120 and bool(HEADING_RE.match(line))
 
 
@@ -67,6 +70,7 @@ def _chunk_lines(
         if cur_lines and cur_tok + tok > max_tokens:
             chunks.append(("\n".join(cur_lines), sorted(set(cur_pages))))
             if overlap_tokens > 0:
+                # Giữ cả dòng lẫn số trang tương ứng khi trích phần gối đầu cho chunk kế tiếp
                 keep_lines: list[str] = []
                 keep_pages: list[int] = []
                 kt = 0
@@ -91,6 +95,7 @@ def _chunk_lines(
 
 
 def load_vi_documents(input_dir: str | Path, max_tokens: int = 400, overlap_tokens: int = 50) -> list[Document]:
+    """Đọc toàn bộ PDF/TXT/MD trong ``input_dir``, tách theo đề mục và cắt thành chunk kèm số trang."""
     input_dir = Path(input_dir)
     files = sorted(p for p in input_dir.rglob("*") if p.suffix.lower() in {".pdf", ".txt", ".md"})
     docs: list[Document] = []
@@ -99,7 +104,7 @@ def load_vi_documents(input_dir: str | Path, max_tokens: int = 400, overlap_toke
         for page_no, page_text in _read_pages(f):
             for line in page_text.splitlines():
                 line = _norm(line)
-                if not line or re.fullmatch(r"\d{1,3}", line):  # bỏ dòng trống / số trang
+                if not line or re.fullmatch(r"\d{1,3}", line):  # bỏ dòng trống / số trang đơn lẻ
                     continue
                 if is_heading(line):
                     sections.append((line, []))
@@ -135,6 +140,7 @@ def load_vi_questions(path: str | Path) -> list[QAExample]:
 
 
 def load_vi(input_dir, questions_path=None, max_tokens=400, overlap_tokens=50) -> Dataset:
+    """Nạp bộ tài liệu tiếng Việt và danh sách câu hỏi demo (nếu có)."""
     docs = load_vi_documents(input_dir, max_tokens, overlap_tokens)
     qs = load_vi_questions(questions_path) if questions_path else []
     return Dataset("vi_docs", qs, {"all": docs})

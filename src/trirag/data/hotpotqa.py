@@ -16,14 +16,13 @@ from pathlib import Path
 
 from .schema import Dataset, Document, QAExample
 
-URL = "http://curtis.ml.cmu.edu/datasets/hotpot/hotpot_dev_distractor_v1.json"
-
 
 def _sample(raw: list[dict], n: int, seed: int, stratify: str) -> list[dict]:
+    """Lấy mẫu cố định ``n`` câu hỏi theo ``seed``, hỗ trợ chia đều theo loại ``bridge``/``comparison``."""
     rng = random.Random(seed)
     if n >= len(raw):
         return list(raw)
-    if stratify == "balanced":  # chia đều bridge / comparison
+    if stratify == "balanced":  # chia đều số lượng giữa các loại câu hỏi (bridge / comparison)
         by_type: dict[str, list[dict]] = defaultdict(list)
         for ex in raw:
             by_type[ex["type"]].append(ex)
@@ -38,15 +37,28 @@ def _sample(raw: list[dict], n: int, seed: int, stratify: str) -> list[dict]:
 
 
 def load_hotpotqa(path: str | Path, n_questions: int = 300, seed: int = 42, stratify: str = "balanced") -> Dataset:
+    """Đọc file JSON HotpotQA dev (distractor) và xây dựng kho tài liệu hợp nhất ``"all"``.
+
+    Args:
+        path: Đường dẫn tới ``hotpot_dev_distractor_v1.json``.
+        n_questions: Số câu hỏi cần lấy mẫu.
+        seed: Hạt giống ngẫu nhiên đảm bảo lấy đúng cùng một tập câu hỏi giữa các lần chạy.
+        stratify: Chế độ lấy mẫu (``balanced`` để chia đều ``bridge`` và ``comparison``).
+
+    Returns:
+        :class:`Dataset` HotpotQA với ``gold_doc_ids`` là danh sách tiêu đề bằng chứng duy nhất.
+    """
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     selected = _sample(raw, n_questions, seed, stratify)
 
     docs: dict[str, Document] = {}
     examples: list[QAExample] = []
     for ex in selected:
+        # Gộp mọi đoạn context của các câu hỏi được chọn và khử trùng theo tiêu đề Wikipedia
         for title, sents in ex["context"]:
             if title not in docs:
                 docs[title] = Document(doc_id=title, title=title, text="".join(sents).strip())
+        # Thứ tự supporting_facts giữ nguyên làm gold_doc_ids duy nhất
         gold = list(dict.fromkeys(t for t, _ in ex["supporting_facts"]))
         examples.append(
             QAExample(

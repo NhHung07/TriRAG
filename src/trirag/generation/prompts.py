@@ -1,11 +1,13 @@
 """Prompt dùng CHUNG cho mọi phương pháp (để so sánh công bằng)."""
 
+# HotpotQA & FB-ERQA: yêu cầu câu trả lời ngắn gọn dạng thực thể / ngày tháng / yes-no để khớp EM/F1
 QA_SHORT_SYSTEM = (
     "You are a question answering assistant. Answer the question using ONLY the provided context. "
     "Reply with a short answer: an entity, a date, a number, a short phrase, or yes/no. "
     "Do not explain. If the context does not contain the answer, reply exactly: unknown"
 )
 
+# Khung prompt người dùng dùng chung cho các bộ câu hỏi tiếng Anh
 QA_SHORT_USER = """Context:
 {context}
 
@@ -33,12 +35,14 @@ VI_CITED_SYSTEM = (
     "Nếu ngữ cảnh không có thông tin, trả lời: \"Tài liệu không đề cập đến nội dung này.\""
 )
 
+# Khung prompt người dùng cho demo hỏi đáp tiếng Việt
 VI_CITED_USER = """NGỮ CẢNH:
 {context}
 
 CÂU HỎI: {question}
 TRẢ LỜI:"""
 
+# Bảng ánh xạ tên prompt trong YAML config -> cặp (system_prompt, user_template)
 PROMPTS = {
     "qa_short": (QA_SHORT_SYSTEM, QA_SHORT_USER),
     "qa_paragraph": (QA_PARAGRAPH_SYSTEM, QA_SHORT_USER),

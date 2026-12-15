@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -96,7 +97,7 @@ def test_gemini_backend_skips_thinking_budget_on_gemini3_and_handles_generic_400
 
 
 def test_collect_gemini_keys_dedup_and_order(monkeypatch):
-    for var in ("GEMINI_API_KEYS", "GEMINI_API_KEY", "GOOGLE_API_KEYS", "GOOGLE_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY_10"):
+    for var in [k for k in os.environ if k.startswith(("GEMINI_API_KEY", "GOOGLE_API_KEY"))]:
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("GEMINI_API_KEYS", "key-a, key-b; key-a")
     monkeypatch.setenv("GEMINI_API_KEY", "key-main")

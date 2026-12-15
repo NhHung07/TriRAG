@@ -10,6 +10,7 @@ from .base import Components, Retriever
 
 
 def _registry() -> dict[str, type[Retriever]]:
+    """Xây dựng bảng ánh xạ tên loại retriever sang lớp cài đặt (lazy-import các adapter nặng)."""
     from .bm25 import BM25Retriever
     from .dense import DenseRetriever
     from .hybrid import HybridRetriever
@@ -34,20 +35,26 @@ def _registry() -> dict[str, type[Retriever]]:
         reg["lightrag"] = LightRAGRetriever
     except ImportError:
         pass
-    from .sgrag_lite import SGRAGLiteRetriever
+    from .sgrag_lite import SGRAGLiteRetriever, SGRAGRetriever
 
     reg["sgrag_lite"] = SGRAGLiteRetriever
-    try:
-        from .sgrag_adapter import SGRAGRetriever
-
-        reg["sgrag"] = SGRAGRetriever
-    except ImportError:
-        pass
+    reg["sgrag"] = SGRAGRetriever
     return reg
 
 
 def make_retriever(name: str, params: dict | None, components: Components) -> Retriever:
+    """Khởi tạo thực thể :class:`Retriever` từ tên cấu hình và tham số phương pháp.
+
+    Args:
+        name: Tên phương pháp trong mục ``methods`` của file YAML.
+        params: Tham số cấu hình; nếu chứa ``type`` sẽ dùng ``type`` để tra lớp cài đặt.
+        components: Bộ chứa ``embedder`` và các LLM dùng chung.
+
+    Returns:
+        Thực thể lớp con của :class:`Retriever`.
+    """
     params = dict(params or {})
+    # Tách trường `type` khỏi `params` để truyền phần tham số thuần xuống retriever
     type_name = params.pop("type", name)
     reg = _registry()
     if type_name not in reg:

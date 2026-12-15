@@ -14,6 +14,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 
 
 def main() -> None:
+    """Điểm vào CLI: nạp cấu hình và dựng chỉ mục cho từng phương pháp được chọn."""
     load_env()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", required=True, help="Đường dẫn tới file YAML cấu hình")

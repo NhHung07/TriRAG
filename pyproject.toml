@@ -28,7 +28,7 @@ ml = [
     "tenacity>=8.2",
 ]
 lightrag = ["lightrag-hku>=1.4"]
-demo = ["streamlit>=1.38", "pymupdf>=1.24"]
+demo = ["streamlit>=1.38", "pymupdf>=1.24", "matplotlib>=3.8"]
 all = ["trirag[ml,lightrag,demo]"]
 
 [dependency-groups]

@@ -32,6 +32,7 @@ DOWNLOAD_URLS: dict[str, list[str]] = {
 
 
 def _download_with_mirrors(urls: list[str], dest: Path) -> None:
+    """Thử tải tệp từ danh sách mirror theo thứ tự cho tới khi thành công."""
     last_err = None
     for url in urls:
         try:
@@ -45,6 +46,7 @@ def _download_with_mirrors(urls: list[str], dest: Path) -> None:
 
 
 def ensure_raw_data(cfg: dict) -> None:
+    """Kiểm tra và tự tải + giải nén dữ liệu thô nếu chưa có trên đĩa."""
     ds_cfg = cfg["dataset"]
     name = ds_cfg["name"]
     if name in ("erqa", "vi_docs"):
@@ -68,6 +70,7 @@ def ensure_raw_data(cfg: dict) -> None:
 
 
 def main() -> None:
+    """Điểm vào CLI: tải dữ liệu thô (nếu thiếu), tiền xử lý và lưu ra ``data/processed/``."""
     load_env()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", required=True, help="Đường dẫn tới file YAML cấu hình")
@@ -80,6 +83,7 @@ def main() -> None:
 
     llm = None
     if cfg["dataset"]["name"] == "ultradomain":
+        # UltraDomain cần index_llm để tự sinh bộ câu hỏi khái quát từ mô tả kho sách
         llm = Components(cfg).index_llm
 
     ds = build_dataset(cfg, llm=llm)

@@ -15,6 +15,7 @@ from collections import Counter
 
 
 def normalize_answer(s: str) -> str:
+    """Chuẩn hoá chuỗi đáp án theo chuẩn HotpotQA/SQuAD (chữ thường, bỏ dấu câu, mạo từ a/an/the)."""
     s = s.lower()
     s = "".join(ch for ch in s if ch not in set(string.punctuation))
     s = re.sub(r"\b(a|an|the)\b", " ", s)
@@ -22,11 +23,20 @@ def normalize_answer(s: str) -> str:
 
 
 def exact_match(prediction: str, gold: str) -> float:
+    """Trả về ``1.0`` nếu ``prediction`` khớp chính xác ``gold`` sau chuẩn hoá, ngược lại ``0.0``."""
     return float(normalize_answer(prediction) == normalize_answer(gold))
 
 
 def f1_score(prediction: str, gold: str) -> float:
-    """Token-F1 theo script chính thức HotpotQA (xử lý đặc biệt yes/no/noanswer)."""
+    """Tính Token-F1 theo script chính thức HotpotQA (xử lý đặc biệt ``yes``/``no``/``noanswer``).
+
+    Args:
+        prediction: Câu trả lời dự đoán của mô hình.
+        gold: Một đáp án tham chiếu chuẩn.
+
+    Returns:
+        Điểm F1 ở mức token trong đoạn ``[0.0, 1.0]``.
+    """
     p, g = normalize_answer(prediction), normalize_answer(gold)
     special = {"yes", "no", "noanswer"}
     if (p in special or g in special) and p != g:
@@ -41,10 +51,12 @@ def f1_score(prediction: str, gold: str) -> float:
 
 
 def max_over_golds(fn, prediction: str, golds: list[str]) -> float:
+    """Lấy giá trị lớn nhất của độ đo ``fn`` trên toàn bộ các đáp án tham chiếu ``golds``."""
     return max((fn(prediction, g) for g in golds), default=0.0)
 
 
 def answer_metrics(prediction: str, golds: list[str]) -> dict[str, float]:
+    """Tính cặp độ đo chất lượng câu trả lời ``em`` và ``f1`` trên danh sách đáp án chuẩn."""
     return {"em": max_over_golds(exact_match, prediction, golds), "f1": max_over_golds(f1_score, prediction, golds)}
 
 
@@ -52,6 +64,7 @@ def answer_metrics(prediction: str, golds: list[str]) -> dict[str, float]:
 
 
 def recall_at_k(ranked: list[str], gold: list[str], k: int) -> float:
+    """Tỷ lệ tài liệu vàng xuất hiện trong ``top-k`` kết quả truy hồi."""
     if not gold:
         return float("nan")
     top = set(ranked[:k])
@@ -59,12 +72,14 @@ def recall_at_k(ranked: list[str], gold: list[str], k: int) -> float:
 
 
 def all_recall_at_k(ranked: list[str], gold: list[str], k: int) -> float:
+    """Trả về ``1.0`` nếu TOÀN BỘ tài liệu vàng nằm trong ``top-k``, ngược lại ``0.0``."""
     if not gold:
         return float("nan")
     return float(set(gold) <= set(ranked[:k]))
 
 
 def mrr(ranked: list[str], gold: list[str]) -> float:
+    """Mean Reciprocal Rank: nghịch đảo vị trí đầu tiên xuất hiện một tài liệu vàng."""
     if not gold:
         return float("nan")
     g = set(gold)
@@ -75,6 +90,7 @@ def mrr(ranked: list[str], gold: list[str]) -> float:
 
 
 def ndcg_at_k(ranked: list[str], gold: list[str], k: int) -> float:
+    """Normalized Discounted Cumulative Gain ở mức ``k`` với nhãn liên quan nhị phân."""
     if not gold:
         return float("nan")
     g = set(gold)
@@ -84,7 +100,7 @@ def ndcg_at_k(ranked: list[str], gold: list[str], k: int) -> float:
 
 
 def retrieval_metrics(ranked: list[str], context_doc_ids: list[str], gold: list[str], ks=(2, 5, 10)) -> dict:
-    """``ranked``: id tài liệu theo thứ tự truy hồi; ``context_doc_ids``: id có trong ngữ cảnh thực sự đưa vào LLM.
+    """Tính toàn bộ độ đo truy hồi theo ``ranked`` và ``context_doc_ids`` thực tế đưa vào LLM.
 
     ``evidence_recall`` (tính trên ngữ cảnh đã đóng gói) là độ đo chính để so sánh giữa các
     phương pháp trả về đơn vị khác nhau (chunk / tóm tắt / thực thể / đường đi đồ thị).
