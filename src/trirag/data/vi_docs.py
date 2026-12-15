@@ -29,7 +29,10 @@ def _norm(text: str) -> str:
 
 def _read_pages(path: Path) -> list[tuple[int, str]]:
     if path.suffix.lower() == ".pdf":
-        import fitz  # PyMuPDF
+        try:
+            import pymupdf as fitz
+        except ImportError:
+            import fitz
 
         with fitz.open(path) as pdf:
             return [(i + 1, page.get_text("text")) for i, page in enumerate(pdf)]
@@ -38,6 +41,53 @@ def _read_pages(path: Path) -> list[tuple[int, str]]:
 
 def is_heading(line: str) -> bool:
     return len(line) <= 120 and bool(HEADING_RE.match(line))
+
+
+def _chunk_lines(
+    lines: list[tuple[int, str]], max_tokens: int, overlap_tokens: int = 0
+) -> list[tuple[str, list[int]]]:
+    """Gom các dòng (page_no, line) thành các chunk text kèm danh sách trang chính xác."""
+    items: list[tuple[int, str]] = []
+    for page_no, line in lines:
+        tok = count_tokens(line)
+        if tok > max_tokens:
+            sub = split_text(line, max_tokens, overlap_tokens=0)
+            for s in sub:
+                items.append((page_no, s))
+        else:
+            items.append((page_no, line))
+
+    chunks: list[tuple[str, list[int]]] = []
+    cur_lines: list[str] = []
+    cur_pages: list[int] = []
+    cur_tok = 0
+
+    for page_no, text in items:
+        tok = count_tokens(text)
+        if cur_lines and cur_tok + tok > max_tokens:
+            chunks.append(("\n".join(cur_lines), sorted(set(cur_pages))))
+            if overlap_tokens > 0:
+                keep_lines: list[str] = []
+                keep_pages: list[int] = []
+                kt = 0
+                for pl, pp in reversed(list(zip(cur_lines, cur_pages))):
+                    kt += count_tokens(pl)
+                    if kt > overlap_tokens:
+                        break
+                    keep_lines.insert(0, pl)
+                    keep_pages.insert(0, pp)
+                cur_lines = keep_lines
+                cur_pages = keep_pages
+                cur_tok = sum(count_tokens(l) for l in cur_lines)
+            else:
+                cur_lines, cur_pages, cur_tok = [], [], 0
+        cur_lines.append(text)
+        cur_pages.append(page_no)
+        cur_tok += tok
+
+    if cur_lines:
+        chunks.append(("\n".join(cur_lines), sorted(set(cur_pages))))
+    return chunks
 
 
 def load_vi_documents(input_dir: str | Path, max_tokens: int = 400, overlap_tokens: int = 50) -> list[Document]:
@@ -58,16 +108,13 @@ def load_vi_documents(input_dir: str | Path, max_tokens: int = 400, overlap_toke
         for heading, lines in sections:
             if not lines:
                 continue
-            text = "\n".join(l for _, l in lines)
-            pages = sorted({p for p, _ in lines})
-            parts = [text] if count_tokens(text) <= max_tokens else split_text(text, max_tokens, overlap_tokens)
-            for part in parts:
+            for chunk_text, chunk_pages in _chunk_lines(lines, max_tokens, overlap_tokens):
                 docs.append(
                     Document(
                         doc_id=f"{f.stem}#{idx:04d}",
                         title=f"{f.stem} — {heading}" if heading else f.stem,
-                        text=part,
-                        meta={"file": f.name, "pages": pages, "section": heading},
+                        text=chunk_text,
+                        meta={"file": f.name, "pages": chunk_pages, "section": heading},
                     )
                 )
                 idx += 1
