@@ -1,6 +1,6 @@
 {
-  "git": "197f433",
-  "python": "3.13.16",
+  "git": "d26f4c3",
+  "python": "3.13.18",
   "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
   "cpu_count": 2,
   "torch": "2.14.1+cu130",
@@ -10,14 +10,15 @@
     "seed": 42,
     "llm": {
       "provider": "gemini",
-      "model": "gemini-3.5-flash-lite",
-      "rpm": 14,
-      "thinking_budget": 0
+      "model": "gemini-3.1-flash-lite",
+      "rpm": 10,
+      "thinking_budget": 0,
+      "thinking_level": "minimal"
     },
     "index_llm": {
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
-      "rpm": 14,
+      "rpm": 12,
       "thinking_budget": 0
     },
     "judge": null,

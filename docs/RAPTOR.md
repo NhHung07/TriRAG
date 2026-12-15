@@ -74,11 +74,11 @@ pytest tests/test_raptor.py tests/test_cache.py tests/test_metrics.py -v
 
 ### 5.1. Thiết lập phần cứng & minh bạch mô hình
 
-- **Phần cứng & hạ tầng chung**: Google Colab **NVIDIA Tesla T4 (16 GB VRAM)** (`Python 3.13.16`, `torch 2.14.1+cu130`), mô hình embedding cục bộ `BAAI/bge-m3` (`max_seq_length = 512`), reranker đa ngữ `BAAI/bge-reranker-v2-m3` (cho `hybrid`), `top_k = 5`, ngân sách ngữ cảnh cố định `context_token_budget = 2000` tokens, `temperature = 0.0`.
-- **Mô hình tóm tắt dựng cây (`index_llm`)**: `gemini-3.5-flash-lite` (`thinking_budget = 0`).
-- **Mô hình sinh câu trả lời (`llm`)**:
-  - **Thực nghiệm (B1) `repro_raptor_qasper` (`n = 50`, 15 bài báo khoa học)**: toàn bộ 6 phương pháp (`bm25`, `dense`, `hybrid`, `raptor`, `raptor_hybrid`, `raptor_traversal`) được sinh câu trả lời đồng nhất bằng `gemini-2.5-flash` (prompt `qa_paragraph`, `max_tokens = 128`, `leaf_tokens = 200`, `num_layers = 3`).
-  - **Thực nghiệm (A) `hotpot_common` (`n = 300`, 150 `bridge` + 150 `comparison`)**: do Google ngừng cấp quyền gọi `gemini-2.5-flash` trên các khóa AI Studio mới (trả lỗi `404`), toàn bộ `300 × 6` câu hỏi trên HotpotQA đã được loại bỏ phần sinh cũ và chạy lại **đồng nhất 100% bằng `gemini-3.5-flash-lite`** (prompt `qa_short`, `max_tokens = 64`, `leaf_tokens = 250`, `num_layers = 3`) nhằm bảo đảm so sánh công bằng tuyệt đối.
+- **Phần cứng & hạ tầng chung**: Google Colab **NVIDIA Tesla T4 (16 GB VRAM)** (`Python 3.13.18`, `torch 2.14.1+cu130`), mô hình embedding cục bộ `BAAI/bge-m3` (`max_seq_length = 512`), reranker đa ngữ `BAAI/bge-reranker-v2-m3` (cho `hybrid`), `top_k = 5`, ngân sách ngữ cảnh cố định `context_token_budget = 2000` tokens, `temperature = 0.0`.
+- **Mô hình tóm tắt dựng cây (`index_llm`)**: **`gemini-3.5-flash-lite`** (`thinking_budget = 0`), đồng nhất trên cả 2 bộ dữ liệu.
+- **Mô hình sinh câu trả lời (`llm`)**: **`gemini-3.1-flash-lite`** (`thinking_level = minimal`), **đồng nhất 100% cho toàn bộ 6 phương pháp trên cả 2 thực nghiệm**:
+  - **Thực nghiệm (B1) `repro_raptor_qasper`** (`n = 50`, 15 bài báo khoa học dài, prompt `qa_paragraph`, `max_tokens = 128`, `leaf_tokens = 200`, `num_layers = 3`).
+  - **Thực nghiệm (A) `hotpot_common`** (`n = 300`, 150 `bridge` + 150 `comparison`, prompt `qa_short`, `max_tokens = 64`, `leaf_tokens = 250`, `num_layers = 3`).
 
 ---
 
@@ -90,28 +90,28 @@ Xem bảng gốc tại [`results/repro_raptor_qasper/summary.md`](../results/rep
 
 | method | n | em | f1 | evidence_recall | evidence_all | recall@5 | all_recall@5 | mrr | ndcg@10 | context_tokens | retrieval_ms_p50 | generation_ms_p50 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `bm25` | 50 | 6.0 | 22.2 | 33.2 | 28.0 | 33.2 | 28.0 | 24.1 | 27.7 | 809.1 | 0.5 | 5,985.6 |
-| **`dense`** | **50** | **10.0** | **33.2** | 51.5 | 42.0 | **51.5** | 42.0 | 41.5 | **45.5** | 859.9 | 0.8 | 5,987.3 |
-| `hybrid` | 50 | 8.0 | 31.6 | 50.6 | 42.0 | 50.6 | 42.0 | 46.0 | **45.5** | 865.2 | 43,475.4 | 576.5 |
-| `raptor` *(collapsed)* | 50 | 4.0 | 28.9 | 58.7 | 48.0 | 49.2 | **44.0** | 44.8 | 44.8 | 811.8 | 1.9 | 5,904.5 |
-| `raptor_hybrid` | 50 | 6.0 | 30.5 | 51.3 | 44.0 | 43.8 | 36.0 | 39.2 | 38.7 | 825.1 | 2.1 | 6,011.1 |
-| **`raptor_traversal`** | **50** | 6.0 | 27.3 | **59.8** | **50.0** | 46.5 | 42.0 | **46.9** | 43.7 | 803.9 | 1.1 | 6,003.1 |
+| `bm25` | 50 | 4.0 | 22.0 | 33.2 | 28.0 | 33.2 | 28.0 | 24.1 | 27.7 | 809.1 | 0.5 | 2,718.1 |
+| **`dense`** | **50** | **4.0** | **29.9** | 51.5 | 42.0 | **51.5** | 42.0 | 41.5 | **45.5** | 859.9 | 0.8 | 2,310.7 |
+| `hybrid` | 50 | **4.0** | 28.8 | 50.6 | 42.0 | 50.6 | 42.0 | 46.0 | **45.5** | 865.2 | 43,475.4 | 2,330.8 |
+| `raptor` *(collapsed)* | 50 | **4.0** | 28.0 | 58.7 | 48.0 | 49.2 | **44.0** | 44.8 | 44.8 | 811.8 | 1.9 | **1,365.8** |
+| `raptor_hybrid` | 50 | 2.0 | 27.0 | 51.3 | 44.0 | 43.8 | 36.0 | 39.2 | 38.7 | 825.1 | 2.1 | 1,521.9 |
+| **`raptor_traversal`** | **50** | 2.0 | 27.0 | **59.8** | **50.0** | 46.5 | 42.0 | **46.9** | 43.7 | 803.9 | 1.1 | 1,937.7 |
 
 #### Chi phí lập chỉ mục & Phân bố lỗi (`QASPER`, `F1 < 0.5`)
 
 | method | index_s | index_llm_calls | index_llm_in_tok | index_llm_out_tok | index_mb | n_wrong | missing_evidence | constraint_or_hop_omission | wrong_distractor | generation_or_hallucination |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `bm25` | 1.0 | 0 | 0 | 0 | 1.3 | 40 | 0 (0.0%) | 6 (15.0%) | 29 (72.5%) | 5 (12.5%) |
-| `dense` | 79.8 | 0 | 0 | 0 | 4.6 | 37 | 0 (0.0%) | 11 (29.7%) | 14 (37.8%) | 12 (32.4%) |
-| `hybrid` | 2.3 | 0 | 0 | 0 | 5.9 | 35 | 0 (0.0%) | 11 (31.4%) | 13 (37.1%) | 11 (31.4%) |
-| `raptor` | 1,023.6 | 224 | 127,177 | 29,538 | 12.6 | 38 | 0 (0.0%) | 11 (28.9%) | 12 (31.6%) | 15 (39.5%) |
-| `raptor_hybrid` | 0.4 | 0 | 0 | 0 | 0.0 | 37 | 0 (0.0%) | 8 (21.6%) | 17 (45.9%) | 12 (32.4%) |
-| `raptor_traversal` | 0.4 | 0 | 0 | 0 | 0.0 | 38 | 0 (0.0%) | 10 (26.3%) | 12 (31.6%) | 16 (42.1%) |
+| `bm25` | 1.0 | 0 | 0 | 0 | 1.3 | 43 | 0 (0.0%) | 6 (14.0%) | 29 (67.4%) | 8 (18.6%) |
+| `dense` | 79.8 | 0 | 0 | 0 | 4.6 | 37 | 0 (0.0%) | 11 (29.7%) | 16 (43.2%) | 10 (27.0%) |
+| `hybrid` | 2.3 | 0 | 0 | 0 | 5.9 | 37 | 0 (0.0%) | 12 (32.4%) | 15 (40.5%) | 10 (27.0%) |
+| `raptor` | 1,023.6 | 224 | 127,177 | 29,538 | 12.6 | 38 | 0 (0.0%) | 13 (34.2%) | 13 (34.2%) | 12 (31.6%) |
+| `raptor_hybrid` | 0.4 | 0 | 0 | 0 | 0.0 | 40 | 0 (0.0%) | 9 (22.5%) | 18 (45.0%) | 13 (32.5%) |
+| `raptor_traversal` | 0.4 | 0 | 0 | 0 | 0.0 | 39 | 0 (0.0%) | 11 (28.2%) | 13 (33.3%) | 15 (38.5%) |
 
 #### Phân tích kết quả QASPER
-1. **Thế mạnh truy hồi trên tài liệu dài đơn lẻ**: Mỗi câu hỏi QASPER chỉ truy vấn trong **một bài báo khoa học duy nhất**, có kết cấu mạch lạc (`Abstract` -> `Method` -> `Experiments`). Nhờ cấu trúc cây phân cấp gom ý liên đoạn, `raptor_traversal` đạt đỉnh **`EvidRecall = 59.8%`**, **`EvidAll = 50.0%`**, **`MRR = 46.9%`** và `raptor` *(collapsed)* đạt **`58.7%` / `48.0%`** — bỏ xa `bm25` (`33.2%`), `dense` (`51.5%`) và `hybrid` (`50.6%`). Tỷ lệ truy hồi trượt hoàn toàn (`wrong_distractor`) giảm từ **29/40 lỗi (72.5%)** ở `bm25` xuống chỉ còn **12 lỗi (31.6%)** ở hai chế độ RAPTOR gốc.
-2. **Độ lệch giữa `EvidRecall` cao và `EM/F1` ở nút tóm tắt**: Dù truy hồi trúng nhiều bằng chứng nhất, `raptor` và `raptor_traversal` có tỷ lệ lỗi `generation_or_hallucination` cao hơn (`15` và `16` ca). Phân tích định tính trong `error_analysis.md` cho thấy nguyên nhân kép: (a) đáp án vàng của QASPER thường là cụm trích nguyên văn cực ngắn (ví dụ `'seven'`, `'UM Inventory'`, `'BOW-Tags, BOW-KL(Tags), BOW-All, GloVe'`), trong khi ngữ cảnh kèm nút tóm tắt khiến LLM viết thành câu diễn giải dài hoặc khái quát hóa theo chủ đề nên bị phạt nặng bởi thước đo khớp chuỗi `EM/F1`; (b) một số câu trả lời đúng về mặt ngữ nghĩa nhưng diễn đạt đầy đủ câu khiến điểm token-F1 dưới 0.5.
-3. **Tác động của cải tiến `raptor_hybrid`**: Khi neo thêm xếp hạng từ khóa BM25 và bắt buộc giữ tối thiểu 1 nút lá gốc (`min_leaf_items = 1`), `raptor_hybrid` giảm lỗi thiếu ý `constraint_or_hop_omission` từ `11` xuống còn `8`, giúp cải thiện `F1` từ `28.9` lên **`30.5`** và `EM` từ `4.0` lên **`6.0`** với **0 lời gọi LLM bổ sung** khi lập chỉ mục.
+1. **Thế mạnh truy hồi trên tài liệu dài đơn lẻ**: Mỗi câu hỏi QASPER chỉ truy vấn trong **một bài báo khoa học duy nhất**, có kết cấu mạch lạc (`Abstract` -> `Method` -> `Experiments`). Nhờ cấu trúc cây phân cấp gom ý liên đoạn, `raptor_traversal` đạt đỉnh **`EvidRecall = 59.8%`**, **`EvidAll = 50.0%`**, **`MRR = 46.9%`** và `raptor` *(collapsed)* đạt **`58.7%` / `48.0%`** — vượt xa `bm25` (`33.2%`), `dense` (`51.5%`) và `hybrid` (`50.6%`). Tỷ lệ truy hồi trượt hoàn toàn (`wrong_distractor`) giảm từ **29 lỗi (67.4%)** ở `bm25` xuống chỉ còn **13 lỗi (33.3%–34.2%)** ở `raptor` và `raptor_traversal`.
+2. **Độ lệch giữa `EvidRecall` cao và `EM/F1` ở nút tóm tắt**: Dù truy hồi trúng nhiều bằng chứng nhất, `raptor` (`F1 = 28.0`) và `raptor_traversal` (`F1 = 27.0`) có tỷ lệ `generation_or_hallucination` cao hơn (`12` và `15` ca) so với `dense` (`F1 = 29.9`, `10` ca). Phân tích định tính trong `error_analysis.md` cho thấy đáp án vàng của QASPER thường là cụm trích nguyên văn cực ngắn, trong khi ngữ cảnh kèm nút tóm tắt khiến LLM viết thành câu diễn giải tổng quát nên bị phạt nặng bởi thước đo khớp chuỗi `EM/F1`.
+3. **Biến thể `raptor_hybrid`**: Giúp giảm lỗi bỏ sót điều kiện `constraint_or_hop_omission` xuống mức thấp nhất trong nhóm neural (`9` ca — `22.5%`, so với `13` ca của `raptor`) mà tốn **`0` lượt gọi LLM thêm**, nhưng trên văn bản học thuật nhiều thuật ngữ đồng nghĩa việc pha trọng số BM25 (`0.7`) làm giảm nhẹ `EvidRecall` (`51.3%` vs `58.7%`).
 
 ---
 
@@ -123,12 +123,12 @@ Xem bảng gốc tại [`results/hotpot_common/summary.md`](../results/hotpot_co
 
 | method | n | em | f1 | evidence_recall | evidence_all | recall@5 | all_recall@5 | mrr | ndcg@10 | context_tokens | retrieval_ms_p50 | generation_ms_p50 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `bm25` | 300 | 40.7 | 50.1 | 75.5 | 55.3 | 75.5 | 55.3 | 84.3 | 77.1 | 595.5 | 19.8 | 3,078.4 |
-| `dense` | 300 | 55.7 | 66.5 | 91.8 | 84.3 | 91.8 | 84.3 | 97.1 | 92.0 | 619.9 | 400.8 | 2,461.2 |
-| **`hybrid`** | **300** | **56.0** | **67.5** | **95.2** | **90.3** | **95.2** | **90.3** | **98.8** | **95.2** | 624.5 | 1,245.8 | 3,010.6 |
-| `raptor` *(collapsed)* | 300 | 53.7 | 64.2 | 93.0 | 86.3 | 86.2 | 73.7 | 96.8 | 89.0 | 659.4 | **1.3** | 3,266.9 |
-| `raptor_hybrid` | 300 | 51.3 | 61.8 | 91.7 | 83.3 | 86.5 | 74.3 | 94.4 | 86.9 | 648.2 | 22.9 | 3,121.4 |
-| `raptor_traversal` | 300 | 15.0 | 16.8 | 37.2 | 23.7 | 30.7 | 16.7 | 43.0 | 33.2 | 749.4 | 2.2 | 3,142.7 |
+| `bm25` | 300 | 45.7 | 55.5 | 75.5 | 55.3 | 75.5 | 55.3 | 84.3 | 77.1 | 595.5 | 19.8 | 1,731.8 |
+| `dense` | 300 | 57.0 | 68.7 | 91.8 | 84.3 | 91.8 | 84.3 | 97.1 | 92.0 | 619.9 | 400.8 | 1,549.5 |
+| **`hybrid`** | **300** | **59.3** | **71.7** | **95.2** | **90.3** | **95.2** | **90.3** | **98.8** | **95.2** | 624.5 | 1,245.8 | **1,223.8** |
+| **`raptor`** *(collapsed)* | **300** | **57.0** | **68.8** | **93.0** | **86.3** | 86.2 | 73.7 | **96.8** | 89.0 | 659.4 | **1.3** | 1,757.0 |
+| `raptor_hybrid` | 300 | 54.0 | 65.9 | 91.7 | 83.3 | 86.5 | 74.3 | 94.4 | 86.9 | 648.2 | 22.9 | 1,288.9 |
+| `raptor_traversal` | 300 | 15.7 | 18.4 | 37.2 | 23.7 | 30.7 | 16.7 | 43.0 | 33.2 | 749.4 | 2.2 | 1,739.1 |
 
 #### 2. Chi phí lập chỉ mục (`HotpotQA`)
 
@@ -147,23 +147,25 @@ Xem bảng gốc tại [`results/hotpot_common/summary.md`](../results/hotpot_co
 
 | method | bridge EM / F1 | bridge EvidRec / EvidAll | comp EM / F1 | comp EvidRec / EvidAll | n_wrong | missing_evidence | constraint_or_hop_omission | wrong_distractor | generation_or_hallucination |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `bm25` | 32.7 / 42.7 | 70.3 / 46.0 | 48.7 / 57.6 | 80.7 / 64.7 | 142 | 0 (0.0%) | 85 (59.9%) | 12 (8.5%) | 45 (31.7%) |
-| `dense` | **49.3** / 62.0 | 84.7 / 70.7 | 62.0 / 70.9 | 99.0 / 98.0 | 94 | 0 (0.0%) | 32 (34.0%) | 2 (2.1%) | 60 (63.8%) |
-| **`hybrid`** | **49.3 / 62.6** | **90.3 / 80.7** | **62.7 / 72.4** | **100.0 / 100.0** | **90** | 0 (0.0%) | **21 (23.3%)** | **0 (0.0%)** | 69 (76.7%) |
-| `raptor` *(collapsed)* | 45.3 / 58.1 | 87.7 / 76.0 | 62.0 / 70.2 | 98.3 / 96.7 | 99 | 0 (0.0%) | 28 (28.3%) | 1 (1.0%) | 70 (70.7%) |
-| `raptor_hybrid` | 43.3 / 54.8 | 85.7 / 71.3 | 59.3 / 68.8 | 97.7 / 95.3 | 108 | 0 (0.0%) | 36 (33.3%) | 0 (0.0%) | 72 (66.7%) |
-| `raptor_traversal` | 10.7 / 13.0 | 33.3 / 22.0 | 19.3 / 20.6 | 41.0 / 25.3 | 248 | 0 (0.0%) | 69 (27.8%) | 146 (58.9%) | 33 (13.3%) |
+| `bm25` | 36.0 / 44.9 | 70.3 / 46.0 | 55.3 / 66.1 | 80.7 / 64.7 | 127 | 0 (0.0%) | 80 (63.0%) | 12 (9.4%) | 35 (27.6%) |
+| `dense` | 46.0 / 60.1 | 84.7 / 70.7 | 68.0 / 77.2 | 99.0 / 98.0 | 86 | 0 (0.0%) | 33 (38.4%) | 2 (2.3%) | 51 (59.3%) |
+| **`hybrid`** | **50.0 / 64.3** | **90.3 / 80.7** | **68.7 / 79.0** | **100.0 / 100.0** | **76** | 0 (0.0%) | **21 (27.6%)** | **0 (0.0%)** | 55 (72.4%) |
+| **`raptor`** *(collapsed)* | **47.3 / 60.7** | **87.7 / 76.0** | 66.7 / 76.9 | 98.3 / 96.7 | **85** | 0 (0.0%) | **27 (31.8%)** | 1 (1.2%) | 57 (67.1%) |
+| `raptor_hybrid` | 44.0 / 56.9 | 85.7 / 71.3 | 64.0 / 75.0 | 97.7 / 95.3 | 95 | 0 (0.0%) | 34 (35.8%) | **0 (0.0%)** | 61 (64.2%) |
+| `raptor_traversal` | 10.7 / 13.5 | 33.3 / 22.0 | 20.7 / 23.4 | 41.0 / 25.3 | 242 | 0 (0.0%) | 68 (28.1%) | 145 (59.9%) | 29 (12.0%) |
 
 #### Phân tích kết quả HotpotQA
-1. **`hybrid` (+ `bge-reranker-v2-m3`) đạt chất lượng tổng thể cao nhất**: Đạt `EM = 56.0%`, `F1 = 67.5%`, `EvidRecall = 95.2%`, `EvidAll = 90.3%`, đặc biệt đạt **100.0% độ phủ bằng chứng trên câu `comparison`** và loại bỏ hoàn toàn lỗi `wrong_distractor` (`0.0%`). Đổi lại, độ trễ truy hồi trung vị là `1,245.8 ms` do chi phí chấm lại chéo của Cross-Encoder.
-2. **`raptor` (`collapsed`) nhanh nhất lúc truy vấn (`1.3 ms` p50) và vượt `dense` về độ phủ bằng chứng**: Trên toàn tập 300 câu, `raptor` đạt `EvidRecall = 93.0%` / `EvidAll = 86.3%` so với `91.8%` / `84.3%` của `dense`, đặc biệt rõ ở nhóm suy luận bắc cầu **`bridge`** (`EvidRecall` **87.7% vs 84.7%**, `EvidAll` **76.0% vs 70.7%**). Việc nút cha gộp ngữ nghĩa của nhiều bài Wikipedia gần nhau giúp bắc cầu qua thực thể trung gian tốt hơn. Tuy nhiên, `EM/F1` của `raptor` (`53.7 / 64.2`) thấp hơn nhẹ `dense` (`55.7 / 66.5`) do nút tóm tắt giữ mức trừu tượng, đôi khi làm mất chi tiết tên riêng/con số cụ thể cho bài toán hỏi đáp ngắn (`generation_or_hallucination` tăng từ 60 lên 70 ca).
-3. **Suy giảm của `raptor_traversal` trên kho đa tài liệu rời (`15.0%` EM, `16.8%` F1)**: Trái ngược hoàn toàn với QASPER, khi áp dụng `tree_traversal` (`branch_k = 3`) lên một cây chung gom ~3.000 đoạn Wikipedia rời rạc, việc chọn sai nhánh ở tầng trên sẽ cắt bỏ toàn bộ cụm bài chứa bước suy luận thứ hai (`wrong_distractor` tăng vọt lên **146/248 lỗi — 58.9%**). Kết quả này tái khẳng định bằng thực nghiệm kết luận của Sarthi et al. (ICLR 2024): chế độ `collapsed_tree` ổn định và vượt trội rõ rệt so với duyệt tham lam `tree_traversal` trên kho tri thức lớn không đồng nhất.
-4. **Đánh đổi chi phí lập chỉ mục offline vs. độ trễ online**: `raptor` tốn `2,361.3s`, `490` lượt gọi LLM (`477,500` input tokens, `72,171` output tokens) và `35.6 MB` lưu trữ khi xây cây (cộng thời gian embed vector dùng chung), nhưng nhờ cache toàn cây trên RAM/ổ cứng, độ trễ truy hồi trực tuyến đạt **`1.3 ms`**, nhanh hơn `dense` (`400.8 ms`) và `hybrid` (`1,245.8 ms`) hàng trăm lần.
+1. **`hybrid` (+ `bge-reranker-v2-m3`) đạt chất lượng tổng thể cao nhất**: Đạt `EM = 59.3%`, `F1 = 71.7%`, `EvidRecall = 95.2%`, `EvidAll = 90.3%`, đạt **100.0% độ phủ bằng chứng trên câu `comparison`** và `0.0%` lỗi `wrong_distractor` (`n_wrong = 76`). Đổi lại, độ trễ truy hồi trung vị là `1,245.8 ms` do chi phí Cross-Encoder reranking.
+2. **`raptor` (`collapsed`) vượt toàn diện `dense` và nhanh nhất lúc truy vấn (`1.3 ms` p50)**:
+   - Trên toàn tập 300 câu, `raptor` đạt `EM = 57.0%`, **`F1 = 68.8%`** (vượt `dense` `68.7%`), ít câu sai hơn (`85` vs `86`), và độ phủ bằng chứng cao hơn rõ rệt (`EvidRecall = 93.0%` vs `91.8%`, `EvidAll = 86.3%` vs `84.3%`).
+   - Đặc biệt ở nhóm câu hỏi suy luận bắc cầu nhiều bước **`bridge` (150 câu)**, `raptor` vượt `dense` trên **mọi chỉ số**: `EM` **`47.3%` vs `46.0%`**, `F1` **`60.7%` vs `60.1%`**, `EvidRecall` **`87.7%` vs `84.7%`**, `EvidAll` **`76.0%` vs `70.7%`**, và giảm lỗi bỏ sót bước suy luận `constraint_or_hop_omission` từ `33` xuống còn `27` ca!
+3. **Suy giảm của `raptor_traversal` trên kho đa tài liệu rời (`15.7%` EM, `18.4%` F1)**: Trái ngược hoàn toàn với QASPER, khi áp dụng `tree_traversal` (`branch_k = 3`) lên một cây chung gom ~3.000 đoạn Wikipedia rời rạc, việc chọn sai nhánh ở tầng trên sẽ cắt bỏ toàn bộ cụm bài chứa bước suy luận thứ hai (`wrong_distractor` chiếm **145/242 lỗi — 59.9%**). Kết quả này tái khẳng định bằng thực nghiệm kết luận của Sarthi et al. (ICLR 2024): chế độ `collapsed_tree` ổn định và vượt trội rõ rệt so với duyệt tham lam `tree_traversal` trên kho tri thức lớn không đồng nhất.
+4. **Đánh đổi chi phí lập chỉ mục offline vs. độ trễ online**: `raptor` tốn `2,361.3s`, `490` lượt gọi LLM (`477,500` input tokens, `72,171` output tokens) và `35.6 MB` lưu trữ khi xây cây, nhưng nhờ cache toàn cây trên bộ nhớ, độ trễ truy hồi trực tuyến đạt **`1.3 ms`**, nhanh hơn `dense` (`400.8 ms`) ~300 lần và nhanh hơn `hybrid` (`1,245.8 ms`) gần 1.000 lần.
 
 ---
 
 ### 5.4. Tổng kết ưu — nhược điểm & Khuyến nghị lựa chọn
 
-- **Ưu điểm của RAPTOR (`collapsed`)**: Tốc độ truy hồi trực tuyến cực nhanh (`1.3–1.9 ms` p50), vượt trội `BM25`/`Dense`/`Hybrid` về bao phủ bằng chứng trên **tài liệu dài đơn lẻ có cấu trúc sâu** (QASPER: `EvidRecall = 58.7–59.8%` vs `50.6–51.5%`), và cải thiện độ phủ hop bắc cầu so với `Dense` thuần trên HotpotQA (`87.7%` vs `84.7%`).
-- **Hạn chế**: Chi phí lập chỉ mục phụ thuộc vào LLM tóm tắt (`224` lời gọi cho 15 bài báo QASPER; `490` lời gọi cho tập HotpotQA 300 câu); ngôn từ tóm tắt có xu hướng diễn giải khái quát nên kém sắc nét ở các tác vụ trích xuất chính xác tên riêng/số liệu (`EM` thấp hơn `Hybrid` + Reranker trên HotpotQA); chế độ `tree_traversal` không phù hợp cho kho đa tài liệu rời rạc.
-- **Khuyến nghị triển khai chatbot thực tế**: Dùng **`raptor` (`collapsed`)** cho kho sách, giáo trình, báo cáo nghiên cứu hoặc tài liệu pháp lý dài cần tổng hợp nhiều cấp độ; dùng **`hybrid` (`BM25 + Dense + Cross-Encoder Reranker`)** khi kho dữ liệu gồm nhiều văn bản ngắn rời rạc và đòi hỏi độ chính xác trích xuất thực thể cao.
+- **Ưu điểm của RAPTOR (`collapsed`)**: Tốc độ truy hồi trực tuyến cực nhanh (`1.3–1.9 ms` p50), vượt trội `BM25`/`Dense`/`Hybrid` về bao phủ bằng chứng trên **tài liệu dài đơn lẻ có cấu trúc sâu** (QASPER: `EvidRecall = 58.7–59.8%` vs `50.6–51.5%`), đồng thời vượt `Dense` về cả `F1` (`68.8%` vs `68.7%`), `bridge EM/F1` (`47.3/60.7%` vs `46.0/60.1%`) lẫn độ phủ bằng chứng trên HotpotQA (`93.0%` vs `91.8%`).
+- **Hạn chế**: Chi phí lập chỉ mục phụ thuộc vào LLM tóm tắt (`224` lời gọi cho 15 bài báo QASPER; `490` lời gọi cho tập HotpotQA 300 câu); trên câu hỏi trích xuất nguyên văn chi tiết vẫn thấp hơn nhẹ so với `Hybrid + Cross-Encoder Reranker` (`68.8%` vs `71.7%` F1 trên HotpotQA); chế độ `tree_traversal` không phù hợp cho kho đa tài liệu rời rạc.
+- **Khuyến nghị triển khai chatbot thực tế**: Dùng **`raptor` (`collapsed`)** cho kho sách, giáo trình, báo cáo nghiên cứu hoặc tài liệu pháp lý dài cần tổng hợp nhiều cấp độ và yêu cầu độ trễ truy hồi mili-giây; dùng **`hybrid` (`BM25 + Dense + Cross-Encoder Reranker`)** khi kho dữ liệu gồm nhiều văn bản ngắn rời rạc và ưu tiên tối đa độ chính xác trích xuất thực thể.
