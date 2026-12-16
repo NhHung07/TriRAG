@@ -161,43 +161,10 @@ TRONG HỆ THỐNG HỎI ĐÁP RAG\par}
 \hypersetup{pageanchor=true}
 \setcounter{page}{1}
 
-\vspace*{14pt}
-\noindent\rule{\textwidth}{3.2pt}
-\vspace{8pt}
-\begin{center}
-  {\LARGE\bfseries Khảo sát và so sánh thực nghiệm các phương pháp truy hồi tri thức trong hệ thống hỏi đáp RAG}
-\end{center}
+\section*{Tóm tắt}
+Báo cáo trình bày TriRAG, khung thực nghiệm đối chứng 11 cấu hình truy hồi thuộc bốn họ kiến trúc: truy hồi phẳng kết hợp xếp hạng lại (BM25, Dense, Hybrid RRF + Cross-Encoder), cây tóm tắt phân cấp (RAPTOR), đồ thị tri thức hai cấp (LightRAG) và khớp đồ thị con sao-cầu (SG-RAG). Để tách biệt hiệu quả cấu trúc chỉ mục khỏi sai lệch mô hình nền, mọi phương pháp dùng chung bộ nhúng BAAI/bge-m3 (1,024 chiều), trần ngữ cảnh 2,000 token và bộ sinh gemini-3.1-flash-lite ở nhiệt độ 0.0. Thực nghiệm trên bốn tập dữ liệu chuẩn cho thấy thứ hạng kiến trúc đảo chiều rõ theo cấu trúc kho tri thức: Hybrid phẳng dẫn đầu kho đoạn ngắn HotpotQA (59.3\% EM, 71.7\% F1, 90.3\% EvidAll, 0 lượt gọi LLM lập chỉ mục); RAPTOR dẫn đầu độ phủ bằng chứng trên bài báo dài QASPER (59.8\% traversal, 58.7\% collapsed, độ trễ truy hồi 1.1--1.9 ms); LightRAG thắng Dense (53.2\%) và Naive (53.4\%) trên câu hỏi tổng hợp toàn cục UltraDomain; còn SG-RAG đạt 87.7\% EM và 95.3\% EvidRec trên đồ thị đa ràng buộc FB-ERQA với 0 lượt gọi LLM. Nhóm đồng thời phân tích sự dịch chuyển lỗi từ truy hồi sang sinh đáp án và xây dựng ứng dụng hỏi đáp giáo trình tiếng Việt trên Streamlit. Mã nguồn và dữ liệu thực nghiệm được công bố tại \url{https://github.com/NhHung07/TriRAG}.
+
 \vspace{6pt}
-\noindent\rule{\textwidth}{0.9pt}
-\vspace{10pt}
-
-\begin{center}
-  {\small Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội}\\[2.5pt]
-  {\small Học phần Xử lý ngôn ngữ tự nhiên}\\[2.5pt]
-  {\small Giảng viên hướng dẫn: TS. Vương Thị Hải Yến}\\[2.5pt]
-  {\small Mã nguồn và dữ liệu thực nghiệm: \url{https://github.com/NhHung07/TriRAG}}
-
-  \vspace{12pt}
-  \begin{tabular}{@{}p{0.46\textwidth}p{0.46\textwidth}@{}}
-    \centering Trần Nhật Hưng\\{\small MSSV: 24021507}\\[8pt]
-    \centering Trịnh Thiên Quang\\{\small MSSV: 24021611}
-    &
-    \centering Phạm Đức Hùng\\{\small MSSV: 24021499}\\[8pt]
-    \centering Cao Anh Minh\\{\small MSSV: 24021563}
-  \end{tabular}
-\end{center}
-
-\vspace{16pt}
-\begin{list}{}{\leftmargin=0.85cm \rightmargin=0.85cm \topsep=0pt \parsep=4pt}
-\item[]
-\begin{center}
-  {\normalsize\bfseries Tóm tắt}
-\end{center}
-\vspace{2pt}
-Báo cáo trình bày TriRAG, khung thực nghiệm đối chứng 11 cấu hình truy hồi thuộc bốn họ kiến trúc: truy hồi phẳng kết hợp xếp hạng lại (BM25, Dense, Hybrid RRF + Cross-Encoder), cây tóm tắt phân cấp (RAPTOR), đồ thị tri thức hai cấp (LightRAG) và khớp đồ thị con sao-cầu (SG-RAG). Để tách biệt hiệu quả cấu trúc chỉ mục khỏi sai lệch mô hình nền, mọi phương pháp dùng chung bộ nhúng BAAI/bge-m3 (1,024 chiều), trần ngữ cảnh 2,000 token và bộ sinh gemini-3.1-flash-lite ở nhiệt độ 0.0. Thực nghiệm trên bốn tập dữ liệu chuẩn cho thấy thứ hạng kiến trúc đảo chiều rõ theo cấu trúc kho tri thức: Hybrid phẳng dẫn đầu kho đoạn ngắn HotpotQA (59.3\% EM, 71.7\% F1, 90.3\% EvidAll, 0 lượt gọi LLM lập chỉ mục); RAPTOR dẫn đầu độ phủ bằng chứng trên bài báo dài QASPER (59.8\% traversal, 58.7\% collapsed, độ trễ truy hồi 1.1--1.9 ms); LightRAG thắng Dense (53.2\%) và Naive (53.4\%) trên câu hỏi tổng hợp toàn cục UltraDomain; còn SG-RAG đạt 87.7\% EM và 95.3\% EvidRec trên đồ thị đa ràng buộc FB-ERQA với 0 lượt gọi LLM. Nhóm đồng thời phân tích sự dịch chuyển lỗi từ truy hồi sang sinh đáp án và xây dựng ứng dụng hỏi đáp giáo trình tiếng Việt trên Streamlit.
-\end{list}
-
-\newpage
 {\setlength{\parskip}{2pt}
 \tableofcontents
 }
