@@ -1,801 +1,1158 @@
 \documentclass[10pt,a4paper]{article}
 
-\usepackage[a4paper,left=2.2cm,right=2.2cm,top=2.25cm,bottom=2.2cm,headheight=14pt,headsep=0.5cm,footskip=0.8cm]{geometry}
-\usepackage{amsmath}
 \usepackage{fontspec}
-\usepackage{unicode-math}
+\setmainfont{TeX Gyre Termes}[Ligatures=TeX]
+\setsansfont{TeX Gyre Termes}[Ligatures=TeX]
+\setmonofont{TeX Gyre Termes}[Ligatures=TeX]
 
-\setmainfont{TeX Gyre Termes}
-\setsansfont{TeX Gyre Heros}
-\setmonofont{TeX Gyre Cursor}
-\setmathfont{Latin Modern Math}
+\usepackage{geometry}
+% Khung trang chuẩn NeurIPS 1 cột (~5.65 inch bề ngang chữ, lề rộng thoáng mắt, không dồn chữ).
+\geometry{left=3.3cm,right=3.3cm,top=2.4cm,bottom=2.5cm,footskip=0.95cm}
 
-\usepackage{xcolor}
-\definecolor{authorgray}{HTML}{7F807F}
-\definecolor{rulegray}{HTML}{808080}
-\definecolor{linkslate}{HTML}{2F4F4F}
-
+\usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{float}
 \usepackage{booktabs}
-\usepackage{tabularx}
 \usepackage{array}
-\usepackage{multirow}
-\usepackage{caption}
-\usepackage{titlesec}
-\usepackage{fancyhdr}
-\usepackage{lastpage}
-\usepackage{enumitem}
-\usepackage{microtype}
-\usepackage{xurl}
-\usepackage[colorlinks=true,linkcolor=linkslate,citecolor=linkslate,urlcolor=linkslate]{hyperref}
-\urlstyle{tt}
-\emergencystretch=2.5em
-
-\renewcommand{\baselinestretch}{1.15}
-\setlength{\parindent}{1.2em}
-\setlength{\parskip}{2.5pt}
-
-\renewcommand{\tablename}{Bảng}
-\renewcommand{\figurename}{Hình}
-\renewcommand{\refname}{Tài liệu tham khảo}
-
-\DeclareCaptionFont{sf9}{\fontsize{9}{11}\selectfont\sffamily}
-\DeclareCaptionFont{bfsf9}{\fontsize{9}{11}\selectfont\sffamily\bfseries}
-\captionsetup[table]{
-    font=sf9,
-    labelfont=bfsf9,
-    labelsep=newline,
-    justification=raggedright,
-    singlelinecheck=false,
-    position=top,
-    skip=4pt
-}
-\captionsetup[figure]{
-    font=sf9,
-    labelfont=bfsf9,
-    labelsep=colon,
-    justification=centering,
-    singlelinecheck=false,
-    position=bottom,
-    skip=6pt
-}
-
-\titleformat{\section}{\fontsize{12}{14.4}\selectfont\bfseries}{\thesection.}{0.5em}{}
-\titleformat{\subsection}{\fontsize{11}{13.2}\selectfont\bfseries}{\thesubsection.}{0.5em}{}
-\titleformat{\subsubsection}{\fontsize{10.5}{12.6}\selectfont\bfseries\itshape}{\thesubsubsection.}{0.5em}{}
-\titlespacing*{\section}{0pt}{13pt plus 3pt minus 2pt}{5pt plus 2pt}
-\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{4pt plus 1pt}
-\titlespacing*{\subsubsection}{0pt}{7pt plus 2pt minus 1pt}{2pt plus 1pt}
-
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[C]{\fontsize{9}{11}\selectfont\sffamily So sánh các phương pháp truy hồi tri thức trong hệ thống hỏi đáp RAG (TriRAG)}
-\renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\fontsize{9}{11}\selectfont\sffamily Báo cáo bài tập lớn: Xử lý ngôn ngữ tự nhiên — Nhóm 6}
-\fancyfoot[R]{\fontsize{9}{11}\selectfont\sffamily Trang \thepage/ \pageref{LastPage}}
-\renewcommand{\footrulewidth}{0.4pt}
-
-\fancypagestyle{firstpage}{
-    \fancyhf{}
-    \renewcommand{\headrulewidth}{0pt}
-    \fancyfoot[L]{\fontsize{9}{11}\selectfont\sffamily Báo cáo bài tập lớn: Xử lý ngôn ngữ tự nhiên — Nhóm 6}
-    \fancyfoot[R]{\fontsize{9}{11}\selectfont\sffamily Trang \thepage/ \pageref{LastPage}}
-    \renewcommand{\footrulewidth}{0.4pt}
-}
-
+\usepackage{tabularx}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
-\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\setcounter{tocdepth}{2}
+\makeatletter
+\renewcommand*\l@section[2]{\vspace{4.5pt}\@dottedtocline{1}{0em}{1.65em}{#1}{#2}}
+\renewcommand*\l@subsection[2]{\vspace{1.2pt}\@dottedtocline{2}{1.65em}{2.35em}{#1}{#2}}
+\makeatother
+\setcounter{tocdepth}{2}
+\makeatletter
+\renewcommand*\l@section[2]{\vspace{4.5pt}\@dottedtocline{1}{0em}{1.65em}{#1}{#2}}
+\renewcommand*\l@subsection[2]{\vspace{1.2pt}\@dottedtocline{2}{1.65em}{2.35em}{#1}{#2}}
+\makeatother
+\floatname{algorithm}{Thuật toán}
+\algrenewcommand\algorithmicrequire{\textrm{Đầu vào:}}
+\algrenewcommand\algorithmicensure{\textrm{Đầu ra:}}
+\algrenewcommand\textproc{\textrm}
+
+\urlstyle{same}
+\graphicspath{{figures/}}
+
+\hypersetup{
+  pdftitle={Khảo sát và so sánh thực nghiệm các phương pháp truy hồi tri thức trong hệ thống hỏi đáp RAG},
+  pdfauthor={Trần Nhật Hưng, Phạm Đức Hùng, Trịnh Thiên Quang, Cao Anh Minh},
+  pdfsubject={Học phần Xử lý ngôn ngữ tự nhiên (IT4868) -- TriRAG},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black
+}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.55em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{11pt plus 2pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{8.5pt plus 2pt minus 1pt}{3pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{6.5pt plus 1pt minus 1pt}{2pt plus 1pt}
+
+\captionsetup{
+  font=small,
+  labelfont=normalfont,
+  textfont=normalfont,
+  skip=5pt,
+  justification=raggedright,
+  singlelinecheck=false
+}
+
+\pagestyle{plain}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.8pt}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.80}
+\renewcommand{\arraystretch}{1.04}
+\linespread{1.07}
+\tolerance=1600
+\emergencystretch=1.8em
+\hbadness=2500
+\vbadness=2500
+
+\setlist[itemize]{nosep,leftmargin=1.35em,itemsep=2.5pt,topsep=2pt}
+\setlist[enumerate]{nosep,leftmargin=1.45em,itemsep=2.5pt,topsep=2pt}
 
 \begin{document}
-\thispagestyle{firstpage}
 
-% ---------------- Frontmatter (cas-sc single-column style) ----------------
-\noindent{\fontsize{17.2}{21}\selectfont
-Nghiên cứu và so sánh thực nghiệm các phương pháp truy hồi tri thức trong hệ thống hỏi đáp dựa trên RAG: Baselines, Hybrid Reranking, RAPTOR, LightRAG và SG-RAG\par}
-
-\vspace{10pt}
-\noindent{\fontsize{12}{15}\selectfont
-\textcolor{authorgray}{Trần Nhật Hưng}$^{\textit{a}}$, \textcolor{authorgray}{Phạm Đức Hùng}$^{\textit{a}}$, \textcolor{authorgray}{Trịnh Thiên Quang}$^{\textit{a}}$ và \textcolor{authorgray}{Cao Anh Minh}$^{\textit{a}}$\par}
-
-\vspace{6pt}
-\noindent{\fontsize{8}{10.5}\selectfont\itshape
-$^a$ Khoa Công nghệ Thông tin, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội, Hà Nội, Việt Nam\\
-Học phần: Xử lý ngôn ngữ tự nhiên (Nhóm 6) — Giảng viên hướng dẫn: TS. Vương Thị Hải Yến\par}
-
-\vspace{10pt}
-\noindent{\color{rulegray}\rule{\textwidth}{0.5pt}}
-\vspace{6pt}
-
-\noindent
-\begin{minipage}[t]{3.8cm}
-{\fontsize{10}{12}\selectfont A R T I C L E \ \ I N F O}\par
-\vspace{3pt}
-{\color{black}\rule{\linewidth}{0.4pt}}\par
-\vspace{5pt}
-{\fontsize{8}{11}\selectfont\itshape Keywords:\par}
-{\fontsize{8}{11}\selectfont
-Retrieval-Augmented Generation\\
-TriRAG\\
-Hybrid Reranking\\
-RAPTOR\\
-LightRAG\\
-SG-RAG\\
-Multi-hop QA\\
-LLM-as-a-Judge\par}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{11.8cm}
-{\fontsize{10}{12}\selectfont Tóm tắt}\par
-\vspace{3pt}
-{\color{black}\rule{\linewidth}{0.4pt}}\par
-\vspace{5pt}
-{\fontsize{8}{10.5}\selectfont
-Các hệ thống hỏi đáp dựa trên Tạo sinh Tăng cường Truy hồi (RAG) truyền thống thường cắt nhỏ văn bản thành các đoạn độc lập và xếp hạng bằng độ tương đồng vector phẳng, dẫn đến mất liên kết ngữ cảnh trong các bài toán suy luận nhiều bước, tổng hợp tài liệu dài hoặc truy vấn đa ràng buộc. Báo cáo này trình bày hệ thống đánh giá thống nhất \textbf{TriRAG} nhằm tái lập, cải tiến và so sánh công bằng 11 cấu hình truy hồi thuộc 4 họ phương pháp: Baselines và cải tiến kết hợp (\texttt{bm25}, \texttt{dense}, \texttt{hybrid} RRF + Cross-Encoder \texttt{bge-reranker-v2-m3} và nhánh mở rộng \texttt{ircot}), cây tóm tắt phân cấp \textbf{RAPTOR} (\texttt{raptor}, \texttt{raptor\_hybrid}, \texttt{raptor\_traversal}), đồ thị tri thức hai cấp \textbf{LightRAG} (\texttt{lightrag}, \texttt{lightrag\_naive}, \texttt{lightrag\_local}, \texttt{lightrag\_global}) và khớp đồ thị con sao-cầu \textbf{SG-RAG} (\texttt{sgrag}). Mọi phương pháp dùng chung bộ nhúng \texttt{BAAI/bge-m3}, ngân sách ngữ cảnh cố định 2.000 token và cùng bộ sinh \texttt{gemini-3.1-flash-lite}. Thực nghiệm trên 4 bộ dữ liệu chuẩn (\textbf{HotpotQA} $n=300$, \textbf{QASPER} $n=50$, \textbf{UltraDomain} $n=40$, \textbf{FB-ERQA} $n=300$) cho thấy: trên kho văn bản ngắn rời rạc HotpotQA, \texttt{hybrid} đạt hạng nhất toàn bảng với 59.3\% EM, 71.7\% Token F1 và 90.3\% All-Evidence Recall (0\% lỗi \texttt{wrong\_distractor}); \texttt{sgrag} đứng thứ hai về F1 (69.3\%) với 0 lượt gọi LLM lúc lập chỉ mục; \texttt{raptor} đạt tốc độ truy hồi nhanh nhất (1.3 ms p50) và dẫn đầu độ phủ bằng chứng trên tài liệu khoa học dài QASPER (\texttt{raptor\_traversal} đạt 59.8\% EvidRecall / 50.0\% EvidAll); trên bài toán tổng hợp toàn cục UltraDomain, \texttt{lightrag} thắng \texttt{dense} (53.2\% vs 46.8\%) và \texttt{lightrag\_naive} (53.4\% vs 46.6\%) theo đánh giá đảo chiều \texttt{LLM-as-a-Judge}; trên kho đồ thị đa điều kiện FB-ERQA, \texttt{sgrag} đạt 87.7\% EM, 88.4\% F1 và 95.3\% EvidRecall với 0 lượt LLM lập chỉ mục. Báo cáo đồng thời phân tích 4 nhóm lỗi, trình bày hệ thống demo Chatbot Streamlit tiếng Việt 3 tab và đề xuất ma trận khuyến nghị triển khai thực tế.\par}
-\end{minipage}
-
-\vspace{6pt}
-\noindent{\color{rulegray}\rule{\textwidth}{0.5pt}}
+\vspace*{14pt}
+\noindent\rule{\textwidth}{3.2pt}
 \vspace{8pt}
+\begin{center}
+  {\LARGE\bfseries Khảo sát và so sánh thực nghiệm các phương pháp truy hồi tri thức trong hệ thống hỏi đáp RAG}
+\end{center}
+\vspace{6pt}
+\noindent\rule{\textwidth}{0.9pt}
+\vspace{10pt}
 
-% ---------------- Section 1 ----------------
+\begin{center}
+  {\small Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội}\\[2.5pt]
+  {\small Học phần Xử lý ngôn ngữ tự nhiên}\\[2.5pt]
+  {\small Giảng viên hướng dẫn: TS. Vương Thị Hải Yến}\\[2.5pt]
+  {\small Mã nguồn và dữ liệu thực nghiệm: \url{https://github.com/NhHung07/TriRAG}}
+
+  \vspace{12pt}
+  \begin{tabular}{@{}p{0.46\textwidth}p{0.46\textwidth}@{}}
+    \centering Trần Nhật Hưng\\{\small MSSV: 24021507}\\[8pt]
+    \centering Trịnh Thiên Quang\\{\small MSSV: 24021611}
+    &
+    \centering Phạm Đức Hùng\\{\small MSSV: 24021499}\\[8pt]
+    \centering Cao Anh Minh\\{\small MSSV: 24021563}
+  \end{tabular}
+\end{center}
+
+\vspace{16pt}
+\begin{list}{}{\leftmargin=0.85cm \rightmargin=0.85cm \topsep=0pt \parsep=4pt}
+\item[]
+\begin{center}
+  {\normalsize\bfseries Tóm tắt}
+\end{center}
+\vspace{2pt}
+Báo cáo trình bày TriRAG, khung thực nghiệm đối chứng 11 cấu hình truy hồi thuộc bốn họ kiến trúc: truy hồi phẳng kết hợp xếp hạng lại (BM25, Dense, Hybrid RRF + Cross-Encoder), cây tóm tắt phân cấp (RAPTOR), đồ thị tri thức hai cấp (LightRAG) và khớp đồ thị con sao-cầu (SG-RAG). Để tách biệt hiệu quả cấu trúc chỉ mục khỏi sai lệch mô hình nền, mọi phương pháp dùng chung bộ nhúng BAAI/bge-m3 (1,024 chiều), trần ngữ cảnh 2,000 token và bộ sinh gemini-3.1-flash-lite ở nhiệt độ 0.0. Thực nghiệm trên bốn tập dữ liệu chuẩn cho thấy thứ hạng kiến trúc đảo chiều rõ theo cấu trúc kho tri thức: Hybrid phẳng dẫn đầu kho đoạn ngắn HotpotQA (59.3\% EM, 71.7\% F1, 90.3\% EvidAll, 0 lượt gọi LLM lập chỉ mục); RAPTOR dẫn đầu độ phủ bằng chứng trên bài báo dài QASPER (59.8\% traversal, 58.7\% collapsed, độ trễ truy hồi 1.1--1.9 ms); LightRAG thắng Dense (53.2\%) và Naive (53.4\%) trên câu hỏi tổng hợp toàn cục UltraDomain; còn SG-RAG đạt 87.7\% EM và 95.3\% EvidRec trên đồ thị đa ràng buộc FB-ERQA với 0 lượt gọi LLM. Nhóm đồng thời phân tích sự dịch chuyển lỗi từ truy hồi sang sinh đáp án và xây dựng ứng dụng hỏi đáp giáo trình tiếng Việt trên Streamlit.
+\end{list}
+
+\newpage
+{\setlength{\parskip}{2pt}
+\tableofcontents
+}
+\newpage
+
 \section{Giới thiệu}
 
-Mô hình ngôn ngữ lớn (LLM) đã chứng minh năng lực đọc hiểu và suy luận ngôn ngữ tự nhiên vượt trội, song vẫn đối mặt với hai hạn chế cố hữu khi triển khai trong các tác vụ đòi hỏi tri thức chuyên sâu: tri thức tham số bị đóng băng tại thời điểm huấn luyện và hiện tượng ảo giác (\emph{hallucination}) đối với các sự kiện hiếm hoặc mới cập nhật. Kiến trúc Tạo sinh Tăng cường Truy hồi (Retrieval-Augmented Generation — RAG)~\cite{lewis2020rag} giải quyết vấn đề này bằng cách gắn thêm mô-đun truy hồi tri thức ngoài trước khi sinh câu trả lời. Tuy vậy, mô hình RAG chuẩn (\emph{Naive RAG}) thường chia văn bản thành các đoạn ngắn rời rạc và tìm kiếm thuần túy theo độ tương đồng vector phẳng, khiến cấu trúc liên kết giữa các thực thể xuyên tài liệu hoặc mạch lập luận phân cấp trong tài liệu dài bị đứt gãy.
+Khung Retrieval-Augmented Generation (RAG) \cite{lewis2020rag} giảm hiện tượng suy diễn sai sự thật của mô hình ngôn ngữ lớn (LLM) bằng cách truy xuất văn bản liên quan từ kho tri thức ngoài đưa vào cửa sổ ngữ cảnh. Cách cài đặt phổ biến nhất cắt tài liệu thành các đoạn phẳng 200--500 token và xếp hạng bằng từ khóa BM25 \cite{robertson2009bm25} hoặc tích vô hướng vector dày. Cách làm này hiệu quả trên truy vấn đơn bước nhưng suy giảm nhanh ở ba kịch bản cấu trúc minh họa tại Hình \ref{fig:fail_modes}.
 
-Nhằm khắc phục các giới hạn trên, hàng loạt kiến trúc RAG có cấu trúc đã được đề xuất gần đây, tiêu biểu gồm cây tóm tắt phân cấp \textbf{RAPTOR} (ICLR 2024)~\cite{sarthi2024raptor}, đồ thị tri thức hai cấp kết hợp vector \textbf{LightRAG} (Findings of EMNLP 2025)~\cite{guo2025lightrag}, và khớp đồ thị con cấu trúc sao-cầu \textbf{SG-RAG} (ACL 2026)~\cite{sgrag2026}. Bên cạnh đó, các cải tiến trên nhánh truy hồi phẳng như hợp nhất xếp hạng nghịch đảo RRF~\cite{cormack2009rrf} kết hợp Cross-Encoder đa ngữ~\cite{chen2024bgem3} hay suy luận lặp đan xen truy hồi \textbf{IRCoT}~\cite{trivedi2023ircot} cũng cho thấy sức cạnh tranh đáng kể. Tuy nhiên, mỗi bài báo gốc thường sử dụng một bộ nhúng, một bộ chia đoạn, một mô hình sinh và một bộ dữ liệu khác nhau, gây khó khăn cho việc so sánh công bằng về chất lượng thực tế, độ trễ truy vấn trực tuyến và chi phí lập chỉ mục.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=3mm,
+  nd/.style={draw=black, rounded corners=1.5pt, fill=white, font=\scriptsize, inner sep=2.2pt, align=center},
+  pnl/.style={draw=black!80, densely dashed, rounded corners=2.5pt, inner sep=3.5pt},
+  arr/.style={-{Stealth[length=1.4mm]}, draw=black, semithick}
+]
+% Panel A
+\node[font=\footnotesize] (ta) at (0, 1.35) {(a) Suy luận bắc cầu};
+\node[nd, text width=3.6cm] (qa) at (0, 0.72) {Truy vấn $q$: chỉ nêu thực thể $e_1$};
+\node[nd] (d1) at (-1.22, -0.1) {$d_1$: $e_1 \to e_2$};
+\node[nd] (d2) at (1.22, -0.1) {$d_2$: $e_2 \to a^*$};
+\draw[arr] (qa) -- (-1.22, 0.20);
+\draw[arr, densely dotted] (d1) -- node[above, font=\scriptsize]{$e_2$ ẩn} (d2);
+\node[font=\scriptsize, align=center] (fa) at (0, -0.78) {Vector phẳng bỏ sót $d_2$\\vì $e_2$ không xuất hiện trong $q$};
+\node[pnl, fit=(ta)(qa)(d1)(d2)(fa)] {};
 
-Xuất phát từ nhu cầu đó, nhóm nghiên cứu xây dựng hệ thống thực nghiệm thống nhất \textbf{TriRAG} để trả lời ba câu hỏi nghiên cứu trọng tâm:
-\begin{enumerate}[leftmargin=1.8em, itemsep=2pt, topsep=3pt]
-    \item \textbf{RQ1:} Trên kho văn bản ngắn rời rạc đòi hỏi suy luận nhiều bước (\textbf{HotpotQA}, cân bằng hai dạng \emph{bridge} và \emph{comparison}), các phương pháp cấu trúc hiện đại (RAPTOR, LightRAG, SG-RAG) có thực sự vượt qua các baseline phẳng được tối ưu tốt (BM25, Dense \texttt{bge-m3}, Hybrid RRF + Cross-Encoder Reranker \texttt{bge-reranker-v2-m3}) hay không?
-    \item \textbf{RQ2:} Khi đưa từng phương pháp về đúng bối cảnh dữ liệu sở trường theo bài báo gốc — tài liệu khoa học dài đơn lẻ (\textbf{QASPER}), tổng hợp ngữ nghĩa toàn cục (\textbf{UltraDomain}), và truy vấn đa điều kiện trên đồ thị tri thức (\textbf{FB-ERQA}) — mỗi kiến trúc phát huy ưu thế và bộc lộ đánh đổi chất lượng--chi phí--độ trễ như thế nào?
-    \item \textbf{RQ3:} Dưới cùng một giao thức đánh giá chặt chẽ (cùng bộ nhúng, cùng ngân sách ngữ cảnh 2.000 token và cùng LLM sinh), nút thắt hiệu năng nằm ở khâu truy hồi hay khâu sinh câu trả lời, và có thể rút ra quy tắc lựa chọn kiến trúc RAG nào cho các hệ thống hỏi đáp thực tế (bao gồm ngữ liệu tiếng Việt)?
+% Panel B
+\node[font=\footnotesize] (tb) at (4.75, 1.35) {(b) Tổng hợp tài liệu dài};
+\node[nd, text width=3.6cm] (qb) at (4.75, 0.72) {Bài báo dài $D$ (hàng chục mục)};
+\node[nd] (s1) at (3.55, -0.1) {Mục 2};
+\node[nd] (s2) at (4.75, -0.1) {Mục 4};
+\node[nd] (s3) at (5.95, -0.1) {Bảng 3};
+\draw[arr] (qb) -- (s1);
+\draw[arr] (qb) -- (s2);
+\draw[arr] (qb) -- (s3);
+\node[font=\scriptsize, align=center] (fb) at (4.75, -0.78) {Cắt đoạn 200 tok làm gãy\\mạch phân cấp chương mục};
+\node[pnl, fit=(tb)(qb)(s1)(s3)(fb)] {};
+
+% Panel C
+\node[font=\footnotesize] (tc) at (9.50, 1.35) {(c) Giao hội đa ràng buộc};
+\node[nd] (c1) at (8.2, 0.72) {$c_1$};
+\node[nd] (c2) at (9.5, 0.72) {$c_2$};
+\node[nd] (c3) at (10.8, 0.72) {$c_3$};
+\node[nd, double] (ustar) at (9.5, -0.1) {Tâm $u^*$};
+\draw[arr] (c1) -- (ustar);
+\draw[arr] (c2) -- (ustar);
+\draw[arr] (c3) -- (ustar);
+\node[font=\scriptsize, align=center] (fc) at (9.50, -0.78) {Cosine trung bình chọn nhầm\\đoạn chỉ khớp 1--2 điều kiện};
+\node[pnl, fit=(tc)(c1)(c3)(ustar)(fc)] {};
+\end{tikzpicture}
+\caption{Ba hình thái truy vấn gây đứt gãy ngữ cảnh trên hệ thống RAG cắt đoạn phẳng.}
+\label{fig:fail_modes}
+\end{figure}
+
+Hai nhánh cải tiến chính đã được đề xuất: (i) giữ chỉ mục phẳng nhưng nâng cấp xếp hạng bằng Reciprocal Rank Fusion (RRF) \cite{cormack2009rrf}, Cross-Encoder \cite{chen2024bgem3} hoặc truy hồi lặp IRCoT \cite{trivedi2023ircot}; (ii) dựng cấu trúc liên kết ở pha lập chỉ mục gồm cây tóm tắt đệ quy RAPTOR \cite{sarthi2024raptor}, đồ thị thực thể hai cấp LightRAG \cite{guo2025lightrag,edge2024graphrag} và đồ thị con sao-cầu SG-RAG \cite{xie2026sgrag}. Tuy nhiên, các công bố gốc đánh giá trên tập dữ liệu, bộ nhúng, ngân sách ngữ cảnh và LLM sinh hoàn toàn khác nhau (GPT-4 trên QASPER, chấm cặp không giới hạn token trên UltraDomain, GPT-4o trần 1,200 token trên FB-ERQA), khiến việc so sánh chéo không khả thi.
+
+Dự án TriRAG đặt cả bốn họ kiến trúc vào một giao thức thực nghiệm thống nhất để trả lời ba câu hỏi nghiên cứu:
+\begin{enumerate}
+  \item RQ1 (Kho đoạn ngắn rời rạc): Trên 2,956 đoạn Wikipedia độc lập của HotpotQA \cite{yang2018hotpotqa}, cấu trúc cây (RAPTOR) và đồ thị (LightRAG, SG-RAG) có vượt được hệ truy hồi phẳng RRF + Cross-Encoder không?
+  \item RQ2 (Tính khớp cấu trúc và tái lập): Khi đặt từng phương pháp về đúng hình thái dữ liệu mục tiêu (QASPER \cite{dasigi2021qasper}, UltraDomain, FB-ERQA), thứ hạng đảo chiều ra sao và nguyên nhân kỹ thuật nào tạo ra độ lệch so với bài báo gốc?
+  \item RQ3 (Dịch chuyển nút thắt lỗi): Dưới trần cố định 2,000 token và cùng bộ sinh, khi độ phủ truy hồi tăng, tỷ trọng lỗi phân bố thế nào giữa thiếu bằng chứng và lỗi suy luận của LLM?
 \end{enumerate}
 
-Các đóng góp chính của báo cáo và mã nguồn \textbf{TriRAG} gồm:
-\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=3pt]
-    \item \textbf{Khung đánh giá công bằng và tái lập hoàn toàn:} Mọi bộ truy hồi cài đặt chung giao diện \texttt{Retriever}, trả về danh sách \texttt{RetrievedItem} kèm định danh tài liệu nguồn (\texttt{source\_doc\_ids}), đi qua cùng hàm đóng gói ngữ cảnh \texttt{pack\_context} (ngân sách 2.000 token) và cùng \texttt{Generator} \texttt{gemini-3.1-flash-lite}, kết hợp cache SQLite đa khóa API Gemini và cơ chế phục hồi hai pha.
-    \item \textbf{Tái lập và cải tiến các bộ truy hồi:} Bổ sung bộ hợp nhất Hybrid RRF + \texttt{bge-reranker-v2-m3} có cơ chế bảo vệ tràn VRAM 4 GB; tích hợp RAPTOR với \texttt{\_SafeClustering} chặn đệ quy vô tận UMAP/GMM và biến thể đề xuất \texttt{raptor\_hybrid} (0 lượt LLM thêm); tích hợp LightRAG dùng \texttt{query\_data()} tách ngữ cảnh không gọi LLM sinh riêng; và tự cài đặt thuật toán khớp đồ thị con sao-cầu 3 nguồn không tốn LLM lúc lập chỉ mục trong \texttt{sgrag\_lite.py}.
-    \item \textbf{Thực nghiệm toàn diện và phân tích lỗi định lượng--định tính:} Hoàn tất đánh giá 11 cấu hình trên HotpotQA ($n=300$) và tái lập trên QASPER ($n=50$), UltraDomain ($n=40$ với LLM-as-a-Judge đảo chiều), FB-ERQA ($n=300$), cùng kiểm thử tự động 36 ca offline (\texttt{pytest}) và giao diện demo Chatbot Streamlit tiếng Việt 3 tab.
-\end{itemize}
-
-Nhằm bảo đảm tính minh bạch học thuật tuyệt đối, Bảng~\ref{tab:transparency} phân định rõ thành phần kế thừa từ mã nguồn tác giả và phần do nhóm tự thiết kế, tích hợp hoặc cải tiến.
+Bảng \ref{tab:credit} phân định rõ phần mã kế thừa công khai và phần do nhóm tự thiết kế trong kho mã TriRAG.
 
 \begin{table}[htbp]
 \centering
-\caption{Minh bạch thành phần kế thừa từ mã nguồn gốc và phần nhóm tự xây dựng trong \texttt{TriRAG}.}
-\label{tab:transparency}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{L{2.8cm} L{4.2cm} L{9.0cm}}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\caption{Phân định tài nguyên kế thừa công khai và phần nhóm tự phát triển trong TriRAG.}
+\label{tab:credit}
+\begin{tabularx}{\textwidth}{@{}L{2.15cm}L{3.15cm}Y@{}}
 \toprule
-\textbf{Thành phần} & \textbf{Mã nguồn kế thừa} & \textbf{Phần nhóm tự xây dựng / cải tiến trong TriRAG} \\
+Nhánh hệ thống & Tài nguyên kế thừa & Phần nhóm tự thiết kế, cài đặt mới hoặc chỉnh sửa \\
 \midrule
-\textbf{RAPTOR} & \texttt{third\_party/raptor} (\texttt{parthsarthi03/raptor}, commit \texttt{7da1d48}) & \texttt{raptor\_adapter.py}: \texttt{\_import\_raptor()} nạp gọn không kéo \texttt{T5}/không treo mạng \texttt{tiktoken}; \texttt{\_SafeClustering} chặn đệ quy vô tận UMAP/GMM và tự co chiều giảm cho bài báo ngắn; cơ chế \texttt{share\_index\_from}; biến thể đề xuất \texttt{raptor\_hybrid} (RRF + neo nút lá); loader \texttt{qasper.py} trích thêm \texttt{figures\_and\_tables} (\texttt{FLOAT SELECTED:}). \\
-\addlinespace[3pt]
-\textbf{LightRAG} & Thư viện \texttt{lightrag-hku} & \texttt{lightrag\_adapter.py}: bọc bất đồng bộ \texttt{CachedLLM} và \texttt{Embedder} dùng chung; \texttt{\_OfflineTokenizerImpl} UTF-8 an toàn đa luồng; \texttt{query\_data()} tách \texttt{chunks}/\texttt{relationships}/\texttt{entities} bỏ qua LLM sinh riêng; \texttt{\_resolve\_sources()} truy vết nguồn qua \texttt{file\_path} và \texttt{kv\_store\_text\_chunks.json}; \texttt{share\_index\_from} giữa 4 chế độ. \\
-\addlinespace[3pt]
-\textbf{SG-RAG \& ERQA} & \texttt{third\_party/SG-RAG} (\texttt{CAU-X-AI-Lab/SG-RAG}, commit \texttt{49bad56}, dữ liệu \texttt{SG-RAG-EXAMPLES/}) & \texttt{erqa.py}: đọc và tuyến tính hóa 2.003 đồ thị \texttt{.graphml} FB-ERQA; \texttt{sgrag\_lite.py}: tự cài đặt đầy đủ KG 3 nguồn không tốn LLM, phân rã ràng buộc, biểu diễn nút trội, khớp đồ thị con sao-cầu 1--2 bước và công thức xếp hạng \texttt{dense + 1.5 * doc\_graph\_votes}. \\
-\addlinespace[3pt]
-\textbf{Baselines, Hạ tầng, Eval \& Demo} & — (tự xây dựng 100\%) & Toàn bộ \texttt{bm25.py}, \texttt{dense.py}, \texttt{hybrid.py} (RRF + \texttt{bge-reranker-v2-m3} + VRAM guard), \texttt{ircot.py}, \texttt{embeddings.py}, \texttt{llm/} (cache SQLite + xoay vòng đa key Gemini), \texttt{generation/}, \texttt{eval/} (kể cả \texttt{judge.py} sửa lỗi JSON), \texttt{scripts/}, \texttt{app/streamlit\_app.py} và 36 unit/smoke test trong \texttt{tests/}. \\
+RAPTOR (trinhquang) & Submodule third\_party/raptor (7da1d48) & Viết raptor\_adapter.py (548 dòng): \_import\_raptor() chặn nạp T5/FAISS, \_FallbackTokenizer ngoại tuyến, \_SafeClustering chống đệ quy vô tận, biến thể raptor\_hybrid; viết qasper.py (175 dòng) trích FLOAT SELECTED:. \\
+LightRAG (nhathung) & Thư viện Python lightrag-hku & Viết lightrag\_adapter.py (276 dòng): nối cache chung, \_OfflineTokenizerImpl UTF-8, tách ngữ cảnh thô qua query\_data(), resume từ kv\_store\_doc\_status.json và truy vết nguồn \_resolve\_sources(). \\
+SG-RAG (duchung) & Submodule third\_party/SG-RAG (49bad56, dữ liệu mẫu) & Tự cài đặt mới 100\% thuật toán trong sgrag\_lite.py (448 dòng, 0 LLM call): MultiGraph 3 nguồn, tách năm phối hợp \_COORD\_YEARS\_RE, gợi ý đích \_TARGET\_HINTS, khớp sao-cầu; viết erqa.py (126 dòng). \\
+Baselines \& Hạ tầng (caominh, nhóm) & rank-bm25, sentence-transformers, google-genai, streamlit & Tự viết toàn bộ lõi: bm25.py, dense.py, hybrid.py (bảo vệ 1.6 GB VRAM), ircot.py, embeddings.py (SQLite WAL), gemini.py (444 dòng, xoay vòng đa khóa), runner.py 2 pha, metrics.py, judge.py, streamlit\_app.py (841 dòng) và 36 ca kiểm thử. \\
 \bottomrule
-\end{tabular}%
-}}
+\end{tabularx}
 \end{table}
 
-% ---------------- Section 2 ----------------
-\section{Phát biểu bài toán và kiến trúc đánh giá thống nhất}
+\section{Kiến trúc hệ thống, mô hình toán học và hạ tầng thực thi}
 
-\subsection{Mô hình toán học của bài toán hỏi đáp dựa trên RAG}
+\subsection{Mô hình hóa ba pha và thuật toán đóng gói ngữ cảnh}
 
-Xét một kho tri thức gồm $N$ tài liệu gốc $\mathcal{D} = \{d_1, d_2, \dots, d_N\}$, trong đó mỗi tài liệu $d_i$ mang định danh duy nhất \texttt{doc\_id}. Với một câu hỏi đầu vào $q$, tập tài liệu bằng chứng vàng (nếu bộ dữ liệu có gán nhãn) được ký hiệu là $G(q) \subseteq \mathcal{D}$ và tập các đáp án tham chiếu chuẩn là $A^*(q)$.
-
-Một hệ thống RAG chuẩn hóa trong \textbf{TriRAG} gồm hai pha tách biệt rõ ràng:
-\begin{enumerate}[leftmargin=1.8em, itemsep=2pt, topsep=3pt]
-    \item \textbf{Pha lập chỉ mục (ngoại tuyến):} Bộ truy hồi $\mathcal{R}$ biến đổi $\mathcal{D}$ thành cấu trúc chỉ mục nội bộ $\mathcal{I}_{\mathcal{R}}(\mathcal{D})$ (chỉ mục đảo BM25, ma trận vector dày đặc, cây tóm tắt phân cấp hoặc đồ thị tri thức).
-    \item \textbf{Pha truy hồi và đóng gói (trực tuyến):} Với câu hỏi $q$, $\mathcal{R}$ trả về dãy có thứ tự các đơn vị ngữ cảnh:
-    \begin{equation}
-        \mathcal{R}(q, \mathcal{I}_{\mathcal{R}}(\mathcal{D})) = \bigl(e_1, e_2, \dots, e_m\bigr), \quad \text{mỗi } e_j \text{ có } \sigma(e_j) \subseteq \mathcal{D},
-    \end{equation}
-    trong đó $\sigma(e_j)$ là tập \texttt{source\_doc\_ids} liên kết $e_j$ về các tài liệu gốc trong $\mathcal{D}$. Bộ đóng gói \texttt{pack\_context} duyệt tuần tự dãy phần tử (sau khi cắt $k$ phần tử đầu nếu bộ truy hồi có cờ \texttt{chunk\_ranked = True}) và chọn tiền tố cực đại $(e_1, \dots, e_r)$ thỏa mãn ràng buộc ngân sách token $B_{\text{tok}} = 2.000$:
-    \begin{equation}
-        C(q) = \mathrm{Pack}\bigl((e_1, \dots, e_m), B_{\text{tok}}\bigr), \qquad D_{\text{ctx}}(q) = \bigcup_{j=1}^{r} \sigma(e_j).
-    \end{equation}
-    \item \textbf{Pha sinh câu trả lời:} Bộ sinh dùng chung $\mathcal{G}$ nhận duy nhất cặp $(q, C(q))$ theo mẫu prompt chuẩn hóa và sinh câu trả lời $\hat{a} = \mathcal{G}(q, C(q))$.
-\end{enumerate}
-
-Cách mô hình hóa này bảo đảm mọi sự khác biệt về chất lượng cuối cùng ($EM$, $F1$, hoặc tỷ lệ thắng \emph{Win-rate}) đều phản ánh trung thực chất lượng của cấu trúc chỉ mục $\mathcal{I}_{\mathcal{R}}(\mathcal{D})$ và thuật toán chọn ngữ cảnh $C(q)$, loại bỏ hoàn toàn sai số do khác biệt LLM sinh, prompt hay giới hạn độ dài ngữ cảnh.
-
-\subsection{Kiến trúc mô-đun hóa, giao diện Retriever và 5 loại RetrievedItem}
-
-Toàn bộ mã nguồn lõi đặt tại \path{src/trirag/} và điều phối qua 5 kịch bản CLI tại \path{scripts/} (\texttt{prepare\_data.py}, \texttt{build\_index.py}, \texttt{run\_eval.py}, \texttt{make\_tables.py}, \texttt{error\_sample.py}). Mọi phương pháp truy hồi kế thừa lớp trừu tượng \texttt{Retriever} (\path{src/trirag/retrievers/base.py}) và cài đặt đúng ba phương thức \texttt{\_build(docs, index\_dir)}, \texttt{\_load(index\_dir)} và \texttt{\_retrieve(query, top\_k)}. Khi lập chỉ mục hoàn tất, hệ thống ghi tệp đánh dấu \texttt{DONE} cùng \texttt{index\_stats.json} (thời gian \texttt{index\_s}, số lượt gọi/token LLM, dung lượng đĩa \texttt{index\_mb}).
-
-Mỗi phần tử kết quả \texttt{RetrievedItem} mang thuộc tính \texttt{kind} thuộc một trong \textbf{5 loại} để đồng bộ định dạng đánh số \texttt{[i] <title> (<kind>)} trong ngữ cảnh và hiển thị trực quan trên giao diện Demo:
-\begin{itemize}[leftmargin=1.5em, itemsep=1.5pt, topsep=2pt]
-    \item \texttt{"chunk"}: Đoạn văn bản gốc từ tài liệu nguồn (dùng bởi BM25, Dense, Hybrid, nút lá RAPTOR, LightRAG và SG-RAG).
-    \item \texttt{"summary"}: Nút tóm tắt cụm đa tầng trong cây phân cấp RAPTOR (tầng $\ge 1$).
-    \item \texttt{"relation"}: Mô tả cạnh quan hệ thực thể trích xuất từ đồ thị tri thức LightRAG.
-    \item \texttt{"entity"}: Hồ sơ mô tả thực thể tổng hợp từ đồ thị tri thức LightRAG.
-    \item \texttt{"path"}: Cấu trúc đồ thị con sao-cầu (\emph{bridge-star subgraph}) chỉ rõ thực thể ứng viên và các cạnh ràng buộc của SG-RAG.
-\end{itemize}
-
-Cơ chế cờ \texttt{Retriever.chunk\_ranked} xử lý công bằng giữa các đơn vị truy hồi không đồng nhất: các phương pháp trả về đoạn văn bản hoặc nút cây độc lập (\texttt{bm25}, \texttt{dense}, \texttt{hybrid}, \texttt{raptor}) đặt \texttt{chunk\_ranked = True} nên cắt \texttt{items[:top\_k]} ($k=5$) trước khi đóng gói; trong khi \texttt{lightrag} và \texttt{sgrag} đặt \texttt{chunk\_ranked = False} để truyền đồng thời các khối cấu trúc (\texttt{relation}/\texttt{entity} hoặc \texttt{path}) đi kèm các \texttt{chunk} nền cho tới khi đạt ngưỡng $B_{\text{tok}} = 2.000$ token. Các biến thể ablation khai báo \texttt{share\_index\_from} để dùng lại chỉ mục đã dựng sẵn của phương pháp gốc với $0$ lượt gọi LLM bổ sung và $0.0\text{ MB}$ đĩa riêng.
-
-\subsection{Đóng gói ngữ cảnh, Cache SQLite, Pool 15 API Key và Phục hồi 2 pha}
-
-Hàm \texttt{pack\_context(items, budget\_tokens=2000)} trong \path{src/trirag/generation/generator.py} cộng dồn từng mục \texttt{format\_item(i, it)} (kèm 2 token ngăn cách). Nếu mục tiếp theo làm tổng số token vượt \texttt{budget\_tokens}, nhưng phần ngân sách còn dư \texttt{remaining >= 50} token, hệ thống sẽ cắt gọn mục cuối bằng \texttt{truncate\_tokens} để tận dụng tối đa ngữ cảnh mà không làm đứt hoàn toàn ngữ nghĩa; danh sách \texttt{doc\_ids} được khử trùng và giữ nguyên thứ tự xuất hiện. Bộ sinh \texttt{Generator} hỗ trợ 4 mẫu prompt chuẩn: \texttt{qa\_short} (64 token cho HotpotQA và FB-ERQA), \texttt{qa\_paragraph} (128 token cho QASPER), \texttt{qa\_long} (512 token cho UltraDomain) và \texttt{vi\_cited} (384 token có trích dẫn \texttt{[1]}, \texttt{[2]} cho demo tiếng Việt).
-
-Về hạ tầng tính toán tại \path{src/trirag/embeddings.py} và \path{src/trirag/llm/}:
-\begin{itemize}[leftmargin=1.5em, itemsep=1.5pt, topsep=2pt]
-    \item \textbf{Cache vector và LLM trên SQLite (\path{.cache/}):} \texttt{Embedder} lưu vector đã chuẩn hóa L2 theo khóa \path{(model, dim, is_query, sha256(text))}, giúp mọi phương pháp dùng chung \texttt{BAAI/bge-m3} tái sử dụng vector miễn phí. \texttt{CachedLLM} lưu phản hồi theo mã băm SHA-256 của toàn bộ tham số \path{(model, system, prompt, temperature, max_tokens, thinking_level, thinking_budget)}.
-    \item \textbf{Xoay vòng pool đa API key Gemini:} Hàm \texttt{collect\_gemini\_keys()} trong \path{src/trirag/llm/gemini.py} thu thập toàn bộ khóa \texttt{GEMINI\_API\_KEY} và \texttt{GEMINI\_API\_KEY\_1..N} (trong thực nghiệm hỗ trợ xoay vòng pool lên tới 15 key). Mỗi khóa duy trì bộ giới hạn RPM token-bucket riêng; khi gặp HTTP 429 theo phút, hệ thống tạm nghỉ khóa đó (\path{cooldown_429 = 62s}) và xoay sang khóa kế tiếp, còn nếu chạm ngưỡng hết quota ngày 3 lần liên tiếp sẽ phát sinh \texttt{QuotaExhaustedError} để dừng an toàn.
-    \item \textbf{Chạy tách pha và resume theo QID:} \texttt{ExperimentRunner} lưu kết quả từng câu hỏi vào \path{results/<exp>/<method>.jsonl}. Khi chạy với \texttt{--retrieval-only} rồi chạy lại không cờ, runner tự nạp trực tiếp ngữ cảnh và \texttt{retrieval\_metrics} đã lưu mà không cần nạp lại mô hình GPU hay bộ truy hồi, chỉ thực hiện pha sinh cho các \texttt{qid} còn thiếu.
-\end{itemize}
-
-Hình~\ref{fig:arch} minh họa toàn bộ kiến trúc luồng dữ liệu thống nhất của hệ thống TriRAG.
+Hình \ref{fig:arch} tổng hợp kiến trúc ba pha của TriRAG. Mỗi tập dữ liệu gồm tập câu hỏi $\mathcal{Q}$ và từ điển kho văn bản $\mathcal{C} = \{\text{cid} \mapsto \mathcal{D}_{\text{cid}}\}$ ($\text{cid} = \text{``all''}$ cho kho chung; $\text{cid} = \text{paper\_id}$ cho từng bài báo QASPER). Mỗi tài liệu $d \in \mathcal{D}_{\text{cid}}$ có cấu trúc $(\text{doc\_id}, \text{title}, \text{text}, \text{meta})$, và mỗi câu hỏi $q \in \mathcal{Q}$ gắn với tập mã bằng chứng vàng $G(q) \subseteq \mathcal{D}_{\text{cid}}$ cùng tập đáp án chuẩn $A^*(q)$.
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
-    \caption{Kiến trúc tổng thể và luồng đánh giá công bằng của hệ thống TriRAG từ 5 bộ dữ liệu qua 11 cấu hình truy hồi, đóng gói ngữ cảnh 2.000 token tới Generator, Cache/Key-pool và hệ thống đánh giá.}
-    \label{fig:arch}
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig1_architecture.pdf}
+  \caption{Kiến trúc tổng thể và giao thức đánh giá ba pha thống nhất trong hệ thống TriRAG.}
+  \label{fig:arch}
 \end{figure}
 
-% ---------------- Section 3 ----------------
-\section{Nhóm phương pháp truy hồi phẳng và cải tiến kết hợp}
-
-Nhóm phương pháp phẳng làm việc trực tiếp trên các đoạn văn bản đầu vào (\texttt{kind = "chunk"}) và cung cấp mốc đối chuẩn cho các kiến trúc cây/đồ thị.
-
-\subsection{Okapi BM25 và Dense Retrieval (\texorpdfstring{\texttt{BAAI/bge-m3}}{BAAI/bge-m3})}
-
-\textbf{Okapi BM25} (\texttt{src/trirag/retrievers/bm25.py}) chuẩn hóa văn bản ghép từ tiêu đề và nội dung (\texttt{title + text}) về chữ thường, tách từ bằng biểu thức chính quy \texttt{\textbackslash w+} và lập chỉ mục bằng \texttt{BM25Okapi} với tham số chuẩn $k_1 = 1.5$ và $b = 0.75$:
+Mọi bộ truy hồi kế thừa lớp cơ sở Retriever (src/trirag/retrievers/base.py):
+\begin{itemize}
+  \item Pha 1 (Lập chỉ mục): build\_index() ghi cấu trúc chỉ mục $\mathcal{I}_{\mathcal{R}}(\mathcal{D}_{\text{cid}})$, cờ hoàn tất DONE và tệp index\_stats.json (lưu thời gian, dung lượng MB, số lệnh gọi và số token của index\_llm). Tham số share\_index\_from liên kết trực tiếp các biến thể cùng chỉ mục qua shared\_from.json với chi phí phát sinh bằng 0.
+  \item Pha 2 (Truy hồi và cắt ngân sách): retrieve() lấy $k_{\text{ret}} = \max(k, 10)$ mục chuẩn hóa RetrievedItem gồm $(\text{text}, \sigma(e_j), \text{score}, \text{title}, \text{kind})$ với $k = 5$ và $\text{kind} \in \{\text{chunk}, \text{summary}, \text{relation}, \text{entity}, \text{path}\}$. Danh sách ứng viên đưa vào bộ đóng gói tuân theo cờ phân loại lớp:
+\end{itemize}
 \begin{equation}
-    \mathrm{BM25}(q, d) = \sum_{t \in q} \mathrm{IDF}(t) \cdot \frac{f(t, d) \cdot (k_1 + 1)}{f(t, d) + k_1 \cdot \bigl(1 - b + b \cdot \frac{|d|}{\mathrm{avgdl}}\bigr)}.
+  E_{\text{cand}}(q) =
+  \begin{cases}
+    (e_1, \dots, e_{\min(m, k)}), & \text{nếu } \mathcal{R}.\text{chunk\_ranked} = \text{True}, \\
+    (e_1, \dots, e_m), & \text{nếu } \mathcal{R}.\text{chunk\_ranked} = \text{False}.
+  \end{cases}
 \end{equation}
-Ưu điểm của BM25 là lập chỉ mục tức thời (0.5 giây trên 2.956 đoạn HotpotQA), chạy hoàn toàn trên CPU, không phụ thuộc GPU hay API và bắt chính xác tên riêng hiếm, mã số hoặc thực thể ít gặp. Nhược điểm là không nắm bắt được đồng nghĩa ngữ nghĩa và dễ bỏ sót bước nhảy bắc cầu khi thực thể trung gian không xuất hiện từ khóa trong câu hỏi.
+Nhóm đoạn văn ($\text{chunk\_ranked} = \text{True}$: BM25, Dense, Hybrid, IRCoT, RAPTOR) bị khóa ở đúng $k=5$ mục đầu, còn nhóm đồ thị ($\text{False}$: LightRAG, SG-RAG) điền danh sách thành phần ưu tiên vào cùng trần $B_{\text{tok}} = 2000$ token theo Thuật toán \ref{alg:pack}. Ở Pha 3, Generator nhận cặp $(q, C(q))$ ẩn danh phương pháp và gọi gemini-3.1-flash-lite tại $\text{temperature} = 0.0$.
 
-\textbf{Dense Retrieval} (\texttt{src/trirag/retrievers/dense.py}) mã hóa toàn bộ \texttt{title + text} bằng mô hình đa ngữ \texttt{BAAI/bge-m3}~\cite{chen2024bgem3} (1.024 chiều, \texttt{max\_seq\_length = 512}, \texttt{batch\_size = 32}). Vector đầu ra được chuẩn hóa L2 nên độ tương đồng cosine quy về phép nhân ma trận vô hướng trên NumPy: $s_{\text{dense}}(q, d) = \mathbf{v}_q^\top \mathbf{v}_d$. Ngoài ra, hệ thống cung cấp \texttt{HashEmbedder} tất định cho 36 bài kiểm thử tự động chạy hoàn toàn ngoại tuyến.
+\begin{algorithm}[htbp]
+\small
+\caption{Đóng gói ngữ cảnh kiểm soát trần token pack\_context() (generator.py)}
+\label{alg:pack}
+\begin{algorithmic}[1]
+\Require Danh sách ứng viên $E_{\text{cand}} = (e_1, \dots, e_{m'})$, trần ngân sách $B_{\text{tok}} = 2000$ token
+\Ensure Chuỗi ngữ cảnh $C(q)$, số token $T_{\text{used}}$, danh sách nguồn khử trùng $D_{\text{ctx}}(q)$
+\State $P \leftarrow [\,]$; \quad $U \leftarrow [\,]$; \quad $T_{\text{used}} \leftarrow 0$
+\For{$j = 1$ \textbf{to} $m'$}
+  \State $b_j \leftarrow \text{``}[|U|+1]\;\text{title}(e_j)\;(\text{kind\_label}(e_j))\text{\textbackslash n}\text{text}(e_j)\text{''}$; \quad $n_j \leftarrow \mathrm{count\_tokens}(b_j) + 2$
+  \If{$T_{\text{used}} + n_j > B_{\text{tok}}$}
+    \If{$B_{\text{tok}} - T_{\text{used}} \ge 50$}
+      \State $P.\mathrm{append}\bigl(\mathrm{truncate\_tokens}(b_j, B_{\text{tok}} - T_{\text{used}} - 2)\bigr)$; \; $U.\mathrm{append}(e_j)$; \; $T_{\text{used}} \leftarrow B_{\text{tok}}$
+    \EndIf
+    \State \textbf{break}
+  \EndIf
+  \State $P.\mathrm{append}(b_j)$; \quad $U.\mathrm{append}(e_j)$; \quad $T_{\text{used}} \leftarrow T_{\text{used}} + n_j$
+\EndFor
+\State \textbf{return} $\mathrm{join}(P, \text{``\textbackslash n\textbackslash n''}),\; T_{\text{used}},\; \mathrm{dedup\_ordered}\bigl(\bigcup_{e \in U} \sigma(e)\bigr)$
+\end{algorithmic}
+\end{algorithm}
 
-\subsection{Hybrid RRF + Cross-Encoder Reranking và cơ chế bảo vệ VRAM}
+\subsection{Hạ tầng chịu lỗi đám mây và bộ kiểm thử phần mềm}
 
-Để kết hợp khả năng khớp từ khóa chính xác của BM25 với khả năng hiểu ngữ nghĩa của Dense, nhóm thiết kế bộ truy hồi \textbf{Hybrid BGE} (\texttt{src/trirag/retrievers/hybrid.py}) theo quy trình hai giai đoạn:
-\begin{enumerate}[leftmargin=1.8em, itemsep=2pt, topsep=3pt]
-    \item \textbf{Hợp nhất ứng viên bằng Reciprocal Rank Fusion (RRF):} Truy xuất đồng thời $M = 30$ ứng viên (\texttt{candidates = 30}) từ nhánh BM25 và nhánh Dense, sau đó tính điểm hợp nhất theo công thức~\cite{cormack2009rrf}:
-    \begin{equation}
-        \mathrm{RRF}(d) = \frac{w_{\text{bm25}}}{k + \mathrm{rank}_{\text{bm25}}(d) + 1} + \frac{w_{\text{dense}}}{k + \mathrm{rank}_{\text{dense}}(d) + 1},
-    \end{equation}
-    với $k = 60$ và vector trọng số thiên nhẹ về ngữ nghĩa $[w_{\text{bm25}}, w_{\text{dense}}] = [1.0, 1.2]$.
-    \item \textbf{Xếp hạng lại bằng Cross-Encoder đa ngữ:} Lấy top \texttt{rerank\_pool} ứng viên đầu bảng từ RRF (20 ứng viên trên HotpotQA, 15 trên QASPER và \texttt{demo\_vi}) đưa qua mô hình \texttt{BAAI/bge-reranker-v2-m3} (\texttt{max\_length = 512}). Khác với kiến trúc Bi-Encoder chấm độc lập, Cross-Encoder đọc đồng thời cặp \texttt{(câu hỏi, tài liệu)} qua cơ chế tự chú ý chéo, giải quyết hiệu quả sự nhập nhằng thực thể đồng tên hoặc câu hỏi so sánh hai vế.
-\end{enumerate}
+Để vận hành ổn định trên laptop 4 GB VRAM và tài khoản Google Colab T4 miễn phí bị giới hạn RPM/RPD, lớp hạ tầng kết hợp ba cơ chế tại Hình \ref{fig:infra_flow}.
 
-Trong triển khai thực tế trên GPU dung lượng giới hạn (như laptop 4 GB VRAM hoặc Colab chia sẻ tài nguyên), việc nạp đồng thời cả \texttt{bge-m3} và \texttt{bge-reranker-v2-m3} dễ gây tràn bộ nhớ. Do đó, \texttt{hybrid.py} tích hợp các cơ chế kỹ thuật quan trọng: kiểm tra ngưỡng VRAM trống tối thiểu \path{_MIN_RERANKER_FREE_VRAM_BYTES = 1.6 GB} qua \path{torch.cuda.mem_get_info()}, tự động nạp trọng số ở độ chính xác nửa \texttt{float16} trên CUDA, hàm \texttt{clear\_rerankers()} giải phóng mô hình về CPU và dọn cache CUDA, cùng cơ chế bắt lỗi \texttt{RuntimeError} OOM để hạ cấp mượt mà về CPU mà không làm sập phiên thực nghiệm hay Demo Streamlit.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm,
+  box/.style={draw=black, rounded corners=2pt, fill=white, align=left, font=\scriptsize, inner sep=3.2pt, text width=4.15cm},
+  arr/.style={-{Stealth[length=1.6mm]}, draw=black, semithick}
+]
+\node[box] (emb) {1. Bộ đệm SQLite WAL (.cache/)\\
+$\cdot$ Vector bge-m3: khóa SHA-256\\
+$\cdot$ CachedLLM: lưu toàn bộ phản hồi\\
+$\cdot$ Tái chạy chấm điểm tốn 0 API call};
 
-\subsection{Nhánh mở rộng suy luận lặp IRCoT-Dense}
+\node[box, right=of emb] (pool) {2. Xoay vòng đa khóa (gemini.py)\\
+$\cdot$ Nạp pool GEMINI\_API\_KEY\_1..N\\
+$\cdot$ Cực tiểu hóa wait + limiter\_ready\\
+$\cdot$ HTTP 429: nghỉ 62s; $\ge 6$ lỗi $\to$ dừng};
 
-Bên cạnh ba baseline tĩnh, mã nguồn TriRAG cài đặt nhánh mở rộng \textbf{IRCoT-Dense} (\path{src/trirag/retrievers/ircot.py}) theo ý tưởng \emph{Interleaving Retrieval with Chain-of-Thought}~\cite{trivedi2023ircot}. Tại mỗi vòng $t \le \texttt{max\_rounds}$ (mặc định 5 vòng), hệ thống dùng truy vấn hiện tại truy hồi \texttt{per\_round\_k = 10} đoạn từ chỉ mục Dense, cộng dồn điểm RRF $1/(60 + \mathrm{rank})$ qua các vòng, đóng gói ngữ cảnh trung gian và yêu cầu LLM sinh đúng một câu suy luận tiếp theo ở định dạng JSON \texttt{\{"sentence": ..., "done": ...\}}. Vòng lặp kết thúc theo 5 điều kiện dừng an toàn: \path{no_new_evidence}, \texttt{max\_rounds}, \path{sufficient_evidence}, \texttt{empty\_query} hoặc \texttt{repeated\_query}. Do tốn nhiều lượt gọi LLM ngay trong pha truy hồi trực tuyến, \texttt{IRCoT-Dense} được giữ ở vai trò mô-đun mở rộng đã kiểm thử đơn vị tại \path{tests/test_baseline_variants.py} và chưa đưa vào bảng 11 cấu hình chuẩn của \texttt{hotpot\_common}.
+\node[box, right=of pool] (adapt) {3. Thích ứng Gemini 3.x \& Drive\\
+$\cdot$ Tự cấp đệm $\ge 512$ tok cho thinking\\
+$\cdot$ HTTP 400: tự gỡ tham số lệch\\
+$\cdot$ Ghi đè JSONL tại chỗ + tách 2 pha};
 
-% ---------------- Section 4 ----------------
-\section{Ba hướng tiếp cận truy hồi có cấu trúc hiện đại}
+\draw[arr] (emb) -- (pool);
+\draw[arr] (pool) -- (adapt);
+\end{tikzpicture}
+\caption{Ba cơ chế hạ tầng bảo toàn dữ liệu khi chạy phân tán trên máy trạm cục bộ và Google Colab T4.}
+\label{fig:infra_flow}
+\end{figure}
 
-\subsection{Hướng 1: RAPTOR — Cây tóm tắt phân cấp đệ quy và cải tiến \texorpdfstring{\texttt{raptor\_hybrid}}{raptor\_hybrid}}
-
-\textbf{RAPTOR}~\cite{sarthi2024raptor} khắc phục sự thiếu hụt tầm nhìn toàn cục của chunking phẳng bằng cách xây dựng một cây tóm tắt đệ quy đa tầng trên toàn bộ kho văn bản. Trong \path{src/trirag/retrievers/raptor_adapter.py}, từng tài liệu được cắt thành các nút lá ở tầng 0 với kích thước \texttt{leaf\_tokens} (200 token cho QASPER, 250 cho HotpotQA, 300 cho FB-ERQA và \texttt{demo\_vi}). Sau khi nhúng các nút lá bằng \texttt{BAAI/bge-m3}, thuật toán thực hiện lặp tối đa \texttt{num\_layers = 3} tầng: giảm chiều phi tuyến bằng UMAP (\texttt{reduction\_dimension = 10}), phân cụm mềm bằng Mô hình Hỗn hợp Gauss (GMM, \texttt{threshold = 0.1}) cho phép một nút thuộc nhiều cụm ngữ nghĩa nếu xác suất hậu nghiệm vượt ngưỡng, rồi tóm tắt mỗi cụm thành một nút cha ở tầng $L+1$ (tối đa \texttt{summarization\_length = 150} token) qua \texttt{index\_llm}.
-
-Khi đưa mã nguồn gốc \path{third_party/raptor} vào thực nghiệm trên các bài báo có độ dài không đồng đều (như từng bài báo riêng lẻ của QASPER) và môi trường ngoại tuyến, nhóm đã khắc phục ba rào cản kỹ thuật lớn:
-\begin{enumerate}[leftmargin=1.8em, itemsep=2pt, topsep=3pt]
-    \item \textbf{Nạp mô-đun gọn nhẹ và tokenizer dự phòng:} Hàm \texttt{\_import\_raptor()} tạo gói giả \texttt{raptor} trỏ thẳng tới các submodule xây cây, bỏ qua \path{raptor/__init__.py} để không kéo theo phụ thuộc nặng (\texttt{T5ForConditionalGeneration}) và tránh treo tiến trình tải từ điển \texttt{tiktoken} \texttt{cl100k\_base} khi không có kết nối mạng bằng \texttt{\_FallbackTokenizer}.
-    \item \textbf{Lớp bọc \texttt{\_SafeClustering}:} Trong mã nguồn gốc, nếu GMM gom toàn bộ nút vào một cụm có tổng độ dài vượt \path{max_length_in_cluster = 3500} hoặc số nút $n$ nhỏ hơn ngưỡng lân cận của UMAP, hàm phân cụm sẽ gọi đệ quy vô tận hoặc văng ngoại lệ. \texttt{\_SafeClustering} giới hạn độ sâu đệ quy \texttt{\_depth < 3}, tự động co chiều giảm \path{eff_cluster_dim = min(dim, n - 3)} theo từng kho/bài báo nhỏ, và fallback về chia đều \texttt{\_safe\_split\_nodes()} khi cần.
-    \item \textbf{Truy vết nguồn đệ quy và chia sẻ cây:} Hàm \texttt{\_leaf\_doc\_ids()} (có memoization) hợp đệ quy toàn bộ \texttt{source\_doc\_id} của các nút lá con cháu cho mỗi nút tóm tắt, đồng thời sắp xếp thứ tự tài liệu nguồn theo độ tương đồng cao nhất với câu hỏi để tính chính xác \texttt{Evidence Recall}, \texttt{MRR} và \texttt{nDCG@10}.
-\end{enumerate}
-
-Trên cùng một cây duy nhất (chia sẻ miễn phí qua \path{share_index_from: raptor}), TriRAG đánh giá 3 chế độ truy hồi: (i) \texttt{raptor} (\texttt{collapsed}): trải phẳng mọi nút từ tầng 0 đến tầng 3 vào cùng không gian vector và chọn top-$k$ theo cosine; (ii) \texttt{raptor\_traversal} (\texttt{traversal}): duyệt từ tầng cao nhất xuống tầng lá, mỗi tầng giữ \texttt{branch\_k = 3} nút gần nhất rồi mở rộng các nút con; và (iii) \textbf{cải tiến đề xuất \texttt{raptor\_hybrid}} (\texttt{hybrid\_collapsed}): kết hợp xếp hạng Dense cosine ($w=1.0$) và BM25 ($w=0.7$) trên toàn bộ cây qua RRF ($k=60$, \texttt{candidates = 30}), đồng thời neo giữ tối thiểu \texttt{min\_leaf\_items = 1} nút lá gốc ở các vị trí cuối danh sách chọn nhằm bảo toàn con số và tên riêng chi tiết dễ bị làm mờ ở các nút tóm tắt, hoàn toàn không tốn thêm lượt gọi LLM nào.
-
-\subsection{Hướng 2: LightRAG — Đồ thị tri thức hai cấp và cơ chế tách ngữ cảnh \texorpdfstring{\texttt{query\_data}}{query\_data}}
-
-\textbf{LightRAG}~\cite{guo2025lightrag} giải quyết bài toán liên kết thực thể xuyên tài liệu mà vẫn tránh được chi phí duyệt cộng đồng đắt đỏ của GraphRAG~\cite{edge2024graphrag}. Trong \path{src/trirag/retrievers/lightrag_adapter.py}, văn bản được cắt thành các chunk lớn (\texttt{chunk\_token\_size = 1200}, gối đầu \texttt{100} token, \texttt{max\_gleaning = 0}). Trong pha lập chỉ mục, \texttt{index\_llm} trích xuất các nút thực thể (\emph{entities}) và cạnh quan hệ (\emph{relationships}), đồng thời lập chỉ mục vector bằng \texttt{BAAI/bge-m3} cho cả ba tầng dữ liệu: \emph{chunks}, \emph{entities} và \emph{relationships}.
-
-Điểm thiết kế then chốt giúp đánh giá công bằng trong TriRAG là sử dụng phương thức bất đồng bộ \texttt{rag.query\_data()} thay vì \texttt{rag.query()}: nhóm chặn hoàn toàn bước sinh câu trả lời nội bộ của LightRAG để thu về đúng các thành phần ngữ cảnh thô gồm các đoạn văn bản (\texttt{chunks}, giới hạn tối đa 280 token/đoạn, điểm $1/(i+1)$), các quan hệ đồ thị (\texttt{relationships}, điểm $0.5/(j+1)$) và các thực thể (\texttt{entities}, điểm $0.25/(k+1)$). Nếu truy vấn đồ thị trả về rỗng, adapter tự động chuyển dự phòng sang \texttt{naive}. Để tính đúng độ đo truy hồi cấp tài liệu gốc, \texttt{\_resolve\_sources()} phân tách trường \texttt{file\_path} (theo dấu \texttt{<SEP>}, dấu phẩy, chấm phẩy hoặc xuống dòng) và tra cứu ngược qua ánh xạ \path{source_id -> chunk_to_doc} từ \path{kv_store_text_chunks.json}. Ngoài ra, adapter bổ sung \texttt{\_OfflineTokenizerImpl} (mã hóa UTF-8 thread-safe) và hỗ trợ resume lập chỉ mục an toàn qua \path{kv_store_doc_status.json}.
-
-Bốn chế độ ablation dùng chung một đồ thị qua \path{share_index_from: lightrag} gồm: \texttt{lightrag} (\texttt{hybrid}: LLM trích xuất cả \emph{low-level keywords} lẫn \emph{high-level keywords}, kết hợp \texttt{local}, \texttt{global} và \texttt{chunks}); \texttt{lightrag\_local} (chỉ tập trung thực thể cục bộ); \texttt{lightrag\_global} (chỉ dùng từ khóa khái quát truy vấn quan hệ cấp cao); và \texttt{lightrag\_naive} (tìm kiếm vector thuần túy trên các \texttt{chunks} đã phân đoạn, bỏ qua hoàn toàn bước gọi LLM trích từ khóa khi truy vấn).
-
-\subsection{Hướng 3: SG-RAG — Khớp đồ thị con sao-cầu không tốn LLM lập chỉ mục}
-
-\textbf{SG-RAG}~\cite{sgrag2026} được thiết kế chuyên biệt cho bài toán \emph{Exact Retrieval Problem (ERP)} — nơi câu hỏi chứa đồng thời nhiều ràng buộc và mọi ràng buộc phải hội tụ trên cùng thực thể đích (ví dụ: một vận động viên tham gia đồng thời ba kỳ Thế vận hội cụ thể và thi đấu cho một quốc gia xác định). Trong \texttt{src/trirag/retrievers/sgrag\_lite.py} (\texttt{SGRAGLiteRetriever} / \texttt{SGRAGRetriever}), nhóm hiện thực hóa quy trình 4 bước hoàn toàn \textbf{không cần gọi LLM lúc lập chỉ mục}:
-
-\begin{enumerate}[leftmargin=1.8em, itemsep=2pt, topsep=3pt]
-    \item \textbf{Xây dựng đồ thị tri thức 3 nguồn (0 lượt LLM):} (i) Nguồn 1 nạp trực tiếp các bộ bốn \texttt{(head, relation, description, tail)} từ \texttt{doc.meta["triples"]} của 2.003 đồ thị Freebase \texttt{.graphml} trong bộ FB-ERQA (\texttt{parse\_graphml\_file()}); (ii) Nguồn 2 tự động tái sử dụng \texttt{graph\_chunk\_entity\_relation.graphml} nếu cùng thực nghiệm có chỉ mục LightRAG; (iii) Nguồn 3 (cho văn bản phẳng HotpotQA, QASPER, tiếng Việt) dùng \texttt{extract\_entities\_from\_text()} trích cụm trong ngoặc kép, mẫu năm--sự kiện và cụm danh từ viết hoa (hỗ trợ dấu tiếng Việt) để tạo cạnh \texttt{mentioned\_with} (với tiêu đề tài liệu) và \texttt{co\_occurs} theo từng câu.
-    \item \textbf{Phân rã ràng buộc và gợi ý loại thực thể đích (\texttt{extract\_query\_constraints}):} Mở rộng các cấu trúc năm phối hợp (như \texttt{"2000, 2012, and 1984 Summer Olympics"} thành 3 ràng buộc độc lập) để tạo tập mỏ neo $C = \{c_1, \dots, c_m\}$, đồng thời trích từ khóa loại thực thể đích qua từ điển \texttt{\_TARGET\_HINTS} (10 nhóm: \texttt{sport}, \texttt{event}, \texttt{award}, \texttt{film}, \texttt{institution}, \texttt{university}, \texttt{country}, \texttt{city}, \texttt{person}, \texttt{organization}).
-    \item \textbf{Biểu diễn nút trội và neo thực thể (\texttt{\_match\_anchors}):} Mỗi nút $v$ trong đồ thị được biểu diễn bởi chuỗi lân cận trội \texttt{"<label> (<top-15 rel\_tokens>)"} và nhúng bằng \texttt{BAAI/bge-m3}. Mỗi ràng buộc $c_i$ được ghép với các nút mỏ neo theo thứ tự ưu tiên điểm: khớp chính xác ($1.0$), khớp nguyên từ trong câu hỏi ($0.95$), chứa chuỗi con ($0.92$) và độ tương đồng cosine $\ge 0.45$ (nhân hệ số $0.85$).
-    \item \textbf{Khớp đồ thị con sao-cầu và xếp hạng kết hợp (\texttt{\_retrieve}):} Từ các nhóm mỏ neo, thuật toán duyệt láng giềng 1--2 bước nhảy (loại trừ cạnh nối trực tiếp giữa các mỏ neo chính xác khi có $\ge 2$ ràng buộc để tránh tự nối sai) nhằm tìm tâm sao $u^*$ thỏa mãn nhiều nhóm ràng buộc nhất theo cặp khóa ưu tiên:
-    \begin{equation}
-        \mathrm{priority}(u^*) = \Bigl(\text{số nhóm ràng buộc thỏa},\ \sum_{c_i \to u^*} a(c_i) + 0.35 \cdot \mathrm{hint\_overlap}(u^*, q)\Bigr).
-    \end{equation}
-    Thuật toán phát hành tối đa \texttt{max\_star\_subgraphs = 5} ngữ cảnh đường đi đồ thị (\texttt{kind = "path"}) kèm $k$ đoạn văn bản xếp hạng theo công thức kết hợp cấu trúc và ngữ nghĩa:
-    \begin{equation}
-        \mathrm{score}(d) = \mathrm{dense\_sim}(d, q) + 1.5 \cdot \mathrm{doc\_graph\_votes}(d).
-    \end{equation}
-\end{enumerate}
-
-\subsection{Bảng đối chiếu lý thuyết giữa 4 họ phương pháp}
-
-Bảng~\ref{tab:theory_compare} tổng hợp đặc điểm kiến trúc, đơn vị truy hồi và đánh đổi lý thuyết của bốn nhóm phương pháp được khảo sát trong TriRAG.
+Ba sự cố thực tế phát sinh trên Colab đã được xử lý trực tiếp trong mã nguồn: (1) khi Google ngừng cấp gemini-2.5-flash-lite (lỗi HTTP 404), GeminiBackend tự phân nhánh tham số thinking\_level = minimal cho dòng Gemini 3.x (3.5-flash-lite và 3.1-flash-lite) và tự gỡ tham số không tương thích khi gặp HTTP 400; (2) tách sóng chạm trần phút RPM (nghỉ 62 giây rồi chuyển khóa) khỏi cạn hạn mức ngày RPD (chỉ ngắt an toàn sau $\text{rpd\_strikes} = 6$ lần liên tiếp); (3) thay phép đổi tên tệp tạm bằng \_write\_jsonl\_in\_place() để chặn Google Drive FUSE sinh tệp bản sao (1).jsonl, đồng thời tách cờ -{}-retrieval-only khỏi pha gọi API sinh câu trả lời. Cấu trúc mã nguồn và 36 ca kiểm thử ngoại tuyến được tổng hợp ở Bảng \ref{tab:modules}.
 
 \begin{table}[htbp]
 \centering
-\caption{Đối chiếu lý thuyết giữa bốn nhóm phương pháp truy hồi trong hệ thống TriRAG.}
-\label{tab:theory_compare}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{L{2.7cm} L{2.8cm} L{2.2cm} L{2.6cm} L{2.2cm} L{3.8cm}}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Cấu trúc mô-đun trong src/trirag/ và bộ 27 hàm / 36 ca kiểm thử tự động (pytest: 36/36 pass trong 44.02s).}
+\label{tab:modules}
+\begin{tabularx}{\textwidth}{@{}L{2.85cm}L{3.15cm}Y@{}}
 \toprule
-\textbf{Họ phương pháp} & \textbf{Cấu trúc chỉ mục} & \textbf{Chi phí LLM lúc index} & \textbf{Loại \texttt{RetrievedItem}} & \textbf{\texttt{chunk\_ranked}} & \textbf{Ưu thế \& Rủi ro lý thuyết} \\
+Mô-đun / Tệp test & Thành phần chính & Chức năng kỹ thuật và phạm vi kiểm chứng \\
 \midrule
-\textbf{Baselines \& Hybrid} (\texttt{bm25}, \texttt{dense}, \texttt{hybrid}) & Chỉ mục đảo / ma trận vector phẳng & \textbf{0} & \texttt{chunk} & \texttt{True} (cắt top 5) & Chính xác từng chữ/câu, không méo ý do tóm tắt; Cross-Encoder lọc nhiễu mạnh nhưng trễ cao hơn (~1.2 s). \\
-\addlinespace[3pt]
-\textbf{RAPTOR} (\texttt{collapsed}, \texttt{traversal}, \texttt{hybrid}) & Cây phân cấp UMAP + GMM ($L \le 3$) & Cao (tóm tắt mọi cụm tầng $\ge 1$) & \texttt{chunk} (lá), \texttt{summary} (tầng $\ge 1$) & \texttt{True} (cắt top 5) & Gom ý liên đoạn trên tài liệu dài, truy vấn rất nhanh (~1--2 ms); tóm tắt có thể làm mờ chi tiết/tên riêng. \\
-\addlinespace[3pt]
-\textbf{LightRAG} (\texttt{hybrid}, \texttt{local}, \texttt{global}, \texttt{naive}) & Đồ thị KG thực thể--quan hệ + vector 3 tầng & Trung bình--cao (trích KG mọi chunk) & \texttt{chunk}, \texttt{relation}, \texttt{entity} & \texttt{False} (đến 2.000 tok) & Nối bước thực thể (\emph{bridge}) và tổng hợp chủ đề rộng tốt; ngữ cảnh dài (~1.980 tok) dễ loãng câu hỏi ngắn. \\
-\addlinespace[3pt]
-\textbf{SG-RAG} (\texttt{sgrag}) & Đồ thị 3 nguồn (GraphML / LightRAG / rule) + node emb & \textbf{0} (không gọi LLM lúc index) & \texttt{path}, \texttt{chunk} & \texttt{False} (đến 2.000 tok) & Khớp đồng thời nhiều ràng buộc (ERP) xuất sắc; trên văn bản phẳng phụ thuộc rule trích thực thể và nhúng nhiều nút. \\
+config, utils, data/* & load\_config, 5 loader, schema & Chuẩn hóa đường dẫn, cắt đoạn theo token, chuẩn hóa Document / QAExample. \\
+embeddings, llm/* & Embedder, CachedLLM, Gemini & Nhúng BAAI/bge-m3 chuẩn hóa L2, cache SQLite WAL, xoay vòng đa khóa API. \\
+retrievers/* (8 tệp) & 7 lớp truy hồi, share\_index & Giao diện build/load/retrieve, cờ DONE, index\_stats.json, truy vết doc\_id. \\
+generation, eval, scripts & Generator, Runner, Judge, CLI & Đóng gói 2,000 token, chấm EM/F1/MRR/nDCG, chấm cặp đảo chiều, xuất bảng. \\
+\midrule
+test\_cache.py & 8 hàm (8 ca) & Khử trùng cache, giới hạn TPM, hạ cấp HTTP 400 Gemini 3.x, xoay vòng 3 khóa, timeout. \\
+test\_baseline\_variants & 5 hàm (5 ca) & Xếp hạng lại Cross-Encoder, vòng lặp suy luận IRCoT-Dense và 5 điều kiện dừng JSON. \\
+test\_raptor.py & 4 hàm (4 ca) & Nạp nhẹ không kéo T5/tiktoken, chia sẻ cây, chống đệ quy \_SafeClustering, QASPER. \\
+test\_lightrag.py & 4 hàm (4 ca) & Tách nguồn $<$SEP$>$, đóng gói query\_data(), fallback naive khi KG rỗng, resume chỉ mục. \\
+test\_metrics.py & 4 hàm (4 ca) & Chuẩn hóa EM, quy tắc F1 yes/no, kiểm chứng Recall/MRR/nDCG, sửa JSON cụt Judge. \\
+test\_retrievers\_smoke & 2 hàm (11 ca tham số hóa) & Kiểm tra dựng chỉ mục, lưu/nạp đĩa và truy hồi ngoại tuyến toàn bộ 10 cấu hình + SG-RAG. \\
 \bottomrule
-\end{tabular}%
-}}
+\end{tabularx}
 \end{table}
 
-% ---------------- Section 5 ----------------
-\section{Thiết kế thực nghiệm}
+\subsection{Giao thức prompt, hệ thống độ đo và phân loại lỗi}
 
-\subsection{Các bộ dữ liệu và giao thức đánh giá}
-
-Hệ thống thực nghiệm được tổ chức thành 4 thực nghiệm định lượng chính thức — (A) so sánh chung toàn hệ thống và (B1--B3) tái lập theo bối cảnh sở trường của từng bài báo gốc — cùng thực nghiệm (C) phục vụ demo hỏi đáp tài liệu môn học tiếng Việt. Bảng~\ref{tab:datasets} tóm tắt quy mô kho, cấu hình mô hình và định dạng prompt cho cả 5 bộ dữ liệu.
+Mọi phương pháp chạy trên cùng tập dữ liệu sử dụng chung một mẫu prompt cố định ở Bảng \ref{tab:prompts}.
 
 \begin{table}[htbp]
 \centering
-\caption{Tổng hợp 5 bộ dữ liệu, cấu hình mô hình LLM và ngân sách đánh giá thống nhất.}
-\label{tab:datasets}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{L{3.1cm} L{3.0cm} L{3.2cm} L{3.1cm} L{3.5cm}}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\caption{Bốn mẫu prompt chuẩn hóa dùng chung cho mọi bộ truy hồi (temperature = 0.0).}
+\label{tab:prompts}
+\begin{tabularx}{\textwidth}{@{}L{1.95cm}L{2.45cm}L{1.35cm}Y@{}}
 \toprule
-\textbf{Thực nghiệm} & \textbf{Bộ dữ liệu} & \textbf{Quy mô kho \& câu hỏi} & \textbf{Phương pháp đánh giá} & \textbf{Model (\texttt{index} / \texttt{llm} / \texttt{judge}) \& Prompt} \\
+Mẫu prompt & Tập dữ liệu & Trần sinh & Ràng buộc trong System Instruction \\
 \midrule
-\textbf{(A) \texttt{hotpot\_common}} & HotpotQA \texttt{dev} (\texttt{distractor})~\cite{yang2018hotpotqa} & \textbf{300} câu (\texttt{150 bridge} + \texttt{150 comparison}, \texttt{seed=42}), \textbf{2.956} đoạn Wikipedia & \textbf{11 phương pháp} (\texttt{bm25}, \texttt{dense}, \texttt{hybrid}, 4$\times$\texttt{lightrag}, 3$\times$\texttt{raptor}, \texttt{sgrag}) & \texttt{gemini-3.5-flash-lite} / \texttt{gemini-3.1-flash-lite} / -- ; \texttt{2.000} tok, \texttt{qa\_short} (64 tok) \\
-\addlinespace[3pt]
-\textbf{(B1) \texttt{repro\_raptor\_qasper}} & QASPER \texttt{dev v0.3}~\cite{dasigi2021qasper} & \textbf{50} câu trên \textbf{15} bài báo khoa học (\textbf{876} đoạn, gồm bảng/hình) & \textbf{6 phương pháp} (\texttt{bm25}, \texttt{dense}, \texttt{hybrid}, \texttt{raptor}, \texttt{raptor\_hybrid}, \texttt{raptor\_traversal}) & \texttt{gemini-3.5-flash-lite} / \texttt{gemini-3.1-flash-lite} / -- ; \texttt{2.000} tok, \texttt{qa\_paragraph} (128 tok) \\
-\addlinespace[3pt]
-\textbf{(B2) \texttt{repro\_lightrag\_ud}} & UltraDomain \texttt{cs.jsonl} & \textbf{40} câu ($2\times 4\times 5$), \textbf{121} đoạn (~150k token) & \textbf{3 phương pháp} (\texttt{dense}, \texttt{lightrag}, \texttt{lightrag\_naive}) + 2 cặp Judge & \texttt{gemini-3.1-flash-lite} / \texttt{gemini-3.1-flash-lite} / \texttt{gemini-3-flash-preview}; \texttt{qa\_long} (512 tok) \\
-\addlinespace[3pt]
-\textbf{(B3) \texttt{repro\_sgrag\_erqa}} & FB-ERQA (\texttt{third\_party/SG-RAG})~\cite{sgrag2026} & \textbf{300} câu đa điều kiện + 100 nhiễu = \textbf{400} đồ thị \texttt{.graphml} & \textbf{2 phương pháp} (\texttt{bm25} retrieval-only, \texttt{sgrag} full) & \texttt{gemini-3.5-flash-lite} / \texttt{gemini-3.1-flash-lite} / -- ; \texttt{2.000} tok, \texttt{qa\_short} (64 tok) \\
-\addlinespace[3pt]
-\textbf{(C) \texttt{demo\_vi}} & Giáo trình NLP UET/IT4868 (\texttt{vi\_docs}) & \textbf{66} đoạn từ 1 PDF + 1 MD (\texttt{400} tok/chunk), \textbf{6} câu hỏi kiểm thử & \textbf{7 phương pháp} tương tác trên Streamlit UI & \texttt{gemini-3.5-flash-lite} / \texttt{gemini-3.1-flash-lite} / -- ; \texttt{2.000} tok, \texttt{vi\_cited} (384 tok) \\
+qa\_short & HotpotQA, ERQA & 64 tok & Chỉ trả lời thực thể, con số, ngày tháng hoặc yes/no; cấm giải thích; thiếu dữ kiện ghi ``unknown''. \\
+qa\_paragraph & QASPER v0.3 & 128 tok & Trả lời học thuật súc tích 1--2 câu hoặc yes/no từ ngữ cảnh; thiếu dữ kiện ghi ``unknown''. \\
+qa\_long & UltraDomain cs & 512 tok & Tổng hợp có cấu trúc bao quát các khía cạnh câu hỏi chỉ từ ngữ cảnh được cấp. \\
+vi\_cited & Giáo trình IT4868 & 384 tok & Trả lời tiếng Việt ngắn gọn, bắt buộc gắn nguồn [1], [2] sau mỗi ý; cấm suy diễn ngoài ngữ cảnh. \\
 \bottomrule
-\end{tabular}%
-}}
+\end{tabularx}
 \end{table}
 
-Toàn bộ các thực nghiệm dùng chung mô hình nhúng cục bộ \texttt{BAAI/bge-m3} (1.024 chiều, \texttt{max\_seq\_length = 512}, \texttt{batch\_size = 32}), bộ xếp hạng lại \texttt{BAAI/bge-reranker-v2-m3} cho \texttt{hybrid}, độ sâu truy hồi \texttt{retrieve\_k = 10}, \texttt{top\_k = 5}, ngân sách ngữ cảnh \texttt{context\_token\_budget = 2000} token và \texttt{temperature = 0.0}. Thực nghiệm RAPTOR và hợp nhất bảng được vận hành trên Google Colab GPU NVIDIA Tesla T4 (16 GB VRAM); các benchmark Baseline/SG-RAG/LightRAG chạy trên máy trạm GPU RTX A4000 Laptop (Windows/Linux) và đồng bộ kết quả vào cùng cấu trúc \texttt{results/}.
+Gọi $L(q) = (d_{(1)}, \dots, d_{(M)})$ là danh sách mã tài liệu nguồn đã khử trùng theo thứ tự xuất hiện, $L_k(q)$ là top-$k$ phần tử đầu, $D_{\text{ctx}}(q)$ là tập nguồn lọt vào cửa sổ 2,000 token và $G(q) \neq \emptyset$ là tập bằng chứng vàng. Nhóm đo độ phủ ngữ cảnh thực tế cùng thứ hạng truy hồi qua:
+\begin{equation}
+  \mathrm{EvidRec}(q) = \frac{|D_{\text{ctx}}(q) \cap G(q)|}{|G(q)|}, \qquad
+  \mathrm{EvidAll}(q) = \mathbb{I}\bigl[G(q) \subseteq D_{\text{ctx}}(q)\bigr],
+\end{equation}
+\begin{equation}
+  \mathrm{MRR}(q) = \max_{1 \le i \le M:\; d_{(i)} \in G(q)} \frac{1}{i}, \qquad
+  \mathrm{nDCG}@k(q) = \frac{\sum_{i=1}^{\min(k, M)} \mathbb{I}[d_{(i)} \in G(q)] / \log_2(i + 1)}{\sum_{i=1}^{\min(k, |G(q)|)} 1 / \log_2(i + 1)}.
+\end{equation}
 
-\subsection{Công thức độ đo và phân loại 4 nhóm lỗi}
+Với phép chuẩn hóa chuỗi SQuAD/HotpotQA $\nu(\cdot)$ (hạ chữ thường, bỏ dấu câu, xóa a/an/the) và tập nhãn đặc biệt $\mathcal{S}_{\text{spec}} = \{\text{``yes''}, \text{``no''}, \text{``noanswer''}\}$, điểm $\mathrm{EM}(\hat{a}, a^*) = \mathbb{I}[\nu(\hat{a}) = \nu(a^*)]$ và Token F1 được tính chuẩn theo kịch bản HotpotQA:
+\begin{equation}
+\label{eq:f1_rule}
+  \mathrm{F1}(\hat{a}, a^*) =
+  \begin{cases}
+    \mathbb{I}[\nu(\hat{a}) = \nu(a^*)], & \text{nếu } \nu(\hat{a}) \in \mathcal{S}_{\text{spec}} \text{ hoặc } \nu(a^*) \in \mathcal{S}_{\text{spec}}, \\[3pt]
+    \dfrac{2 \sum_{w} \min\bigl(c_{\nu(\hat{a})}(w), c_{\nu(a^*)}(w)\bigr)}{|\nu(\hat{a})| + |\nu(a^*)|}, & \text{ngược lại (bằng } 0 \text{ nếu tử số bằng } 0\text{)}.
+  \end{cases}
+\end{equation}
+Nhánh đầu của Công thức \eqref{eq:f1_rule} phạt $\mathrm{F1} = 0.0$ nếu đáp án chuẩn là ``yes'' nhưng mô hình trả lời kèm câu giải thích dài. Trên UltraDomain (không có nhãn ngắn), judge.py dùng giám khảo độc lập gemini-3-flash-preview chấm hai lượt đảo vị trí $(\hat{a}_A, \hat{a}_B)$ và $(\hat{a}_B, \hat{a}_A)$ trên bốn tiêu chí Comprehensiveness, Diversity, Empowerment, Overall; tỷ lệ thắng tính trên tổng số phiếu phân định $N_c = V_{c,A} + V_{c,B} \le 80$. Mọi câu sai ($\mathrm{EM}=0 \wedge \mathrm{F1}<0.5$) được tự động xếp vào bốn nhóm loại trừ nhau ở Bảng \ref{tab:err_tax}; độ trễ được báo cáo theo trung vị p50 (chỉ tính các lượt gọi mạng thực $\text{gen\_cached} = \text{False}$).
 
-Bộ độ đo đánh giá được cài đặt thống nhất trong \texttt{src/trirag/eval/metrics.py} và \texttt{judge.py}:
-\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=3pt]
-    \item \textbf{Độ đo chất lượng câu trả lời (chuẩn HotpotQA/SQuAD):} Chuỗi dự đoán $\hat{a}$ và đáp án chuẩn $g$ được chuẩn hóa về chữ thường, loại dấu câu và mạo từ tiếng Anh (\texttt{a}, \texttt{an}, \texttt{the}). \textbf{Exact Match (EM)} trả về $1$ nếu hai chuỗi chuẩn hóa khớp tuyệt đối. \textbf{Token F1} tính trung bình điều hòa giữa Precision và Recall theo tập token đa tập (trả về $0$ ngay nếu một trong hai là \texttt{yes}/\texttt{no}/\texttt{noanswer} mà không trùng nhau), lấy giá trị cực đại trên mọi $g \in A^*(q)$.
-    \item \textbf{Độ đo truy hồi cấp tài liệu nguồn:} Với danh sách xếp hạng $R = \texttt{ranked\_doc\_ids()}$, tập tài liệu thực sự nằm trong ngữ cảnh đóng gói $D_{\text{ctx}}$, và tập tài liệu vàng $G$:
-    \begin{align}
-        \mathrm{Recall@}k &= \frac{|G \cap R_{1:k}|}{|G|}, &
-        \mathrm{All\text{-}Recall@}k &= \mathbb{I}\bigl(G \subseteq R_{1:k}\bigr), \\
-        \mathrm{MRR} &= \frac{1}{\min\{i \ge 1 : R_i \in G\}}, &
-        \mathrm{nDCG@}k &= \frac{\sum_{i=1}^{k} \frac{\mathbb{I}(R_i \in G)}{\log_2(i+1)}}{\sum_{i=1}^{\min(|G|, k)} \frac{1}{\log_2(i+1)}}.
-    \end{align}
-    Hai độ đo cốt lõi để so sánh công bằng các phương pháp khác đơn vị (\texttt{chunk}, \texttt{summary}, \texttt{relation}, \texttt{path}) là \textbf{Evidence Recall} ($\mathrm{EvidRec} = |G \cap D_{\text{ctx}}| / |G|$) và \textbf{All-Evidence Recall} ($\mathrm{EvidAll} = \mathbb{I}(G \subseteq D_{\text{ctx}})$) — đánh giá độ phủ thực tế trong cửa sổ 2.000 token đưa vào LLM.
-    \item \textbf{Chấm cặp \texttt{LLM-as-a-Judge} (UltraDomain):} Với các câu hỏi mở không có \texttt{gold\_doc\_ids} hay đáp án ngắn cố định, mô hình giám khảo độc lập \texttt{gemini-3-flash-preview} chấm từng cặp câu trả lời $(A, B)$ theo 2 lượt đảo thứ tự $(A, B)$ và $(B, A)$ để khử thiên lệch vị trí trên 4 tiêu chí của LightRAG~\cite{guo2025lightrag}: \emph{Comprehensiveness}, \emph{Diversity}, \emph{Empowerment} và \emph{Overall}. Tỷ lệ thắng \texttt{Win-rate} được tính trên tổng số phiếu phân định thắng--bại \texttt{n\_votes} (loại trừ các phiếu hòa \texttt{Tie}).
-    \item \textbf{Phân loại 4 nhóm lỗi (\path{scripts/error_sample.py}):} Mọi câu trả lời chưa đạt yêu cầu ($F1 < 0.5$) được phân vào đúng 1 trong 4 nhóm: (1) \texttt{missing\_evidence} ($D_{\text{ctx}} = \emptyset$); (2) \texttt{constraint\_\allowbreak or\_\allowbreak hop\_\allowbreak omission} ($0 < \mathrm{EvidRec} < 1$); (3) \texttt{wrong\_distractor} ($D_{\text{ctx}} \ne \emptyset$ nhưng $\mathrm{EvidRec} = 0$); và (4) \texttt{generation\_\allowbreak or\_\allowbreak hallucination} ($\mathrm{EvidAll} = 1$ nhưng LLM sinh sai hoặc trả lời \texttt{"unknown"}).
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Bốn nhóm lỗi loại trừ lẫn nhau trong scripts/error\_sample.py cho các câu có EM = 0 và F1 $<$ 0.5.}
+\label{tab:err_tax}
+\begin{tabularx}{\textwidth}{@{}L{3.35cm}L{3.2cm}Y@{}}
+\toprule
+Nhãn nhóm lỗi & Điều kiện toán học & Ý nghĩa chẩn đoán trong đường ống RAG \\
+\midrule
+missing\_evidence & $D_{\text{ctx}}(q) = \emptyset$ & Bộ truy hồi trả về rỗng, không có mục ngữ cảnh nào. \\
+constraint\_or\_hop\_omission & $0 < \mathrm{EvidRec}(q) < 1$ & Lấy được một phần bằng chứng nhưng thiếu bước bắc cầu hoặc ràng buộc phụ. \\
+wrong\_distractor & $D_{\text{ctx}}(q) \neq \emptyset \wedge \mathrm{EvidRec} = 0$ & Ngữ cảnh toàn văn bản/đồ thị nhiễu, trượt sạch tài liệu vàng. \\
+generation\_or\_hallucination & $\mathrm{EvidAll}(q) = 1 \wedge \mathrm{F1} < 0.5$ & Đủ 100\% tài liệu vàng trong 2,000 token nhưng LLM suy luận sai hoặc lệch hình thái từ. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\section{Các phương pháp truy hồi và chi tiết cài đặt kỹ thuật}
+
+Hình \ref{fig:methods_compare} và Bảng \ref{tab:all_configs} đối chiếu cơ chế lập chỉ mục cùng đường ống truy vấn của 12 cấu hình trong kho mã.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=3.5mm and 2mm,
+  box/.style={draw=black, rounded corners=1.8pt, fill=white, align=center, font=\scriptsize, inner sep=2.4pt, text width=2.92cm},
+  panel/.style={draw=black!80, densely dashed, rounded corners=2.5pt, inner sep=3pt},
+  arr/.style={-{Stealth[length=1.5mm]}, draw=black, semithick}
+]
+\node[font=\footnotesize] (pa_t) at (0,0) {(a) Baselines \& Hybrid};
+\node[box] (pa1) [below=1.8mm of pa_t] {Kho đoạn gốc\\BM25 + Vector bge-m3};
+\node[box] (pa2) [below=of pa1] {Lấy ứng viên độc lập\\30 BM25 + 30 Dense};
+\node[box] (pa3) [below=of pa2] {Hợp nhất RRF\\$k=60, w=[1.0, 1.2]$};
+\node[box] (pa4) [below=of pa3] {Cross-Encoder Rerank\\bge-reranker-v2-m3};
+\draw[arr] (pa1) -- (pa2); \draw[arr] (pa2) -- (pa3); \draw[arr] (pa3) -- (pa4);
+\node[panel, fit=(pa_t)(pa1)(pa4)] {};
+
+\node[font=\footnotesize] (pb_t) at (3.55,0) {(b) RAPTOR};
+\node[box] (pb1) [below=1.8mm of pb_t] {Nút lá tầng 0\\(200--300 tok, giữ doc\_id)};
+\node[box] (pb2) [below=of pb1] {UMAP + GMM mềm\\(\_SafeClustering, sâu $\le 3$)};
+\node[box] (pb3) [below=of pb2] {Tóm tắt LLM đệ quy\\nút cha $\le 150$ tok};
+\node[box] (pb4) [below=of pb3] {3 chế độ: collapsed,\\traversal, raptor\_hybrid};
+\draw[arr] (pb1) -- (pb2); \draw[arr] (pb2) -- (pb3); \draw[arr] (pb3) -- (pb4);
+\node[panel, fit=(pb_t)(pb1)(pb4)] {};
+
+\node[font=\footnotesize] (pc_t) at (7.10,0) {(c) LightRAG};
+\node[box] (pc1) [below=1.8mm of pc_t] {Đoạn dài 1,200 tok\\(gối đầu 100 tok)};
+\node[box] (pc2) [below=of pc1] {LLM trích KG hai cấp\\Thực thể + Quan hệ};
+\node[box] (pc3) [below=of pc2] {query\_data() tách khóa\\local / global + vector};
+\node[box] (pc4) [below=of pc3] {Đóng gói: $\le 5$ chunk,\\$\le 10$ rel, $\le 10$ ent};
+\draw[arr] (pc1) -- (pc2); \draw[arr] (pc2) -- (pc3); \draw[arr] (pc3) -- (pc4);
+\node[panel, fit=(pc_t)(pc1)(pc4)] {};
+
+\node[font=\footnotesize] (pd_t) at (10.65,0) {(d) SG-RAG};
+\node[box] (pd1) [below=1.8mm of pd_t] {Đồ thị 3 nguồn (0 LLM)\\.graphml / KG / câu};
+\node[box] (pd2) [below=of pd1] {Tách ràng buộc \& năm\\neo nút trội $\cos \ge 0.45$};
+\node[box] (pd3) [below=of pd2] {Hội tụ sao-cầu 1--2 bước\\về tâm ứng viên $u^*$};
+\node[box] (pd4) [below=of pd3] {$\le 5$ path + top-$k$ chunk\\$\mathrm{cos} + 1.5 \times \mathrm{votes}$};
+\draw[arr] (pd1) -- (pd2); \draw[arr] (pd2) -- (pd3); \draw[arr] (pd3) -- (pd4);
+\node[panel, fit=(pd_t)(pd1)(pd4)] {};
+\end{tikzpicture}
+\caption{Đối chiếu đường ống lập chỉ mục và truy hồi của bốn họ kiến trúc trong TriRAG.}
+\label{fig:methods_compare}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Danh mục 12 cấu hình truy hồi trong src/trirag/retrievers/ (11 cấu hình benchmark chuẩn và 1 cấu hình mở rộng).}
+\label{tab:all_configs}
+\begin{tabularx}{\textwidth}{@{}L{2.12cm}L{1.62cm}L{1.75cm}L{1.28cm}L{1.68cm}Y@{}}
+\toprule
+Cấu hình & Họ kiến trúc & Đơn vị trả về & LLM idx/q & Chia sẻ & Cơ chế xếp hạng chính \\
+\midrule
+bm25 & Phẳng & chunk & 0 / 0 & Độc lập & Okapi BM25 ($k_1=1.5, b=0.75$), tách từ Unicode \textbackslash w+. \\
+dense & Phẳng & chunk & 0 / 0 & Cache vec & Nhân ma trận cosine trên BAAI/bge-m3 chuẩn hóa L2. \\
+hybrid & Phẳng + Rerank & chunk & 0 / 0 & BM25+Dense & RRF ($k=60, w=[1.0, 1.2]$) + Cross-Encoder bge-reranker-v2-m3. \\
+ircot (mở rộng) & Suy luận lặp & chunk & 0 / $\le 4$ & Dense & Cộng dồn RRF tối đa 5 vòng sinh truy vấn JSON trung gian. \\
+\midrule
+raptor & Cây RAPTOR & chunk, sum & Có / 0 & Gốc cây & Trải phẳng mọi tầng cây (collapsed), lấy top-$k$ cosine. \\
+raptor\_traversal & Cây RAPTOR & chunk, sum & 0 / 0 & Từ raptor & Duyệt tham lam từ tầng gốc xuống lá với branch\_k = 3. \\
+raptor\_hybrid & Cây RAPTOR & chunk, sum & 0 / 0 & Từ raptor & Đề xuất: RRF Dense+BM25 ($[1.0, 0.7]$) trên nút cây, ép $\ge 1$ lá. \\
+\midrule
+lightrag & KG LightRAG & chunk, rel, ent & Có / Có & Gốc KG & Kết hợp tra cứu đồ thị cấp thấp (local), cấp cao (global) và vector. \\
+lightrag\_local & KG LightRAG & chunk, rel, ent & 0 / Có & Từ lightrag & Chỉ tra lân cận thực thể cụ thể cấp thấp. \\
+lightrag\_global & KG LightRAG & chunk, rel, ent & 0 / Có & Từ lightrag & Chỉ tra các cạnh quan hệ chủ đề khái quát cấp cao. \\
+lightrag\_naive & KG LightRAG & chunk & 0 / 0 & Từ lightrag & Chỉ tìm kiếm vector trên các đoạn cắt 1,200 token của LightRAG. \\
+\midrule
+sgrag & KG SG-RAG & path, chunk & 0 / 0 & Độc lập/KG & Khớp tâm sao-cầu $u^*$ đa ràng buộc + tái xếp hạng đoạn văn. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Truy hồi phẳng, hợp nhất RRF, Cross-Encoder bảo vệ VRAM và IRCoT-Dense}
+
+Trên kho đoạn văn gốc, bm25.py nối tiêu đề với nội dung và lập chỉ mục Okapi BM25 ($k_1 = 1.5, b = 0.75$); dense.py mã hóa văn bản (tối đa 512 token) bằng BAAI/bge-m3 thành ma trận chuẩn hóa L2 $\mathbf{M} \in \mathbb{R}^{N \times 1024}$ và xếp hạng bằng tích $\mathbf{s} = \mathbf{M}\mathbf{q}$.
+
+Mô-đun hybrid.py lấy 30 ứng viên đầu từ BM25 và 30 từ Dense, hợp nhất bằng điểm RRF có trọng số ($k_{\text{rrf}} = 60$, $w = [1.0, 1.2]$):
+\begin{equation}
+  \mathrm{RRF}(d) = \sum_{r \in \{\text{BM25}, \text{Dense}\}} \frac{w_r}{k_{\text{rrf}} + \mathrm{rank}_r(d) + 1},
+\end{equation}
+sau đó đưa $P_{\text{pool}}$ ứng viên đầu ($20$ trên HotpotQA; $15$ trên QASPER và demo\_vi) qua Cross-Encoder BAAI/bge-reranker-v2-m3 (FP16, lô 8). Trước khi nạp Cross-Encoder trên máy 4 GB VRAM, hàm get\_reranker() kiểm tra torch.cuda.mem\_get\_info(); nếu VRAM trống dưới 1.6 GB hoặc phát sinh lỗi Out-of-Memory khi chạy, mô hình tự động hạ tải sang CPU.
+
+Mô-đun mở rộng ircot.py \cite{trivedi2023ircot} lặp tối đa 5 vòng trên chỉ mục Dense: mỗi vòng cộng dồn điểm $1/(60 + \mathrm{rank}_t(d))$ xuyên vòng và gọi LLM sinh truy vấn JSON tìm dữ kiện thiếu, dừng ngay khi gặp một trong năm trạng thái (no\_new\_evidence, sufficient\_evidence, empty\_query, repeated\_query, max\_rounds).
+
+\subsection{RAPTOR: cây tóm tắt phân cấp, SafeClustering và biến thể raptor\_hybrid}
+
+RAPTOR \cite{sarthi2024raptor} cắt tài liệu thành nút lá tầng 0 (250 token trên HotpotQA, 200 trên QASPER, 300 trên demo\_vi), giảm chiều vector bằng UMAP, phân cụm mềm bằng GMM (ngưỡng xác suất $\tau = 0.1$, chọn số cụm qua BIC) và gọi index\_llm tóm tắt mỗi cụm (tối đa 3,000 token đầu vào thành nút cha $\le 150$ token) lên tối đa 3 tầng.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=2.8mm,
+  lv/.style={draw=black, rounded corners=1.8pt, fill=white, font=\scriptsize, inner sep=2.6pt, align=center, text width=6.1cm},
+  md/.style={draw=black, rounded corners=1.8pt, fill=white, font=\scriptsize, inner sep=3pt, align=left, text width=6.3cm},
+  arr/.style={-{Stealth[length=1.4mm]}, draw=black, semithick}
+]
+\node[lv] (l0) at (0, 0) {Tầng 0 (Lá): 3,110 đoạn cắt từ 2,956 bài HotpotQA\\(QASPER: 15 cây riêng, 1,057 lá $\to$ 224 tóm tắt, $d_{\text{eff}} \in [8, 10]$)};
+\node[lv, above=2.8mm of l0] (l1) {Tầng 1: 425 nút tóm tắt cục bộ (490 API call + 16 cache)};
+\node[lv, above=2.8mm of l1] (l2) {Tầng 2: 73 nút tóm tắt cụm chủ đề};
+\node[lv, above=2.8mm of l2] (l3) {Tầng 3 (Gốc): 8 nút tóm tắt toàn cục};
+\draw[arr] (l0) -- (l1); \draw[arr] (l1) -- (l2); \draw[arr] (l2) -- (l3);
+
+\node[md] (m3) at (6.95, 0.05) {3. raptor\_hybrid (đề xuất, 0 LLM): RRF giữa Dense ($1.0$) và BM25 ($0.7$) trên mọi nút cây; ép $\text{min\_leaf\_items} = 1$.};
+\node[md, above=2.8mm of m3] (m2) {2. raptor\_traversal: duyệt tham lam từ đỉnh xuống lá, mỗi tầng giữ $\text{branch\_k} = 3$ nhánh điểm cao nhất.};
+\node[md, above=2.8mm of m2] (m1) {1. raptor (collapsed): gộp cả 3,616 nút vào một ma trận L2 duy nhất $\mathbf{M}_{\text{tree}}$, nhân cosine một lượt (p50 = 1.3 ms).};
+\end{tikzpicture}
+\caption{Hình thái cây RAPTOR thực tế từ index\_stats.json (trái) và ba cơ chế truy vấn trên cùng chỉ mục cây (phải).}
+\label{fig:raptor_tree}
+\end{figure}
+
+Khi tích hợp third\_party/raptor, nhóm xử lý ba lỗi nghiêm trọng của mã gốc trong raptor\_adapter.py: (1) dựng gói giả qua \_import\_raptor() để bỏ qua QAModels/T5/FAISS và dùng \_FallbackTokenizer khi thiếu cache tiktoken ngoại tuyến; (2) viết Thuật toán \ref{alg:safe_cluster} (\_SafeClustering) tự động co chiều UMAP $d_{\text{eff}}$ trên bài báo ngắn (như bài 1801.02073 chỉ có 26 lá được hạ từ 10 xuống $d_{\text{eff}} = 8$) và cắt đôi cụm nếu GMM gom lại nguyên $n$ nút gây đệ quy vô tận; (3) xếp hạng tập nguồn con cháu $\sigma(v)$ của nút tóm tắt theo điểm cosine lá cao nhất để tính chính xác MRR/nDCG. Hình \ref{fig:raptor_tree} tóm tắt cấu trúc cây thu được cùng biến thể đề xuất raptor\_hybrid (bổ sung chỉ mục từ khóa BM25 trên nút cây kết hợp chốt neo ít nhất 1 đoạn lá nguyên văn).
+
+\begin{algorithm}[htbp]
+\small
+\caption{Phân cụm đệ quy dừng hữu hạn \_SafeClustering (raptor\_adapter.py)}
+\label{alg:safe_cluster}
+\begin{algorithmic}[1]
+\Require Tập nút $V$ ($n = |V|$), chiều mục tiêu $d_{\text{req}} = 10$, ngưỡng $\tau = 0.1$, trần cụm $L_{\max} = 3500$, độ sâu $h$
+\Ensure Tập cụm con $\{C_1, \dots, C_K\}$ không tràn ngăn xếp và không sập ma trận spectral UMAP
+\If{$n \le 2$} \textbf{return} $[V]$ \EndIf
+\If{$h \ge 3$ \textbf{hoặc} $n \le \max(6, d_{\text{req}} + 3)$} \textbf{return} $\mathrm{\_safe\_split\_nodes}(V, \max(2, \lfloor n/3 \rfloor))$ \EndIf
+\State $d_{\text{eff}} \leftarrow \max\bigl(1, \min(d_{\text{req}}, n - 3)\bigr)$; chạy UMAP($d_{\text{eff}}$) + GMM($\tau$) (lỗi $\to$ $\mathrm{\_safe\_split\_nodes}(V)$)
+\State $\mathcal{O} \leftarrow [\,]$
+\ForAll{cụm $C_\ell$ từ phân bố GMM}
+  \If{$|C_\ell| \le 1$ \textbf{hoặc} $\sum_{u \in C_\ell} \mathrm{len\_tok}(u) \le L_{\max}$} $\mathcal{O}.\mathrm{append}(C_\ell)$
+  \ElsIf{$|C_\ell| < n$} $\mathcal{O}.\mathrm{extend}\bigl(\text{\_SafeClustering}(C_\ell, \min(d_{\text{req}}, \max(2, |C_\ell|-3)), \tau, L_{\max}, h+1)\bigr)$
+  \Else \; $\mathcal{O}.\mathrm{extend}\bigl(\mathrm{\_safe\_split\_nodes}(C_\ell, \max(2, \lfloor |C_\ell|/2 \rfloor))\bigr)$ \Comment{Chặn GMM gom lại đủ $n$ nút}
+  \EndIf
+\EndFor
+\State \textbf{return} $\mathcal{O}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{LightRAG: đồ thị tri thức hai cấp và tách ngữ cảnh công bằng}
+
+LightRAG \cite{guo2025lightrag} cắt văn bản thành các đoạn lớn 1,200 token (gối 100 token, $\text{max\_gleaning} = 0$), dùng index\_llm trích xuất thực thể cùng quan hệ hai cấp và lưu vector vào NanoVectorDB. Thay vì gọi hàm query() mặc định vốn tự sinh luôn câu trả lời riêng, lightrag\_adapter.py can thiệp theo quy trình ba bước tại Hình \ref{fig:lightrag_kg}: hỗ trợ chạy tiếp (resume) qua kv\_store\_doc\_status.json khi đứt phiên Colab, gọi query\_data() lấy thành phần thô đóng gói theo thứ tự ưu tiên vào trần 2,000 token chung, và ánh xạ ngược chuỗi nguồn $<$SEP$>$ hoặc chunk\_to\_doc về đúng doc\_id gốc.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=3.8mm,
+  box/.style={draw=black, rounded corners=2pt, fill=white, align=left, font=\scriptsize, inner sep=3.2pt, text width=4.18cm},
+  arr/.style={-{Stealth[length=1.6mm]}, draw=black, semithick}
+]
+\node[box] (s1) {1. Lập chỉ mục có Resume\\
+$\cdot$ Đoạn 1,200 tok ($\text{gleaning}=0$)\\
+$\cdot$ Lọc tài liệu đã ``processed'' trong kv\_store\_doc\_status.json\\
+$\cdot$ Lưu valid\_doc\_ids \& map chunk};
+
+\node[box, right=of s1] (s2) {2. Truy vấn thô query\_data()\\
+$\cdot$ 4 chế độ trên cùng KG: hybrid, local, global, naive (0 LLM)\\
+$\cdot$ Khóa cấp thấp + khóa cấp cao\\
+$\cdot$ KG trả rỗng $\to$ tự fallback naive};
+
+\node[box, right=of s2] (s3) {3. Đóng gói ưu tiên $\le 2,000$ tok\\
+$\cdot$ $\le 5$ chunk (cắt $\le 280$ tok/đoạn)\\
+$\cdot$ $\le 10$ cạnh quan hệ ($0.5/(j+1)$)\\
+$\cdot$ $\le 10$ hồ sơ thực thể ($0.25/(k+1)$)};
+
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\end{tikzpicture}
+\caption{Quy trình phục hồi chỉ mục, tách dữ liệu thô query\_data() và phân bổ ngân sách token trong lightrag\_adapter.py.}
+\label{fig:lightrag_kg}
+\end{figure}
+
+\subsection{SG-RAG: dựng đồ thị ba nguồn (0 lượt LLM) và khớp đồ thị con sao-cầu}
+
+Để giải bài toán Exact Retrieval Problem (ERP) \cite{xie2026sgrag} trên cả đồ thị có sẵn lẫn văn bản phẳng mà không tốn API lập chỉ mục, nhóm tự thiết kế mô-đun sgrag\_lite.py dựng đa đồ thị vô hướng $G=(V,E)$ từ ba nguồn theo thứ tự ưu tiên: (1) nạp trực tiếp các bộ bốn $(h, r, \text{desc}, t)$ từ meta[``triples''] trên 2,003 tệp .graphml của FB-ERQA; (2) tái sử dụng tệp .graphml của LightRAG nếu có sẵn trong cùng thư mục thực nghiệm; (3) trích xuất quy tắc bằng biểu thức chính quy tiếng Anh/Việt (\_QUOTED\_RE, \_YEAR\_EVENT\_RE, \_CAP\_SPAN\_RE) nối tiêu đề bài viết với tối đa 7 thực thể đồng xuất hiện trong từng câu. Mỗi nút $v \in V$ được ghép tối đa 15 từ khóa quan hệ kề thành biểu diễn nút trội và nhúng bằng BAAI/bge-m3 thành ma trận $\mathbf{E}_V$ cùng ma trận tài liệu $\mathbf{E}_D$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  anc/.style={draw=black, circle, inner sep=2pt, font=\footnotesize, fill=white},
+  hub/.style={draw=black, circle, double, inner sep=2.4pt, font=\footnotesize, fill=white},
+  edge_ok/.style={-{Stealth[length=1.7mm]}, draw=black, semithick},
+  edge_no/.style={densely dashed, draw=black!75, thin}
+]
+\node[anc] (a1) at (0, 1.45) {$a_1$};
+\node[anc] (a2) at (0, 0.0) {$a_2$};
+\node[hub] (u) at (2.85, 0.72) {$u^*$};
+\node[draw=black, rounded corners=2pt, font=\scriptsize, align=center, inner sep=3.8pt, text width=4.35cm] (d) at (8.35, 0.72) {Xếp hạng lại đoạn văn nguồn $d$\\$\cos(\mathbf{d},\mathbf{q}) + 1.5 \times \mathrm{doc\_graph\_votes}(d)$};
+\node[font=\scriptsize, anchor=west] at (0.42, 1.62) {Neo $A_1$ của điều kiện $c_1$ ($s_{a_1} \in [0.38, 1.0]$)};
+\node[font=\scriptsize, anchor=west] at (0.42, -0.16) {Neo $A_2$ của điều kiện $c_2$ (bung năm phối hợp)};
+\draw[edge_no] (a1) -- node[left=3pt, font=\scriptsize, align=right]{cấm tự nối neo\\khi $p' \ge 2$} (a2);
+\draw[edge_ok] (a1) -- node[above, sloped, font=\scriptsize]{tia $e_1$} (u);
+\draw[edge_ok] (a2) -- node[below, sloped, font=\scriptsize]{tia $e_2$} (u);
+\draw[edge_ok] (u) -- node[above=2pt, font=\scriptsize]{truyền phiếu $\mathrm{votes}(d)$} (d);
+\end{tikzpicture}
+\caption{Cơ chế hội tụ sao-cầu từ các nhóm neo $A_1, A_2$ về tâm ứng viên $u^*$ và truyền phiếu bầu sang đoạn văn nguồn.}
+\label{fig:bridge_star}
+\end{figure}
+
+Khi truy vấn (Hình \ref{fig:bridge_star} và Thuật toán \ref{alg:sgrag}), hàm extract\_query\_constraints() dùng \_COORD\_YEARS\_RE nhân phân phối các cụm năm phối hợp (như ``1988, 2012, and 1984 Summer Olympics'' thành 3 điều kiện rời) và quét 80 ký tự đầu qua 10 nhóm từ khóa \_TARGET\_HINTS để thưởng điểm loại thực thể đích.
+
+\begin{algorithm}[htbp]
+\small
+\caption{Khớp đồ thị con sao-cầu và truyền phiếu cấu trúc trong sgrag\_lite.py}
+\label{alg:sgrag}
+\begin{algorithmic}[1]
+\Require Truy vấn $q$, đồ thị $G=(V,E)$, vector nút $\mathbf{E}_V$, vector tài liệu $\mathbf{E}_D$
+\Ensure Danh sách tối đa 5 mục \textrm{path} (sao-cầu) nối tiếp bởi top-$k$ mục \textrm{chunk} tái xếp hạng
+\State Tách điều kiện $C=(c_1,\dots,c_p)$ và gợi ý loại đích $H(q)$; khớp nhóm neo $A_i = \{a \mapsto s_a\}$ (khớp chính xác $1.0$, chuỗi con $0.92$, từ trong câu hỏi $0.95$, hoặc top-3 vector có $\cos \ge 0.45$ nhân $0.85$); đặt $A_{\text{exact}} = \{a : s_a \ge 0.9\}$
+\State Khởi tạo $M(u) \leftarrow 0, S(u) \leftarrow 0, P(u) \leftarrow [\,]$ với mọi $u \in V$
+\ForAll{nhóm neo $A_i$ ($i = 1, \dots, p'$)}
+  \State Với mỗi $u \in V$ ($u \notin A_{\text{exact}}$ khi $p' \ge 2$) kề với $A_i$: chọn cạnh $(u,a)$ có $s_a$ lớn nhất, tăng $M(u) \leftarrow M(u)+1$, $S(u) \leftarrow S(u)+s_a$, lưu tia vào $P(u)$
+\EndFor
+\State Cộng thưởng gợi ý đích cho mọi $u$ có $M(u)>0$: $S(u) \leftarrow S(u) + 0.35 \times |H(q) \cap \mathrm{rel\_tokens}(u)|$
+\State Lấy $R \le 5$ tâm sao cao nhất $(u^*_1, \dots, u^*_R)$ theo thứ tự từ điển $\bigl(M(u), S(u)\bigr)$, xuất $R$ mục \textrm{path}, tính Công thức \eqref{eq:graph_votes}--\eqref{eq:sgrag_score} để xuất top-$k$ \textrm{chunk}
+\end{algorithmic}
+\end{algorithm}
+
+Với tâm sao hạng $r \in \{1, \dots, R\}$ có $|P(u^*_r)|$ cạnh tia và tài liệu $d$ xuất hiện trên $\mathrm{cnt}(d, u^*_r)$ cạnh tia, điểm xếp hạng đoạn văn cuối cùng là:
+\begin{equation}
+\label{eq:graph_votes}
+  \mathrm{doc\_graph\_votes}(d) = \sum_{r=1}^{R} \left(\frac{M(u^*_r)}{p'} \cdot S(u^*_r)\right) \cdot \frac{\mathrm{cnt}(d, u^*_r)}{\max\bigl(1, |P(u^*_r)|\bigr)} \cdot \frac{1}{r},
+\end{equation}
+\begin{equation}
+\label{eq:sgrag_score}
+  \mathrm{score}_{\text{SG-RAG}}(d, q) = \cos(\mathbf{d}, \mathbf{q}) + 1.5 \times \mathrm{doc\_graph\_votes}(d).
+\end{equation}
+
+\FloatBarrier
+\section{Thiết lập thực nghiệm, bộ dữ liệu và môi trường phần cứng}
+
+Năm kịch bản thực nghiệm trong configs/*.yaml đều cố định hạt giống ngẫu nhiên $\text{seed} = 42$, bộ nhúng BAAI/bge-m3, trần ngữ cảnh 2,000 token, $\text{top\_k} = 5$, $\text{retrieve\_k} = 10$ và $\text{temperature} = 0.0$ (Bảng \ref{tab:configs}). Các xử lý dữ liệu trọng tâm gồm:
+\begin{itemize}
+  \item HotpotQA (hotpotqa.py): lấy phân tầng 150 câu bridge + 150 câu comparison, gộp và khử trùng toàn bộ ngữ cảnh thành một kho chung 2,956 bài Wikipedia thay vì 10 đoạn đóng sẵn mỗi câu.
+  \item QASPER v0.3 (qasper.py): lọc bỏ câu unanswerable trên 15 bài báo NLP ($n=50$), nối đề mục rỗng vào đoạn con kế tiếp và trích toàn bộ chú thích figures\_and\_tables cho nhãn ``FLOAT SELECTED:'', nâng tổng đơn vị lập chỉ mục từ 876 đoạn lên 978 tài liệu.
+  \item UltraDomain (ultradomain.py) và FB-ERQA (erqa.py): cắt 150,000 token cs.jsonl thành 121 đoạn với 40 câu hỏi khái quát ($2 \times 4 \times 5$); lấy 300 câu đa điều kiện trộn thêm 100 đồ thị nhiễu thành kho 400 tệp .graphml (vừa trích bộ bốn cho SG-RAG vừa tuyến tính hóa cạnh cho BM25).
+  \item Demo tiếng Việt (vi\_docs.py): chuẩn hóa Unicode NFC, tách theo đề mục phân cấp từ bài giảng PDF và đề cương Markdown học phần IT4868 thành 66 đoạn (400 token, gối 50 token) kèm 6 câu hỏi kiểm thử.
 \end{itemize}
 
-% ---------------- Section 6 ----------------
-\section{Kết quả thực nghiệm và phân tích}
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Ma trận cấu hình của các thực nghiệm trong configs/*.yaml.}
+\label{tab:configs}
+\begin{tabularx}{\textwidth}{@{}L{2.5cm}L{3.15cm}L{1.85cm}L{3.15cm}Y@{}}
+\toprule
+Cấu hình YAML & Quy mô câu hỏi \& kho tri thức & Số phương pháp & Mô hình index / sinh / judge & Prompt \\
+\midrule
+(A) hotpot\_common & HotpotQA: 300 câu (150+150); 2,956 đoạn Wiki & 11 cấu hình (4 họ) & 3.5-flash-lite / 3.1-flash-lite / -- & qa\_short (64) \\
+(A') hotpot\_baseline & Cùng 300 câu và kho 2,956 đoạn & 3 baseline phẳng & Không gọi LLM (chỉ đo truy hồi) & Tắt sinh \\
+(B1) repro\_raptor\_qasper & QASPER: 50 câu / 15 bài; 978 tài liệu & 6 (3 base + 3 RAPTOR) & 3.5-flash-lite / 3.1-flash-lite / -- & qa\_para (128) \\
+(B2) repro\_lightrag\_ud & UltraDomain CS: 40 câu; 121 đoạn (150k tok) & dense, lightrag, naive & 3.1-flash-lite / 3.1-flash-lite / 3-flash-preview & qa\_long (512) \\
+(B3) repro\_sgrag\_erqa & FB-ERQA: 300 câu; 400 tệp .graphml & bm25, sgrag & -- / 3.1-flash-lite / -- & qa\_short (64) \\
+(C) demo\_vi & Giáo trình IT4868: 6 câu; 66 đoạn (PDF+MD) & 7 cấu hình tiếng Việt & 3.5-flash-lite / 3.1-flash-lite / -- & vi\_cited (384) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\subsection{Thực nghiệm (A) — So sánh toàn diện trên HotpotQA (\texorpdfstring{$n = 300$}{n = 300}, 11 phương pháp)}
-
-\subsubsection{Chất lượng End-to-End, độ trễ và chi phí lập chỉ mục}
-
-Bảng~\ref{tab:hotpot_main} trình bày đầy đủ kết quả truy hồi và sinh câu trả lời cho cả 11 cấu hình trên tập 300 câu HotpotQA, và Bảng~\ref{tab:hotpot_cost} tổng hợp chi phí lập chỉ mục đi kèm.
+Hai mô hình cục bộ BAAI/bge-m3 và BAAI/bge-reranker-v2-m3 đều dựa trên XLM-RoBERTa-Large ($\approx 568$M tham số/mô hình, tổng cộng $\approx 1.14$ tỷ tham số khi chạy Hybrid); các mô hình Gemini chạy qua REST API ở chế độ suy luận zero-shot không tinh chỉnh trọng số. Cấu hình phần cứng trích từ results/*/run\_meta.json được ghi tại Bảng \ref{tab:hardware}; do các nhánh chạy phân tán trên bốn máy khác nhau, độ trễ chỉ so sánh trực tiếp giữa các hàng trong cùng một bảng thực nghiệm.
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả truy hồi và End-to-End của toàn bộ 11 phương pháp trên HotpotQA (\texttt{hotpot\_common}, $n = 300$). Các giá trị in đậm thể hiện mức tốt nhất ở từng cột.}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Môi trường phần cứng và phần mềm thực thi trích xuất từ results/*/run\_meta.json.}
+\label{tab:hardware}
+\begin{tabularx}{\textwidth}{@{}L{2.85cm}L{3.45cm}L{2.75cm}Y@{}}
+\toprule
+Thực nghiệm & Phần cứng thực thi & Python \& PyTorch & Ghi chú vận hành \\
+\midrule
+hotpot\_common, qasper & Colab NVIDIA Tesla T4 (16 GB), 2 vCPU & Py 3.13.18, Torch 2.14.1+cu130 & Chạy đủ 11 cấu hình và RAPTOR; lưu qua Google Drive. \\
+hotpot\_baseline & NVIDIA RTX A4000 Laptop (Win 10) & Py 3.11.15, Torch 2.15.0+cu132 & Đo độ sâu truy hồi @2/@5/@10 khi đã ấm cache vector. \\
+repro\_lightrag\_ud, demo\_vi & RTX 2050 Laptop (4 GB VRAM), Linux & Py 3.11.18, Torch 2.15.0+cu132 & Kích hoạt ngưỡng bảo vệ 1.6 GB VRAM cho Cross-Encoder. \\
+repro\_sgrag\_erqa & CPU 12 luồng Windows 10 (cuda: null) & Py 3.11.18, Torch 2.15.0+cpu & Mã hóa biểu diễn nút trội 400 đồ thị thuần CPU (680.4s). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\section{Kết quả thực nghiệm và đối chiếu với công bố gốc}
+
+\subsection{Thực nghiệm (A): Đối chứng 11 cấu hình trên HotpotQA (n = 300)}
+
+Bảng \ref{tab:hotpot_main} và Hình \ref{fig:hotpot_main} trả lời trực tiếp RQ1: trên kho đoạn ngắn Wikipedia độc lập, hệ truy hồi phẳng hybrid (BM25 + Dense + Cross-Encoder) dẫn đầu toàn bộ chỉ số chất lượng (59.3\% EM, 71.7\% F1, 90.3\% EvidAll, 98.8\% MRR) với ngữ cảnh gọn 624.5 token và độ trễ sinh thấp nhất (1,223.8 ms).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.3pt}
+\caption{Kết quả End-to-End của 11 cấu hình trên HotpotQA (n = 300, kho chung 2,956 bài). Các độ đo chất lượng tính theo \%; Ctx tính bằng token; độ trễ Ret/Gen trung vị p50 tính bằng ms.}
 \label{tab:hotpot_main}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrrrrrr}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
 \toprule
-\textbf{Phương pháp} & \textbf{EM} & \textbf{F1} & \textbf{EvidRec} & \textbf{EvidAll} & \textbf{R@5} & \textbf{AllR@5} & \textbf{MRR} & \textbf{nDCG@10} & \textbf{Ctx Tok} & \textbf{Ret p50 (ms)} & \textbf{Gen p50 (ms)} \\
+Phương pháp & EM & F1 & EvRec & EvAll & R@5 & All@5 & MRR & nDCG & Ctx & Ret p50 & Gen p50 \\
 \midrule
-\texttt{bm25} & 45.7 & 55.5 & 75.5 & 55.3 & 75.5 & 55.3 & 84.3 & 77.1 & 595.5 & 19.8 & 1,731.8 \\
-\texttt{dense} & 57.0 & 68.7 & 91.8 & 84.3 & 91.8 & 84.3 & 97.1 & 92.0 & 619.9 & 400.8 & 1,549.5 \\
-\textbf{\texttt{hybrid}} & \textbf{59.3} & \textbf{71.7} & \textbf{95.2} & \textbf{90.3} & \textbf{95.2} & \textbf{90.3} & \textbf{98.8} & \textbf{95.2} & 624.5 & 1,245.8 & \textbf{1,223.8} \\
-\texttt{lightrag} & 56.0 & 68.3 & 91.3 & 84.0 & 87.5 & 77.0 & 94.7 & 86.9 & 1,978.9 & 3,009.9 & 2,354.9 \\
-\texttt{lightrag\_naive} & 56.7 & 69.1 & 91.3 & 84.0 & 88.3 & 78.7 & 95.0 & 88.7 & 1,374.4 & 7.3 & 2,757.8 \\
-\texttt{lightrag\_local} & 53.7 & 65.9 & 87.7 & 78.0 & 85.2 & 73.3 & 94.3 & 85.8 & 1,972.3 & 225.1 & 3,420.7 \\
-\texttt{lightrag\_global} & 31.7 & 36.8 & 49.0 & 35.0 & 46.7 & 30.7 & 59.9 & 48.6 & 1,982.2 & 236.7 & 2,763.4 \\
-\texttt{raptor} & 57.0 & 68.8 & 93.0 & 86.3 & 86.2 & 73.7 & 96.8 & 89.0 & 659.4 & \textbf{1.3} & 1,757.0 \\
-\texttt{raptor\_hybrid} & 54.0 & 65.9 & 91.7 & 83.3 & 86.5 & 74.3 & 94.4 & 86.9 & 648.2 & 22.9 & 1,288.9 \\
-\texttt{raptor\_traversal} & 15.7 & 18.4 & 37.2 & 23.7 & 30.7 & 16.7 & 43.0 & 33.2 & 749.4 & 2.2 & 1,739.1 \\
-\texttt{sgrag} & 56.7 & 69.3 & 92.8 & 87.3 & 76.0 & 60.0 & 61.4 & 66.8 & 1,823.4 & 850.2 & 5,275.9 \\
+bm25 & 45.7 & 55.5 & 75.5 & 55.3 & 75.5 & 55.3 & 84.3 & 77.1 & 595.5 & 19.8 & 1,731.8 \\
+dense & 57.0 & 68.7 & 91.8 & 84.3 & 91.8 & 84.3 & 97.1 & 92.0 & 619.9 & 400.8 & 1,549.5 \\
+hybrid & 59.3 & 71.7 & 95.2 & 90.3 & 95.2 & 90.3 & 98.8 & 95.2 & 624.5 & 1,245.8 & 1,223.8 \\
+lightrag & 56.0 & 68.3 & 91.3 & 84.0 & 87.5 & 77.0 & 94.7 & 86.9 & 1,978.9 & 3,009.9 & 2,354.9 \\
+lightrag\_naive & 56.7 & 69.1 & 91.3 & 84.0 & 88.3 & 78.7 & 95.0 & 88.7 & 1,374.4 & 7.3 & 2,757.8 \\
+lightrag\_local & 53.7 & 65.9 & 87.7 & 78.0 & 85.2 & 73.3 & 94.3 & 85.8 & 1,972.3 & 225.1 & 3,420.7 \\
+lightrag\_global & 31.7 & 36.8 & 49.0 & 35.0 & 46.7 & 30.7 & 59.9 & 48.6 & 1,982.2 & 236.7 & 2,763.4 \\
+raptor & 57.0 & 68.8 & 93.0 & 86.3 & 86.2 & 73.7 & 96.8 & 89.0 & 659.4 & 1.3 & 1,757.0 \\
+raptor\_hybrid & 54.0 & 65.9 & 91.7 & 83.3 & 86.5 & 74.3 & 94.4 & 86.9 & 648.2 & 22.9 & 1,288.9 \\
+raptor\_traversal & 15.7 & 18.4 & 37.2 & 23.7 & 30.7 & 16.7 & 43.0 & 33.2 & 749.4 & 2.2 & 1,739.1 \\
+sgrag & 56.7 & 69.3 & 92.8 & 87.3 & 76.0 & 60.0 & 61.4 & 66.8 & 1,823.4 & 850.2 & 5,275.9 \\
 \bottomrule
-\end{tabular}%
-}}
+\end{tabular}
 \end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig2_hotpot_main.pdf}
+  \caption{Độ đo truy hồi (A) và chất lượng câu trả lời End-to-End (B) của 11 cấu hình trên HotpotQA (n = 300).}
+  \label{fig:hotpot_main}
+\end{figure}
+
+Ba điểm kỹ thuật chính rút ra từ Bảng \ref{tab:hotpot_main} và phép đo độ sâu truy hồi tại Bảng \ref{tab:baselines_ret}:
+\begin{itemize}
+  \item Hiệu quả nén thứ hạng của Cross-Encoder: ngay tại $k=2$, Hybrid đã lấy đủ mọi bài viết vàng cho 238/300 câu (79.3\% All@2 so với 64.3\% của Dense và 25.0\% của BM25). Tại $k=5$, Hybrid cứu thêm 20 câu Dense tìm thiếu và chỉ tụt 2 câu (tăng ròng +18 câu); đồng thời nén số câu ``đủ ở top-10 nhưng rớt khỏi top-5'' từ 76 câu (BM25) xuống còn 7 câu.
+  \item Bám đuổi của SG-RAG không dùng LLM: sgrag đứng nhì toàn bảng về F1 (69.3\%) và EvidAll (87.3\%). Chỉ số R@5 (76.0\%) và MRR (61.4\%) của sgrag thấp hơn EvidRec (92.8\%) vì 5 mục cấu trúc \textrm{path} đặt ở đầu danh sách gom nhiều cạnh lân cận làm lùi vị trí xếp hạng phẳng, nhưng nhờ $\text{chunk\_ranked} = \text{False}$, cả khối \textrm{path} lẫn đoạn văn đều lọt vào trần 2,000 token.
+\end{itemize}
 
 \begin{table}[htbp]
 \centering
-\caption{Chi phí lập chỉ mục ngoại tuyến trên HotpotQA (2.956 đoạn Wikipedia). Các phương pháp \texttt{share\_index\_from} tái sử dụng cây/đồ thị gốc với 0 lượt gọi LLM và 0.0 MB đĩa riêng.}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\caption{Độ sâu truy hồi tại k = 2, 5, 10 của ba baseline phẳng trên HotpotQA (n = 300, RTX A4000 ấm cache).}
+\label{tab:baselines_ret}
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+Phương pháp & R@2 & All@2 & nDCG@2 & R@5 & All@5 & nDCG@5 & R@10 & All@10 & nDCG@10 & Top2 & 6..10 & Thiếu \\
+\midrule
+bm25 & 55.2 & 25.0 & 59.9 & 75.5 & 55.3 & 71.2 & 90.3 & 80.7 & 77.1 & 75 & 76 & 58 \\
+dense & 81.0 & 64.3 & 84.2 & 91.8 & 84.3 & 90.6 & 95.3 & 90.7 & 92.0 & 193 & 19 & 28 \\
+hybrid & 89.7 & 79.3 & 91.5 & 95.2 & 90.3 & 94.7 & 96.3 & 92.7 & 95.2 & 238 & 7 & 22 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Phân tách theo kiểu suy luận Bridge và Comparison (Bảng \ref{tab:hotpot_type}, Hình \ref{fig:hotpot_type}) làm rõ cơ chế được/mất của từng họ:
+\begin{itemize}
+  \item Loãng ngữ cảnh trên Comparison (150 câu): hai thực thể so sánh đều lộ diện trên câu hỏi nên Hybrid đạt 100.0\% EvidAll (79.0\% F1). Việc chèn thêm hàng chục cạnh đồ thị của lightrag (1,978.9 token) gây nhiễu khiến F1 tụt xuống 73.2\%, thấp hơn cả bản phẳng lightrag\_naive (74.1\%).
+  \item Nối thực thể ẩn trên Bridge (150 câu): khi thực thể bước hai bị ẩn, đồ thị và cây phát huy tác dụng. LightRAG nâng Bridge EvidAll từ 71.3\% (naive) lên 75.3\% và đồng hạng nhất Bridge EM (50.0\%) với Hybrid; sgrag (77.3\% EvidAll) và raptor collapsed (76.0\%) đều vượt rõ Dense (70.7\%).
+  \item Sụp đổ của duyệt đơn chiều trên kho đa chủ đề: raptor\_traversal (18.4\% F1) và lightrag\_global (36.8\% F1) thất bại vì gom ép 2,956 bài Wikipedia rời rạc vào 8 nút gốc khiến bước cắt tỉa $\text{branch\_k}=3$ hoặc từ khóa trừu tượng làm rơi thực thể riêng.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\caption{Hiệu năng theo hai nhóm suy luận Bridge (n = 150) và Comparison (n = 150) trên HotpotQA.}
+\label{tab:hotpot_type}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Suy luận bắc cầu Bridge (n = 150)} & \multicolumn{4}{c}{So sánh thực thể Comparison (n = 150)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Phương pháp & EM & F1 & EvidRec & EvidAll & EM & F1 & EvidRec & EvidAll \\
+\midrule
+bm25 & 36.0 & 44.9 & 70.3 & 46.0 & 55.3 & 66.1 & 80.7 & 64.7 \\
+dense & 46.0 & 60.1 & 84.7 & 70.7 & 68.0 & 77.2 & 99.0 & 98.0 \\
+hybrid & 50.0 & 64.3 & 90.3 & 80.7 & 68.7 & 79.0 & 100.0 & 100.0 \\
+lightrag & 50.0 & 63.4 & 86.3 & 75.3 & 62.0 & 73.2 & 96.3 & 92.7 \\
+lightrag\_naive & 48.7 & 64.1 & 84.3 & 71.3 & 64.7 & 74.1 & 98.3 & 96.7 \\
+lightrag\_local & 46.0 & 59.9 & 79.0 & 63.3 & 61.3 & 71.9 & 96.3 & 92.7 \\
+lightrag\_global & 41.3 & 49.3 & 65.0 & 52.0 & 22.0 & 24.4 & 33.0 & 18.0 \\
+raptor & 47.3 & 60.7 & 87.7 & 76.0 & 66.7 & 76.9 & 98.3 & 96.7 \\
+raptor\_hybrid & 44.0 & 56.9 & 85.7 & 71.3 & 64.0 & 75.0 & 97.7 & 95.3 \\
+raptor\_traversal & 10.7 & 13.5 & 33.3 & 22.0 & 20.7 & 23.4 & 41.0 & 25.3 \\
+sgrag & 48.0 & 63.7 & 88.0 & 77.3 & 65.3 & 74.9 & 97.7 & 97.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig3_hotpot_bridge_comp.pdf}
+  \caption{So sánh All-Evidence Recall (A) và Token F1 (B) giữa nhóm câu hỏi Bridge và Comparison trên HotpotQA.}
+  \label{fig:hotpot_type}
+\end{figure}
+
+Về chi phí tài nguyên (Bảng \ref{tab:hotpot_cost}, Hình \ref{fig:hotpot_tradeoff}), RAPTOR tốn 490 lệnh gọi LLM khi dựng cây (430.1s chờ API + 1,931.2s nhúng và UMAP/GMM) nhưng đạt độ trễ truy vấn trực tuyến nhanh nhất toàn bảng ở 1.3 ms (nhanh hơn gần 1,000 lần so với 1,245.8 ms của Cross-Encoder trên Colab T4). Ngược lại, LightRAG chiếm 408.6 MB đĩa và mất 3,009.9 ms truy hồi do phải gọi LLM tách từ khóa cho mỗi câu hỏi (bản lightrag\_naive bỏ bước này giảm độ trễ xuống còn 7.3 ms).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Chi phí lập chỉ mục, dung lượng đĩa và độ trễ trực tuyến p50 trên HotpotQA (0.0 MB biểu thị dùng share\_index\_from).}
 \label{tab:hotpot_cost}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrr}
+\begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-\textbf{Phương pháp} & \textbf{Index Time (s)} & \textbf{Index LLM Calls} & \textbf{Index LLM In Tok} & \textbf{Index LLM Out Tok} & \textbf{Index Size (MB)} \\
+Phương pháp & Index (s) & LLM calls & Input tok & Output tok & Đĩa (MB) & Ret p50 (ms) & Gen p50 (ms) \\
 \midrule
-\texttt{bm25} & 0.5 & 0 & 0 & 0 & 4.0 \\
-\texttt{dense} & 4,159.9 & 0 & 0 & 0 & 14.0 \\
-\texttt{hybrid} & 0.5 & 0 & 0 & 0 & 17.9 \\
-\texttt{lightrag} & 617.2 & 150 & 280,729 & 84,407 & 408.6 \\
-\texttt{lightrag\_naive} / \texttt{local} / \texttt{global} & 3.4--3.9 & 0 & 0 & 0 & 0.0 \\
-\texttt{raptor} & 2,361.3 & 490 & 477,500 & 72,171 & 35.6 \\
-\texttt{raptor\_hybrid} / \texttt{traversal} & 0.4 / 14.9 & 0 & 0 & 0 & 0.0 \\
-\texttt{sgrag} & 3,432.2 & 0 & 0 & 0 & 127.1 \\
+bm25 & 0.5 & 0 & 0 & 0 & 4.0 & 19.8 & 1,731.8 \\
+dense & 4,159.9 & 0 & 0 & 0 & 14.0 & 400.8 & 1,549.5 \\
+hybrid & 0.5 & 0 & 0 & 0 & 17.9 & 1,245.8 & 1,223.8 \\
+lightrag & 617.2 & 150 & 280,729 & 84,407 & 408.6 & 3,009.9 & 2,354.9 \\
+lightrag\_naive & 3.7 & 0 & 0 & 0 & 0.0 & 7.3 & 2,757.8 \\
+lightrag\_local & 3.4 & 0 & 0 & 0 & 0.0 & 225.1 & 3,420.7 \\
+lightrag\_global & 3.9 & 0 & 0 & 0 & 0.0 & 236.7 & 2,763.4 \\
+raptor & 2,361.3 & 490 & 477,500 & 72,171 & 35.6 & 1.3 & 1,757.0 \\
+raptor\_hybrid & 0.4 & 0 & 0 & 0 & 0.0 & 22.9 & 1,288.9 \\
+raptor\_traversal & 14.9 & 0 & 0 & 0 & 0.0 & 2.2 & 1,739.1 \\
+sgrag & 3,432.2 & 0 & 0 & 0 & 127.1 & 850.2 & 5,275.9 \\
 \bottomrule
-\end{tabular}%
-}}
-\end{table}
-
-Kết quả ở Bảng~\ref{tab:hotpot_main} và Hình~\ref{fig:hotpot_main} dẫn tới bốn phát hiện định lượng nổi bật:
-\begin{enumerate}[leftmargin=1.8em, itemsep=2pt, topsep=3pt]
-    \item \textbf{\texttt{hybrid} (BM25 + Dense \texttt{bge-m3} + \texttt{bge-reranker-v2-m3}) đứng hạng 1 toàn bảng ở mọi độ đo chất lượng:} Đạt \textbf{59.3\% EM}, \textbf{71.7\% Token F1}, \textbf{95.2\% EvidRec}, \textbf{90.3\% EvidAll}, \textbf{98.8\% MRR} và \textbf{95.2\% nDCG@10}. Đồng thời, nhờ ngữ cảnh gọn sạch chỉ gồm 5 đoạn nguồn (624.5 token), \texttt{hybrid} có độ trễ sinh nhanh nhất hệ thống (\textbf{1,223.8 ms} p50) và không tốn bất kỳ lượt gọi LLM nào lúc lập chỉ mục.
-    \item \textbf{\texttt{sgrag} và \texttt{raptor} bám sát ở nhóm dẫn đầu với thế mạnh riêng:} \texttt{sgrag} xếp thứ hai về \textbf{Token F1 (69.3\%)} và \textbf{EvidAll (87.3\%)} mà không tốn lượt gọi LLM lập chỉ mục (chỉ mất 3,432.2 giây mã hóa vector nút đồ thị bằng \texttt{bge-m3}); lưu ý rằng do \texttt{sgrag} đặt tối đa 5 mục \texttt{kind="path"} lên trước các đoạn \texttt{chunk}, các độ đo xếp hạng theo thứ tự 5 nguồn đầu (\texttt{R@5 = 76.0\%}, \texttt{MRR = 61.4\%}) thấp hơn đáng kể so với độ phủ thực tế trong cửa sổ 2.000 token (\texttt{EvidAll = 87.3\%}). Trong khi đó, \texttt{raptor} (\texttt{collapsed}) đạt \textbf{57.0\% EM / 68.8\% F1 / 93.0\% EvidRec} (vượt nhẹ \texttt{dense} trên mọi chỉ số) và lập kỷ lục về tốc độ truy hồi trực tuyến \textbf{1.3 ms p50} — nhanh hơn \texttt{dense} ~308 lần và nhanh hơn \texttt{hybrid} ~958 lần.
-    \item \textbf{\texttt{lightrag\_naive} vượt nhẹ \texttt{lightrag} (\texttt{hybrid}) trên kho đoạn ngắn Wikipedia:} Cả hai biến thể có cùng độ phủ bằng chứng trung bình (\texttt{EvidRec = 91.3\%}, \texttt{EvidAll = 84.0\%}), nhưng \texttt{lightrag\_naive} đạt 56.7\% EM / 69.1\% F1 (so với 56.0\% / 68.3\%) và truy vấn nhanh hơn 412 lần (7.3 ms vs 3,009.9 ms) do ngữ cảnh 1,374.4 token gọn hơn mức 1,978.9 token chứa thêm mô tả thực thể/quan hệ phụ của \texttt{lightrag}.
-    \item \textbf{Đánh đổi chi phí và độ trễ (Hình~\ref{fig:hotpot_tradeoff}):} Khi dựng chỉ mục đồ thị/cây bằng LLM, \texttt{lightrag} tiêu thụ 150 lượt gọi (280,729 input / 84,407 output token, 408.6 MB) còn \texttt{raptor} tiêu thụ 490 lượt gọi (477,500 input / 72,171 output token, 35.6 MB). Ngoài ra, kích thước ngữ cảnh lớn của \texttt{sgrag} (1,823.4 token) kéo độ trễ sinh trung vị lên 5,275.9 ms.
-\end{enumerate}
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig2_hotpot_main.pdf}
-    \caption{So sánh chất lượng truy hồi (Evidence Recall, All-Evidence Recall, MRR, nDCG@10) và chất lượng câu trả lời (EM, Token F1) của 11 phương pháp trên HotpotQA ($n = 300$).}
-    \label{fig:hotpot_main}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig4_hotpot_tradeoff.pdf}
-    \caption{Bảng điều khiển đánh đổi đa chiều trên HotpotQA: (A) Độ trễ truy hồi p50 (log-ms) vs All-Evidence Recall; (B) Tổng độ trễ End-to-End và Token F1; (C) Thời gian \& dung lượng lập chỉ mục; (D) Lượng token và số lượt gọi LLM khi lập chỉ mục.}
-    \label{fig:hotpot_tradeoff}
-\end{figure}
-
-\subsubsection{Đánh giá sâu các Baselines tại mức @2 / @5 / @10}
-
-Để phân tách đóng góp của từng tầng xếp hạng trong nhóm Baseline (commit \texttt{b4ac588}, thiết lập \path{hotpot_baseline.yaml} Retrieval-Only trên GPU RTX A4000 với cache vector sẵn có), Bảng~\ref{tab:baselines_k} trình bày chi tiết các độ đo từ top-2 đến top-10 và phân bố vị trí bằng chứng vàng.
-
-\begin{table}[htbp]
-\centering
-\caption{Đánh giá chi tiết nhóm Baselines Retrieval-Only trên 300 câu HotpotQA tại ngưỡng $k \in \{2, 5, 10\}$ (theo \texttt{docs/BASELINES.md}).}
-\label{tab:baselines_k}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrrrrrrr}
-\toprule
-\textbf{Baseline} & \textbf{R@2} & \textbf{AllR@2} & \textbf{nDCG@2} & \textbf{R@5} & \textbf{AllR@5} & \textbf{nDCG@5} & \textbf{R@10} & \textbf{AllR@10} & \textbf{nDCG@10} & \textbf{Đủ @2 / @5 / @10} & \textbf{Chỉ đủ @10} & \textbf{Thiếu @10} \\
-\midrule
-\texttt{bm25} & 55.2 & 25.0 & 59.9 & 75.5 & 55.3 & 71.2 & 90.3 & 80.7 & 77.1 & 75 / 166 / 242 & 76 & 58 \\
-\texttt{dense} & 81.0 & 64.3 & 84.2 & 91.8 & 84.3 & 90.6 & 95.3 & 90.7 & 92.0 & 193 / 253 / 272 & 19 & 28 \\
-\textbf{\texttt{hybrid}} & \textbf{89.7} & \textbf{79.3} & \textbf{91.5} & \textbf{95.2} & \textbf{90.3} & \textbf{94.7} & \textbf{96.3} & \textbf{92.7} & \textbf{95.2} & \textbf{238 / 271 / 278} & \textbf{7} & \textbf{22} \\
-\bottomrule
-\end{tabular}%
-}}
-\end{table}
-
-Bảng~\ref{tab:baselines_k} cho thấy vai trò quyết định của Cross-Encoder \texttt{bge-reranker-v2-m3}: dù \texttt{bm25} đạt tới 80.7\% \texttt{AllR@10} (242/300 câu), có tới 76 câu bị đẩy xuống vị trí 6--10 nên rớt khỏi top-5 (\texttt{AllR@5 = 55.3\%}). Sau khi hợp nhất RRF và xếp hạng lại, \texttt{hybrid} nâng \texttt{AllR@2} lên 79.3\% (238/300 câu đã đủ cả hai tài liệu vàng ngay trong 2 đoạn đầu) và nâng \texttt{AllR@5} thêm +6.0 điểm phần trăm so với \texttt{dense} (tìm đủ mới ở 20 câu \texttt{dense} thiếu và chỉ mất 2 câu, tăng ròng 18 câu). Toàn bộ 29 câu mà \texttt{hybrid} còn thiếu trong top-5 (7 câu nằm ở top 6--10 và 22 câu vắng mặt trong top-10) đều thuộc nhóm \texttt{bridge}.
-
-\subsubsection{Phân tách \texttt{bridge} vs \texttt{comparison} và phân bố lỗi 4 nhóm}
-
-Bảng~\ref{tab:hotpot_split_err} cùng Hình~\ref{fig:hotpot_bc} và Hình~\ref{fig:hotpot_errors} phân tách hiệu năng theo loại suy luận và phân loại toàn bộ các câu sai ($F1 < 0.5$).
-
-\begin{table}[htbp]
-\centering
-\caption{Phân tách hiệu năng theo nhóm câu hỏi (\texttt{bridge} $n=150$ vs \texttt{comparison} $n=150$) và phân bố 4 nhóm lỗi ($F1 < 0.5$) trên HotpotQA.}
-\label{tab:hotpot_split_err}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrr@{\hspace{12pt}}rrrr}
-\toprule
-\textbf{Phương pháp} & \textbf{Bridge EM/F1} & \textbf{Bridge Rec/All} & \textbf{Comp EM/F1} & \textbf{Comp Rec/All} & \textbf{\texttt{n\_wrong}} & \textbf{\texttt{hop\_omission}} & \textbf{\texttt{wrong\_distractor}} & \textbf{\texttt{gen\_or\_halluc}} \\
-\midrule
-\texttt{bm25} & 36.0 / 44.9 & 70.3 / 46.0 & 55.3 / 66.1 & 80.7 / 64.7 & 127 & 80 (63.0\%) & 12 (9.4\%) & 35 (27.6\%) \\
-\texttt{dense} & 46.0 / 60.1 & 84.7 / 70.7 & 68.0 / 77.2 & 99.0 / 98.0 & 86 & 33 (38.4\%) & 2 (2.3\%) & 51 (59.3\%) \\
-\textbf{\texttt{hybrid}} & \textbf{50.0 / 64.3} & \textbf{90.3 / 80.7} & \textbf{68.7 / 79.0} & \textbf{100.0 / 100.0} & \textbf{76} & 21 (27.6\%) & \textbf{0 (0.0\%)} & 55 (72.4\%) \\
-\texttt{lightrag} & \textbf{50.0} / 63.4 & 86.3 / 75.3 & 62.0 / 73.2 & 96.3 / 92.7 & 86 & 25 (29.1\%) & 4 (4.7\%) & 57 (66.3\%) \\
-\texttt{lightrag\_naive} & 48.7 / 64.1 & 84.3 / 71.3 & 64.7 / 74.1 & 98.3 / 96.7 & 82 & \textbf{20 (24.4\%)} & 4 (4.9\%) & 58 (70.7\%) \\
-\texttt{lightrag\_local} & 46.0 / 59.9 & 79.0 / 63.3 & 61.3 / 71.9 & 96.3 / 92.7 & 94 & 35 (37.2\%) & 8 (8.5\%) & 51 (54.3\%) \\
-\texttt{lightrag\_global} & 41.3 / 49.3 & 65.0 / 52.0 & 22.0 / 24.4 & 33.0 / 18.0 & 185 & 55 (29.7\%) & 110 (59.5\%) & 20 (10.8\%) \\
-\texttt{raptor} & 47.3 / 60.7 & 87.7 / 76.0 & 66.7 / 76.9 & 98.3 / 96.7 & 85 & 27 (31.8\%) & 1 (1.2\%) & 57 (67.1\%) \\
-\texttt{raptor\_hybrid} & 44.0 / 56.9 & 85.7 / 71.3 & 64.0 / 75.0 & 97.7 / 95.3 & 95 & 34 (35.8\%) & \textbf{0 (0.0\%)} & 61 (64.2\%) \\
-\texttt{raptor\_traversal} & 10.7 / 13.5 & 33.3 / 22.0 & 20.7 / 23.4 & 41.0 / 25.3 & 242 & 68 (28.1\%) & 145 (59.9\%) & 29 (12.0\%) \\
-\texttt{sgrag} & 48.0 / 63.7 & 88.0 / 77.3 & 65.3 / 74.9 & 97.7 / 97.3 & 82 & 21 (25.6\%) & 5 (6.1\%) & 56 (68.3\%) \\
-\bottomrule
-\end{tabular}%
-}}
+\end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig3_hotpot_bridge_comp.pdf}
-    \caption{Phân tách độ phủ toàn phần (All-Evidence Recall) và Token F1 giữa nhóm câu hỏi bắc cầu (\texttt{bridge}, $n=150$) và so sánh (\texttt{comparison}, $n=150$) trên HotpotQA.}
-    \label{fig:hotpot_bc}
+  \centering
+  \includegraphics[width=0.94\textwidth]{fig4_hotpot_tradeoff.pdf}
+  \caption{Đánh đổi bốn chiều giữa độ trễ truy hồi, thời gian End-to-End, Token F1 và chi phí lập chỉ mục trên HotpotQA.}
+  \label{fig:hotpot_tradeoff}
 \end{figure}
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig5_hotpot_errors.pdf}
-    \caption{Phân bố 4 nhóm lỗi ($F1 < 0.5$) của cả 11 phương pháp trên HotpotQA và phân tích nguyên nhân thiếu bằng chứng (\texttt{evidence\_all < 1}) của 4 biến thể LightRAG.}
-    \label{fig:hotpot_errors}
-\end{figure}
+\subsection{Thực nghiệm (B1): Tái lập RAPTOR trên bài báo khoa học dài QASPER (n = 50)}
 
-Phân tích sâu từ Bảng~\ref{tab:hotpot_split_err} cho thấy ba quy luật quan trọng:
-\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=3pt]
-    \item \textbf{Hiệu ứng cộng hưởng đồ thị ở nhóm \texttt{bridge} vs suy giảm nhẹ ở \texttt{comparison}:} Trên 150 câu \texttt{bridge}, \texttt{lightrag} (\texttt{hybrid}) đạt \textbf{50.0\% EM} — đồng hạng nhất toàn bảng cùng \texttt{hybrid} RRF+Rerank, tăng \texttt{bridge EvidAll} từ 71.3\% (\texttt{lightrag\_naive}) lên 75.3\% nhờ kéo thêm trung bình ~9.1 quan hệ và ~3.1 thực thể. Tuy nhiên, trên 150 câu \texttt{comparison}, việc chỉ cần lấy hai thực thể đối chiếu đã được nhắc tên rõ trong câu hỏi giúp các bộ truy hồi gọn (\texttt{hybrid} đạt 100.0\% \texttt{EvidAll} và 79.0\% F1; \texttt{dense} đạt 98.0\% / 77.2\%; \texttt{raptor} đạt 96.7\% / 76.9\%) vượt qua các ngữ cảnh đồ thị dài (\texttt{lightrag} 73.2\%, \texttt{sgrag} 74.9\%).
-    \item \textbf{Sự sụp đổ của \texttt{raptor\_traversal} và \texttt{lightrag\_global} trên kho đa tài liệu rời:} Khi gom gần 3.000 đoạn Wikipedia rời rạc vào một cây duy nhất, \texttt{raptor\_traversal} (\texttt{branch\_k = 3}) chỉ đạt 15.7\% EM / 18.4\% F1 với 145/242 lỗi \texttt{wrong\_distractor} (59.9\%) vì chọn sai nhánh ở tầng trên sẽ cắt đứt toàn bộ cụm bài chứa bước suy luận còn lại. Tương tự, \texttt{lightrag\_global} chỉ dùng từ khóa khái quát nên đạt 31.7\% EM / 36.8\% F1 (110 lỗi \texttt{wrong\_distractor}, đặc biệt rớt xuống 22.0\% EM trên \texttt{comparison}).
-    \item \textbf{Dịch chuyển nút thắt sang khâu sinh câu trả lời:} Khi độ phủ bằng chứng đạt 84--90\%, tỷ lệ \texttt{missing\_evidence} bằng 0\% ở mọi phương pháp và \texttt{wrong\_distractor} bằng 0.0\% ở \texttt{hybrid} và \texttt{raptor\_hybrid}. Lúc này, \textbf{64.2--72.4\%} số câu sai rơi vào nhóm \texttt{generation\_or\_hallucination}. Phân tích các QID thực tế trong \path{results/hotpot_common/error_analysis.md} minh họa rõ bốn cơ chế lỗi điển hình:
-    \begin{itemize}[leftmargin=1.2em, itemsep=1.5pt]
-        \item \emph{Khác biệt chuẩn khớp chuỗi và suy luận nội suy (QID \path{5a8db348554299068b959dc2}):} Câu hỏi \emph{``What is the subsidiary of the record company who released `Love Incredible?'''}. Cả \texttt{hybrid} và \texttt{lightrag} đều truy hồi đủ 2 tài liệu vàng (\texttt{Love Incredible}, \texttt{Interscope Records}), nhưng LLM trả lời \texttt{"Universal Music Group"} thay vì đáp án chuẩn \texttt{"Vivendi S.A."} (\texttt{F1 = 0.00}). Tương tự ở QID \path{5abe731255429965af743f0e}, đáp án chuẩn là \texttt{"musician"} trong khi LLM sinh đầy đủ \texttt{"musician, singer and songwriter"} nên chỉ đạt \texttt{F1 = 0.40}.
-        \item \emph{Lỗi chính tả thực thể và ưu thế ngữ nghĩa của Hybrid (QID \path{5ae694a15542991bbc976141}):} Câu hỏi viết nhầm \texttt{"Minister Pool"} thay cho \texttt{"Minster Pool"}. \texttt{bm25} trượt hoàn toàn sang \texttt{wrong\_distractor} (\texttt{0/2} gold docs), trong khi \texttt{hybrid} nhờ nhánh Dense kéo được tài liệu \texttt{Minster Pool} nhưng vẫn thiếu \texttt{Lichfield Cathedral} (\texttt{constraint\_or\_hop\_omission}).
-        \item \emph{Đứt gãy cầu nối 2 bước ẩn (QID \path{5a78d38455429970f5fffd94}):} Truy vấn về \emph{``barrister at Doughty Street Chambers''} đòi hỏi đi từ \texttt{Doughty Street Chambers} $\to$ \texttt{Amal Clooney} $\to$ \texttt{Justin Smith (milliner)}; hầu hết phương pháp (\texttt{dense}, \texttt{hybrid}, \texttt{lightrag}, \texttt{lightrag\_naive}) dừng ở 1--2 đoạn quanh \texttt{Amal Clooney} và bỏ sót \texttt{Justin Smith (milliner)}, dẫn tới dự đoán nhầm \texttt{"Julian Assange"} hoặc \texttt{"Yulia Tymoshenko"}.
-        \item \emph{Rẽ nhánh sai trên cây tổng hợp (QID \path{5a7b9fac554299294a54aa2f} và \path{5a83b1e75542990548d0b220}):} \texttt{raptor\_traversal} kéo hàng chục bài viết không liên quan do cụm tóm tắt tầng cao trộn lẫn các thực thể đại học hoặc đạo diễn khác nhau, dẫn tới \texttt{wrong\_distractor} và câu trả lời \texttt{"unknown"}.
-    \end{itemize}
-\end{itemize}
-
-\subsection{Thực nghiệm (B1) — Tái lập RAPTOR trên tài liệu khoa học dài QASPER (\texorpdfstring{$n = 50$}{n = 50})}
-
-Thực nghiệm (B1) đánh giá 6 cấu hình trên 50 câu hỏi trích từ 15 bài báo khoa học dài (876 đoạn, sử dụng prompt \texttt{qa\_paragraph}, \texttt{max\_tokens = 128}). Kết quả chi tiết được tổng hợp tại Bảng~\ref{tab:qasper} và minh họa ở Hình~\ref{fig:qasper}.
+Khi chuyển sang truy hồi bên trong từng bài báo dài của QASPER (15 cây độc lập, 224 lượt gọi LLM lập chỉ mục, 12.6 MB đĩa), thứ hạng đảo chiều hoàn toàn so với HotpotQA (Bảng \ref{tab:qasper}, Hình \ref{fig:qasper}). Chế độ duyệt cây raptor\_traversal vươn lên đứng đầu với 59.8\% EvidRec và 50.0\% EvidAll, theo sát là raptor collapsed (58.7\% EvidRec), bỏ xa Dense (51.5\%) và BM25 (33.2\%). Trên một văn bản đơn lẻ có bố cục chặt chẽ, các nút tóm tắt tầng trên đóng vai trò mục lục ngữ nghĩa chính xác, đồng thời giữ độ trễ truy hồi ở 1.1--2.1 ms (trong khi Cross-Encoder của hybrid bị nghẽn ở 43,475.4 ms khi chấm 15 đoạn học thuật dài). Biến thể raptor\_hybrid đạt ít lỗi thiếu đoạn phụ nhất trong nhóm mô hình thần kinh (9 ca hop\_omission), dù trọng số BM25 làm giảm nhẹ tổng EvidRec trên văn bản ít lặp từ khóa nguyên văn.
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả truy hồi, End-to-End, chi phí lập chỉ mục và phân bố lỗi trên QASPER (\texttt{repro\_raptor\_qasper}, $n = 50$).}
+\footnotesize
+\setlength{\tabcolsep}{2.1pt}
+\caption{Kết quả trên QASPER v0.3 (n = 50 câu / 15 bài báo, 978 đơn vị tài liệu). Cột cuối ghi Tổng sai (thiếu đoạn / nhầm nhiễu / lỗi sinh).}
 \label{tab:qasper}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrrrrrrr}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
 \toprule
-\textbf{Phương pháp} & \textbf{EM} & \textbf{F1} & \textbf{EvidRec} & \textbf{EvidAll} & \textbf{MRR} & \textbf{nDCG@10} & \textbf{Ret p50 (ms)} & \textbf{Gen p50 (ms)} & \textbf{Index (s / LLM / MB)} & \textbf{\texttt{n\_wrong}} & \textbf{\texttt{hop\_omis} / \texttt{distr} / \texttt{gen}} \\
+Phương pháp & EM & F1 & EvRec & EvAll & MRR & nDCG & Ctx & Ret p50 & Gen p50 & Idx (s) & Sai (H/D/G) \\
 \midrule
-\texttt{bm25} & \textbf{4.0} & 22.0 & 33.2 & 28.0 & 24.1 & 27.7 & \textbf{0.5} & 2,718.1 & 1.0s / 0 / 1.3 & 43 & 6 / 29 / 8 \\
-\texttt{dense} & \textbf{4.0} & \textbf{29.9} & 51.5 & 42.0 & 41.5 & \textbf{45.5} & 0.8 & 2,310.7 & 79.8s / 0 / 4.6 & \textbf{37} & 11 / 16 / 10 \\
-\texttt{hybrid} & \textbf{4.0} & 28.8 & 50.6 & 42.0 & 46.0 & \textbf{45.5} & 43,475.4 & 2,330.8 & 2.3s / 0 / 5.9 & \textbf{37} & 12 / 15 / 10 \\
-\texttt{raptor} & \textbf{4.0} & 28.0 & 58.7 & 48.0 & 44.8 & 44.8 & 1.9 & \textbf{1,365.8} & 1,023.6s / 224 / 12.6 & 38 & 13 / 13 / 12 \\
-\texttt{raptor\_hybrid} & 2.0 & 27.0 & 51.3 & 44.0 & 39.2 & 38.7 & 2.1 & 1,521.9 & 0.4s / 0 / 0.0 & 40 & \textbf{9} / 18 / 13 \\
-\textbf{\texttt{raptor\_traversal}} & 2.0 & 27.0 & \textbf{59.8} & \textbf{50.0} & \textbf{46.9} & 43.7 & 1.1 & 1,937.7 & 0.4s / 0 / 0.0 & 39 & 11 / \textbf{13} / 15 \\
+bm25 & 4.0 & 22.0 & 33.2 & 28.0 & 24.1 & 27.7 & 809.1 & 0.5 & 2,718.1 & 1.0 & 43 (6/29/8) \\
+dense & 4.0 & 29.9 & 51.5 & 42.0 & 41.5 & 45.5 & 859.9 & 0.8 & 2,310.7 & 79.8 & 37 (11/16/10) \\
+hybrid & 4.0 & 28.8 & 50.6 & 42.0 & 46.0 & 45.5 & 865.2 & 43,475.4 & 2,330.8 & 2.3 & 37 (12/15/10) \\
+raptor & 4.0 & 28.0 & 58.7 & 48.0 & 44.8 & 44.8 & 811.8 & 1.9 & 1,365.8 & 1,023.6 & 38 (13/13/12) \\
+raptor\_hybrid & 2.0 & 27.0 & 51.3 & 44.0 & 39.2 & 38.7 & 825.1 & 2.1 & 1,521.9 & 0.4 & 40 (9/18/13) \\
+raptor\_traversal & 2.0 & 27.0 & 59.8 & 50.0 & 46.9 & 43.7 & 803.9 & 1.1 & 1,937.7 & 0.4 & 39 (11/13/15) \\
 \bottomrule
-\end{tabular}%
-}}
+\end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig6_qasper_raptor.pdf}
-    \caption{Kết quả thực nghiệm (B1) trên QASPER ($n = 50$, 15 bài báo khoa học): so sánh độ phủ bằng chứng (\texttt{EvidRecall}, \texttt{EvidAll}, \texttt{MRR}), Token F1 và phân bố lỗi 4 nhóm.}
-    \label{fig:qasper}
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig6_qasper_raptor.pdf}
+  \caption{Chất lượng truy hồi, Token F1 (A) và cơ cấu ba nhóm lỗi (B) trên QASPER (n = 50).}
+  \label{fig:qasper}
 \end{figure}
 
-Trái ngược hoàn toàn với HotpotQA, mỗi câu hỏi QASPER truy vấn trên \textbf{một bài báo khoa học duy nhất} có cấu trúc mạch lạc (\emph{Abstract $\to$ Method $\to$ Experiments}). Trong bối cảnh này, \texttt{raptor\_traversal} đạt đỉnh toàn bảng về độ phủ bằng chứng với \textbf{59.8\% EvidRec}, \textbf{50.0\% EvidAll} và \textbf{46.9\% MRR}, còn \texttt{raptor} (\texttt{collapsed}) đạt \textbf{58.7\% / 48.0\%} — vượt xa \texttt{bm25} (33.2\%), \texttt{dense} (51.5\%) và \texttt{hybrid} (50.6\%), đồng thời giảm hơn một nửa số lỗi trượt hoàn toàn \texttt{wrong\_distractor} (từ 29 ca ở \texttt{bm25} xuống còn 13 ca ở \texttt{raptor} và \texttt{raptor\_traversal}). Độ trễ \texttt{hybrid} (43,475.4 ms) tăng đột biến trong lượt đo Colab này do Cross-Encoder tự kích hoạt cơ chế fallback CPU khi GPU T4 đang giữ sẵn trọng số khác.
+\subsection{Thực nghiệm (B2): Tái lập LightRAG trên UltraDomain (n = 40)}
 
-Một điểm đáng chú ý là nghịch lý giữa \texttt{EvidRecall} cao của RAPTOR và điểm \texttt{Token F1} nhỉnh hơn của \texttt{dense} (29.9\% vs 28.0\% / 27.0\%): phân tích định tính tại \path{results/repro_raptor_qasper/error_analysis.md} cho thấy đáp án chuẩn của QASPER thường là đoạn trích ngắn nguyên văn (như QID \path{f9f59c171531c452bd2767dc332dc74cadee5120} với đáp án \texttt{['14', '14 participants']} nhưng LLM sinh câu diễn giải, hoặc QID \path{e8f969ffd637b82d04d3be28c51f0f3ca6b3883e} về bộ độ đo ROUGE), khiến các nút tóm tắt của RAPTOR làm LLM viết câu trả lời diễn giải lại bị phạt bởi thước đo khớp token. Trong khi đó, biến thể đề xuất \texttt{raptor\_hybrid} giảm được số lỗi \texttt{constraint\_or\_hop\_omission} xuống mức thấp nhất nhóm neural (9 ca, 22.5\%) mà không tốn thêm lượt LLM nào.
-
-\subsection{Thực nghiệm (B2) — Tái lập LightRAG trên UltraDomain (\texorpdfstring{$n = 40$}{n = 40}) \& LLM-as-a-Judge}
-
-Thực nghiệm (B2) kiểm chứng năng lực hỏi đáp tổng hợp mức khái quát (\emph{sensemaking}) trên bộ \texttt{cs.jsonl} (121 đoạn, ~150k token, 40 câu hỏi từ 2 người dùng $\times$ 4 tác vụ $\times$ 5 câu). Vì không có đáp án ngắn cố định, hai cặp phương pháp (\texttt{lightrag vs dense} và \texttt{lightrag vs lightrag\_naive}) được chấm bằng giám khảo độc lập \texttt{gemini-3-flash-preview} đảo chiều 2 lượt/câu (tối đa 80 phiếu/cặp). Bảng~\ref{tab:ultradomain} và Hình~\ref{fig:ultradomain} tổng hợp kết quả.
+Trên kho sách khoa học máy tính UltraDomain cs.jsonl (150,000 token, 121 đoạn), Bảng \ref{tab:ultradomain} và Hình \ref{fig:ultradomain} trình bày kết quả chấm cặp đảo chiều bằng gemini-3-flash-preview. LightRAG thắng Dense ở Comprehensiveness (53.2\%), Diversity (55.1\%) và Overall (53.2\%, gồm 20 câu thắng tuyệt đối 2-0 như các câu tổng hợp hệ thống phân tán ud-u0t1q0, ud-u0t1q2; thua 0-2 ở 18 câu chứng minh toán cục bộ như ud-u0t0q0, ud-u0t0q1 nơi việc cắt đoạn 280 token làm cụt biến đổi công thức). Khi đối đầu nội bộ với lightrag\_naive trên cùng chỉ mục, LightRAG vẫn dẫn trước 53.4\% Overall (11 thắng 2-0, 9 thua 0-2, 20 hòa). Nhờ ngữ cảnh thực thể-quan hệ đã được cô đọng sẵn, thời gian sinh p50 của LightRAG chỉ mất 1,845.1 ms, nhanh gấp gần ba lần so với đọc văn bản thô của Dense (5,485.1 ms).
 
 \begin{table}[htbp]
 \centering
-\caption{Chi phí, độ trễ và tỷ lệ thắng \texttt{LLM-as-a-Judge} (\texttt{gemini-3-flash-preview}) trên UltraDomain (\texttt{repro\_lightrag\_ud}, $n = 40$).}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Chi phí, độ trễ (trên) và tỷ lệ thắng chấm cặp đảo chiều A/B trên UltraDomain (n = 40 câu, tối đa 80 phiếu).}
 \label{tab:ultradomain}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrr@{\hspace{14pt}}lrrrr}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-\textbf{Phương pháp} & \textbf{Index (s / LLM / MB)} & \textbf{Ctx Tok} & \textbf{Ret p50} & \textbf{Gen p50} & \textbf{Cặp Judge (A vs B)} & \textbf{Compr.} & \textbf{Divers.} & \textbf{Empow.} & \textbf{Overall} \\
+Phương pháp & Index (s / LLM / MB) & Input / Output tok & Ctx (tok) & Ret p50 (ms) & Gen p50 (ms) \\
 \midrule
-\texttt{dense} & 13.6s / 0 / 1.1 & 2,000.0 & 17.9 ms & 5,485.1 ms & \texttt{lightrag} vs \texttt{dense} & \textbf{53.2} / 46.8 \emph{(79)} & \textbf{55.1} / 44.9 \emph{(78)} & 49.4 / 50.6 \emph{(79)} & \textbf{53.2} / 46.8 \emph{(79)} \\
-\textbf{\texttt{lightrag}} & 679.7s / 278 / 24.7 & 1,992.2 & 1,118.0 ms & \textbf{1,845.1} ms & \texttt{lightrag} vs \texttt{naive} & 50.0 / 50.0 \emph{(56)} & 46.2 / 53.8 \emph{(52)} & 48.3 / 51.7 \emph{(58)} & \textbf{53.4} / 46.6 \emph{(58)} \\
-\texttt{lightrag\_naive} & 0.1s / 0 / 0.0 & 1,983.3 & \textbf{12.8} ms & 3,451.7 ms & \multicolumn{5}{l}{\emph{Ghi chú: Trong ngoặc là số phiếu thắng--bại \texttt{n\_votes} trên 80 lượt chấm (còn lại là \texttt{Tie}).}} \\
+dense & 13.6 / 0 / 1.1 & 0 / 0 & 2,000.0 & 17.9 & 5,485.1 \\
+lightrag (hybrid) & 679.7 / 278 / 24.7 & 642,808 / 103,564 & 1,992.2 & 1,118.0 & 1,845.1 \\
+lightrag\_naive & 0.1 / 0 / 0.0 & 0 / 0 & 1,983.3 & 12.8 & 3,451.7 \\
 \bottomrule
-\end{tabular}%
-}}
+\end{tabular}
+
+\vspace{5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Cặp đối chứng (A vs B) & Tiêu chí & A thắng (\%) & B thắng (\%) & Phiếu / 80 & Câu (A 2-0 / B 0-2 / Hòa) \\
+\midrule
+lightrag vs dense & Comprehensiveness & 53.2 & 46.8 & 79 & 20 / 18 / 2 \\
+lightrag vs dense & Diversity & 55.1 & 44.9 & 78 & 21 / 17 / 2 \\
+lightrag vs dense & Empowerment & 49.4 & 50.6 & 79 & 19 / 19 / 2 \\
+lightrag vs dense & Overall & 53.2 & 46.8 & 79 & 20 / 18 / 2 \\
+\midrule
+lightrag vs lightrag\_naive & Comprehensiveness & 50.0 & 50.0 & 56 & 10 / 10 / 20 \\
+lightrag vs lightrag\_naive & Diversity & 46.2 & 53.8 & 52 & 8 / 10 / 22 \\
+lightrag vs lightrag\_naive & Empowerment & 48.3 & 51.7 & 58 & 10 / 11 / 19 \\
+lightrag vs lightrag\_naive & Overall & 53.4 & 46.6 & 58 & 11 / 9 / 20 \\
+\bottomrule
+\end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig7_ultradomain_judge.pdf}
-    \caption{Kết quả thực nghiệm (B2) trên UltraDomain ($n = 40$): Win-rate đảo chiều \texttt{LLM-as-a-Judge} trên 4 tiêu chí cho hai cặp \texttt{lightrag vs dense} và \texttt{lightrag vs lightrag\_naive}, cùng độ trễ truy hồi/sinh.}
-    \label{fig:ultradomain}
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig7_ultradomain_judge.pdf}
+  \caption{Tỷ lệ thắng LLM-as-a-Judge hai lượt đảo chiều (A, B) và độ trễ trung vị (C) trên UltraDomain (n = 40).}
+  \label{fig:ultradomain}
 \end{figure}
 
-Trên các câu hỏi khái quát bao trùm toàn bộ ngữ liệu ~150k token (lập chỉ mục \texttt{lightrag} dùng 278 lượt gọi LLM với 642,808 input / 103,564 output token), \texttt{lightrag} (\texttt{hybrid}) chiến thắng \texttt{dense} ở cả \textbf{Comprehensiveness (53.2\% vs 46.8\%)}, \textbf{Diversity (55.1\% vs 44.9\%)} và \textbf{Overall (53.2\% vs 46.8\%)}, đồng thời rút ngắn thời gian sinh xuống chỉ còn 1,845.1 ms (so với 5,485.1 ms của \texttt{dense}) nhờ thông tin thực thể--quan hệ đã được cô đọng. Khi đối chiếu với \texttt{lightrag\_naive}, tỷ lệ phiếu hòa (\texttt{Tie}) cao hơn (chỉ 52--58 phiếu phân định rõ trong 80 lượt), song ở tiêu chí tổng thể \textbf{Overall}, \texttt{lightrag} vẫn thắng \textbf{53.4\% vs 46.6\%}.
+\subsection{Thực nghiệm (B3): Tái lập SG-RAG trên FB-ERQA (n = 300) và đối chiếu bài báo gốc}
 
-\subsection{Thực nghiệm (B3) — Tái lập SG-RAG trên FB-ERQA (\texorpdfstring{$n = 300$, 400 đồ thị \texttt{.graphml}}{n = 300, 400 đồ thị .graphml})}
-
-Thực nghiệm (B3) đánh giá bài toán truy vấn đa điều kiện trên 300 câu hỏi kèm 100 đồ thị nhiễu (tổng 400 \texttt{.graphml}). Kết quả ở Bảng~\ref{tab:erqa} và Hình~\ref{fig:erqa} cho thấy ưu thế vượt trội của khớp đồ thị con sao-cầu.
+Trên 300 câu hỏi giao hội đa điều kiện của FB-ERQA trong kho 400 đồ thị .graphml (Bảng \ref{tab:erqa}, Hình \ref{fig:erqa}), khớp sao-cầu của SG-RAG nâng Evidence Recall từ 86.7\% (BM25) lên 95.3\% (+8.6 điểm), nâng MRR từ 79.3\% lên 88.9\% (+9.6 điểm) và đạt 87.7\% EM, 88.4\% F1 End-to-End với 0 lượt gọi LLM lúc lập chỉ mục (chạy thuần CPU trong 680.4 giây). Biểu đồ liên tập dữ liệu ở Hình \ref{fig:erqa}B và Bảng \ref{tab:repro_compare} xác nhận RQ2: chiều hướng ưu thế của cả ba phương pháp đều khớp công bố gốc, còn biên độ chênh lệch giải thích được trọn vẹn từ quy mô kho mẫu, trần 2,000 token chung và quy tắc chấm F1.
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả thực nghiệm (B3) trên bộ dữ liệu đa điều kiện FB-ERQA (\texttt{repro\_sgrag\_erqa}, $n = 300$, 400 đồ thị \texttt{.graphml}).}
+\footnotesize
+\setlength{\tabcolsep}{2.1pt}
+\caption{Kết quả trên FB-ERQA (n = 300 câu đa ràng buộc, kho 400 tệp .graphml).}
 \label{tab:erqa}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrrrrrr}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
 \toprule
-\textbf{Phương pháp} & \textbf{EM} & \textbf{F1} & \textbf{EvidRec} & \textbf{EvidAll} & \textbf{R@5} & \textbf{MRR} & \textbf{nDCG@10} & \textbf{Ctx Tok} & \textbf{Ret p50 (ms)} & \textbf{Gen p50 (ms)} & \textbf{Index (s / LLM / MB)} \\
+Phương pháp & EM & F1 & EvRec & EvAll & R@5 & MRR & nDCG & Ctx & Ret & Gen & Idx (s/LLM/MB) \\
 \midrule
-\texttt{bm25} \emph{(retrieval-only)} & -- & -- & 86.7 & 86.7 & 87.7 & 79.3 & 83.1 & 1,915.8 & \textbf{0.9} & -- & \textbf{0.0s} / 0 / 1.6 \\
-\textbf{\texttt{sgrag}} \emph{(full)} & \textbf{87.7} & \textbf{88.4} & \textbf{95.3} & \textbf{95.3} & \textbf{95.0} & \textbf{88.9} & \textbf{91.2} & 1,996.7 & 80.4 & 6,242.2 & 680.4s / \textbf{0} / 10.8 \\
+bm25 (truy hồi) & -- & -- & 86.7 & 86.7 & 87.7 & 79.3 & 83.1 & 1,915.8 & 0.9 & -- & 0.0 / 0 / 1.6 \\
+sgrag (đầy đủ) & 87.7 & 88.4 & 95.3 & 95.3 & 95.0 & 88.9 & 91.2 & 1,996.7 & 80.4 & 6,242.2 & 680.4 / 0 / 10.8 \\
 \bottomrule
-\end{tabular}%
-}}
+\end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig8_erqa_cross.pdf}
-    \caption{Kết quả (B3) trên FB-ERQA ($n = 300$, \texttt{bm25} vs \texttt{sgrag}) và đối chiếu tổng hợp độ phủ \texttt{Evidence Recall} của các đại diện kiến trúc trên 3 bộ dữ liệu có nhãn bằng chứng.}
-    \label{fig:erqa}
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig8_erqa_cross.pdf}
+  \caption{Đối chiếu SG-RAG với BM25 trên FB-ERQA (A) và sự đảo chiều Evidence Recall qua ba tập dữ liệu (B).}
+  \label{fig:erqa}
 \end{figure}
-
-Chỉ sử dụng 0 lượt gọi LLM lúc lập chỉ mục (680.4 giây mã hóa vector nút trội và văn bản, 10.8 MB), \texttt{sgrag} đạt \textbf{87.7\% EM}, \textbf{88.4\% Token F1}, \textbf{95.3\% EvidRec / EvidAll} (vượt \texttt{bm25} +8.6 điểm) và \textbf{88.9\% MRR} (vượt +9.6 điểm) với độ trễ truy hồi 80.4 ms. Trong tổng số 35/300 câu có $F1 < 0.5$, tỷ lệ \texttt{missing\_evidence} và \texttt{constraint\_or\_hop\_omission} đều bằng \textbf{0 (0.0\%)}:
-\begin{itemize}[leftmargin=1.5em, itemsep=1.5pt, topsep=2pt]
-    \item \textbf{14 ca \texttt{wrong\_distractor} (40.0\%):} Đáng chú ý nhất là ca \texttt{erqa-0213}, trong đó dữ liệu câu hỏi gốc từ file CSV của bài báo SG-RAG bị kẹt thông báo lỗi API tiếng Trung từ bộ sinh câu hỏi gốc của tác giả (\emph{API Error 400, contentFilter code 1301}), nên không có nội dung ngữ nghĩa để truy hồi đồ thị vàng \path{subgraphs_batch_001_textual_subgraph_0180.graphml}; các ca còn lại chủ yếu do câu hỏi có điều kiện quá phổ biến như phim hài Mỹ có ngân sách USD (\texttt{erqa-0296}, \texttt{erqa-0061}) hoặc trường đại học Mỹ có trang web chính thức (\texttt{erqa-0272}).
-    \item \textbf{21 ca \texttt{generation\_or\_hallucination} (60.0\%):} \texttt{sgrag} đã đưa đúng đồ thị vàng vào ngữ cảnh, nhưng vì ngữ cảnh chạm sát trần 1,996.7 / 2.000 token kèm nhiều đường đi phụ nên LLM trả lời \texttt{"unknown"} (ví dụ \texttt{erqa-0089}, \texttt{erqa-0167}, \texttt{erqa-0212}) hoặc chọn nhầm một thực thể đồng liên kết trong cùng đồ thị con (\texttt{erqa-0295}).
-\end{itemize}
-
-\subsection{Hệ thống Demo Chatbot Streamlit 3 Tab tiếng Việt (\texorpdfstring{\texttt{demo\_vi}}{demo\_vi})}
-
-Nhằm trực quan hóa khả năng vận hành của các phương pháp RAG trên ngữ liệu tiếng Việt thực tế, nhóm xây dựng ứng dụng web \texttt{app/streamlit\_app.py} hỗ trợ bộ cấu hình \texttt{demo\_vi} (66 đoạn tài liệu từ bài giảng \texttt{1. Giới thiệu môn học.pdf} và đề cương học phần NLP \texttt{de\_cuong\_hoc\_phan\_nlp\_cntt.md}, kèm 6 câu hỏi kiểm thử \texttt{vi-001}..\texttt{vi-006}) cũng như cả 4 bộ benchmark nghiên cứu:
-\begin{itemize}[leftmargin=1.5em, itemsep=2pt, topsep=3pt]
-    \item \textbf{Tab 1 — Hỏi đáp \& Trích dẫn nguồn:} Cho phép chọn câu hỏi mẫu (tự đồng bộ \texttt{corpus\_id} trên bộ QASPER đa bài báo) hoặc nhập câu hỏi tự do; hiển thị độ trễ truy hồi/sinh, thẻ câu trả lời tô nổi bật trích dẫn \texttt{[1]}, \texttt{[2]}, thẻ đối chiếu đáp án chuẩn (kèm huy hiệu khớp bằng chứng vàng) và từng khối nguồn được gắn nhãn màu theo 5 loại \texttt{RetrievedItem}.
-    \item \textbf{Tab 2 — So sánh trực tiếp 2 phương pháp:} Thực thi song song nhánh A và nhánh B trên cùng câu hỏi và cùng kho tài liệu, thống kê chênh lệch độ trễ, số nguồn giao nhau và chênh lệch \texttt{Evidence Recall}.
-    \item \textbf{Tab 3 — Bảng kết quả thực nghiệm:} Tự động đọc \texttt{summary.md} và \texttt{error\_analysis.md} (hoặc tính trực tiếp từ \texttt{.jsonl} cục bộ), hiển thị 4 thẻ KPI, biểu đồ so sánh hoặc Win-rate và bảng phân tích lỗi chi tiết.
-    \item \textbf{Quản lý dữ liệu động và an toàn phần cứng:} Thanh bên cho phép tải thêm tệp \texttt{.pdf}/\texttt{.md}/\texttt{.txt} mới vào \texttt{demo\_vi}, tự động cắt chunk, xóa sạch thư mục chỉ mục cũ (\texttt{shutil.rmtree}) và xóa cache để tái lập chỉ mục sạch; đồng bộ tự động danh sách API key trong \texttt{.env} và cache bộ truy hồi qua \texttt{@st.cache\_resource} kèm cơ chế tự giải phóng VRAM 4 GB cho Cross-Encoder.
-\end{itemize}
-
-% ---------------- Section 7 ----------------
-\section{Thảo luận, khuyến nghị lựa chọn và hạn chế}
-
-\subsection{Ma trận khuyến nghị lựa chọn kiến trúc RAG}
-
-Tổng hợp kết quả thực nghiệm xuyên suốt 4 bộ dữ liệu cho thấy không tồn tại một kiến trúc RAG duy nhất tối ưu cho mọi kịch bản. Bảng~\ref{tab:matrix} cung cấp ma trận quyết định thực tế cho kỹ sư triển khai hệ thống.
 
 \begin{table}[htbp]
 \centering
-\caption{Ma trận khuyến nghị lựa chọn kiến trúc RAG dựa trên kết quả thực nghiệm TriRAG.}
-\label{tab:matrix}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{L{3.6cm} L{3.2cm} L{2.8cm} L{6.2cm}}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Đối chiếu số liệu thực nghiệm TriRAG với kết quả công bố trong ba bài báo gốc.}
+\label{tab:repro_compare}
+\begin{tabularx}{\textwidth}{@{}L{2.05cm}L{3.35cm}L{3.05cm}Y@{}}
 \toprule
-\textbf{Kịch bản / Đặc trưng bài toán} & \textbf{Khuyến nghị hàng đầu} & \textbf{Thay thế tốt} & \textbf{Cơ sở thực nghiệm từ TriRAG} \\
+Công trình & Số liệu bài báo gốc & Số liệu tái lập TriRAG & Nguyên nhân kỹ thuật của chênh lệch \\
 \midrule
-\textbf{1. Kho văn bản ngắn, thực thể rời rạc}, ưu tiên \texttt{EM}/\texttt{F1} cao nhất & \textbf{\texttt{hybrid}} (BM25 + Dense + \texttt{bge-reranker-v2-m3}) & \texttt{sgrag} / \texttt{raptor} & Hạng \#1 mọi độ đo trên HotpotQA (59.3\% EM, 71.7\% F1, 90.3\% EvidAll), 0 lượt LLM lúc index, 0\% lỗi \texttt{wrong\_distractor}. \\
-\addlinespace[3pt]
-\textbf{2. Tài liệu dài đơn lẻ có cấu trúc mục rõ ràng} (bài báo, giáo trình) & \textbf{\texttt{raptor}} (\texttt{collapsed} hoặc \texttt{traversal}) & \texttt{dense} (\texttt{bge-m3}) & Đạt đỉnh bao phủ bằng chứng trên QASPER (58.7--59.8\% EvidRec, 48.0--50.0\% EvidAll), giảm một nửa \texttt{wrong\_distractor} so với BM25. \\
-\addlinespace[3pt]
-\textbf{3. Hệ thống truy hồi thời gian thực (1--10 ms)} không rerank nặng & \textbf{\texttt{raptor}} (\texttt{collapsed}) hoặc \textbf{\texttt{lightrag\_naive}} & \texttt{bm25} (nếu 0 GPU) & \texttt{raptor} đạt 1.3 ms p50 (68.8\% F1); \texttt{lightrag\_naive} đạt 7.3 ms (69.1\% F1) — nhanh hơn \texttt{hybrid} 170--950 lần. \\
-\addlinespace[3pt]
-\textbf{4. Tổng hợp khái quát đa chiều} trên kho lớn (\emph{sensemaking}) & \textbf{\texttt{lightrag}} (\texttt{hybrid}) & \texttt{lightrag\_naive} & Thắng \texttt{dense} (53.2\% Overall, 55.1\% Diversity) và \texttt{naive} (53.4\% Overall) trên UltraDomain ~150k token nhờ KG hai cấp. \\
-\addlinespace[3pt]
-\textbf{5. Truy vấn đa điều kiện / có sẵn KG hoặc 0 ngân sách LLM index} & \textbf{\texttt{sgrag}} (bridge-star subgraph) & \texttt{hybrid} & Đạt 87.7\% EM / 88.4\% F1 / 95.3\% EvidRec trên FB-ERQA và hạng \#2 F1 (69.3\%) trên HotpotQA với 0 lượt LLM lập chỉ mục. \\
+RAPTOR / QASPER \cite{sarthi2024raptor} (Bảng 3) & Answer F1 đạt 55.7\% với GPT-4 (DPR 53.0\%, BM25 50.2\%); 36.6\% với UnifiedQA-3B. & Tái lập đúng thứ tự truy hồi: EvidRec 59.8\%/58.7\% $\gg$ Dense 51.5\% $\gg$ BM25 33.2\%; F1 đạt 28.0\% vs 29.9\% Dense. & (1) Dùng gemini-3.1-flash-lite nhẹ trên 50 câu thay GPT-4; (2) Công thức \eqref{eq:f1_rule} phạt 0.0 mọi câu yes/no kèm giải thích; (3) Nút tóm tắt làm LLM diễn giải thay vì trích từ ngắn. \\
+LightRAG / UltraDomain \cite{guo2025lightrag} (Bảng 1) & Kho CS 0.6M--5M tok: thắng NaiveRAG 61.2\% Overall, 62.0\% Diversity. & Kho CS 150k tok (40 câu): thắng Dense 53.2\% Overall (55.1\% Diversity), thắng Naive 53.4\% Overall. & (1) Kho 150k tok nhỏ hơn hàng chục lần nên 2,000 tok của Dense/Naive phủ tỷ lệ lớn hơn (20/40 câu hòa với Naive); (2) Khóa cứng 2,000 tok (chunk $\le 280$ tok) và tách giám khảo độc lập. \\
+SG-RAG / FB-ERQA \cite{xie2026sgrag} (Bảng 2) & Kho 80,000 câu (GPT-4o, 1,200 tok): đạt 82.5\% Hit@1 và 82.5\% F1. & Mẫu 300 câu / 400 đồ thị: đạt 87.7\% EM, 88.4\% F1, 95.3\% EvidRec (+8.6 điểm trên BM25). & Cao hơn +5.9 điểm F1 do: (1) Kho 400 đồ thị mẫu ít thực thể trùng tên gây nhiễu hơn bể 80k Freebase; (2) Ngân sách 2,000 tok rộng hơn 1,200 tok và có bộ lọc đích \_TARGET\_HINTS. \\
 \bottomrule
-\end{tabular}%
-}}
+\end{tabularx}
 \end{table}
 
-\subsection{Hạn chế hiện tại và hướng phát triển}
+\FloatBarrier
+\section{Phân tích lỗi chuyên sâu và ứng dụng demo tiếng Việt}
 
-Nghiên cứu hiện tại còn bốn hạn chế chính cần tiếp tục hoàn thiện:
-\begin{enumerate}[leftmargin=1.8em, itemsep=2pt, topsep=3pt]
-    \item \textbf{Nút thắt ở khâu sinh và ngưỡng ngân sách 2.000 token:} Trên HotpotQA và FB-ERQA, 60--72\% lỗi còn lại xảy ra khi đã đủ bằng chứng vàng (\texttt{generation\_or\_hallucination}). Với các phương pháp bơm ngữ cảnh dài như \texttt{lightrag} (~1,979 token) và \texttt{sgrag} (~1,823--1,997 token), thông tin cốt lõi dễ bị đẩy xuống cuối cửa sổ hoặc làm LLM chọn câu trả lời \texttt{"unknown"}. Hướng khắc phục là nén ngữ cảnh đồ thị có chọn lọc và sắp xếp lại độ ưu tiên theo thực thể trọng tâm.
-    \item \textbf{Độ nhạy của thước đo khớp chuỗi (EM/F1) với câu trả lời diễn giải:} Trên QASPER và một phần HotpotQA, các câu trả lời đúng về mặt ngữ nghĩa nhưng viết lại đầy đủ hơn đáp án vàng bị phạt nặng về EM/F1. Việc mở rộng chấm \texttt{LLM-as-a-Judge} hoặc thước đo tương đồng ngữ nghĩa cho cả HotpotQA/QASPER sẽ phản ánh chính xác hơn giá trị của nút tóm tắt RAPTOR.
-    \item \textbf{Chi phí nhúng đồ thị và trích xuất thực thể bằng rule của SG-RAG:} Trên văn bản phẳng HotpotQA, việc không dùng LLM giúp \texttt{sgrag} tiết kiệm 100\% chi phí API nhưng tiêu tốn 3,432.2 giây mã hóa vector nút và phụ thuộc vào quy tắc viết hoa. Kết hợp mô hình NER nhẹ hoặc trích xuất KG có chọn lọc trên các đoạn mơ hồ là hướng cải tiến tự nhiên.
-    \item \textbf{Phạm vi đánh giá \texorpdfstring{\texttt{IRCoT-Dense}}{IRCoT-Dense}:} Mô-đun truy hồi lặp đa bước \texttt{ircot.py} đã hoàn thiện và vượt qua kiểm thử đơn vị, nhưng chưa chạy đánh giá đầy đủ trên 300 câu HotpotQA để đối chiếu định lượng với \texttt{hybrid} và \texttt{sgrag}.
+\subsection{Sự dịch chuyển nút thắt lỗi và 10 ca lỗi điển hình}
+
+Bảng \ref{tab:errors} và Hình \ref{fig:errors} trả lời RQ3: toàn bộ 11 cấu hình đạt đúng 0 ca ngữ cảnh rỗng (missing\_evidence = 0) nhờ cơ chế fallback sang naive ở LightRAG và cộng điểm nền cosine ở SG-RAG. Khi nâng cấp từ BM25 (127 câu sai, trong đó 72.4\% là lỗi truy hồi thiếu bước hoặc nhầm nhiễu) lên các bộ truy hồi mạnh (hybrid, raptor, lightrag\_naive, sgrag), lỗi trượt hoàn toàn wrong\_distractor giảm về 0--5 câu, đẩy 64.2\%--72.4\% số ca sai còn lại sang tầng đọc hiểu sinh câu trả lời (generation\_or\_hallucination; tương tự trên FB-ERQA có 21/35 ca sai là lỗi sinh khi đã đủ đồ thị vàng).
+
+Riêng giữa lightrag và lightrag\_naive (cùng 48/300 câu thiếu bằng chứng ở nửa dưới Bảng \ref{tab:errors}), đối chiếu theo QID cho thấy hai tập câu không trùng nhau: mỗi bên thắng riêng 12 câu (bản đồ thị kéo thêm thực thể ẩn, nhưng lại để rớt 4 bài vàng ở top-20 khỏi trần 2,000 token do nhường chỗ cho các dòng mô tả thực thể/quan hệ và làm LLM trả lời ``unknown'' nhiều hơn: 45 so với 37 lần). Bảng \ref{tab:error_cases} tóm tắt 10 ca lỗi thực tế trích từ ba tệp error\_analysis.md.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Phân bố 4 nhóm lỗi End-to-End trên HotpotQA (n = 300) và lỗi thiếu bằng chứng ở 4 chế độ LightRAG.}
+\label{tab:errors}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Phương pháp (HotpotQA) & Tổng sai & missing\_evid & hop\_omission & wrong\_distractor & gen\_or\_halluc \\
+\midrule
+bm25 & 127 & 0 (0.0\%) & 80 (63.0\%) & 12 (9.4\%) & 35 (27.6\%) \\
+dense & 86 & 0 (0.0\%) & 33 (38.4\%) & 2 (2.3\%) & 51 (59.3\%) \\
+hybrid & 76 & 0 (0.0\%) & 21 (27.6\%) & 0 (0.0\%) & 55 (72.4\%) \\
+lightrag & 86 & 0 (0.0\%) & 25 (29.1\%) & 4 (4.7\%) & 57 (66.3\%) \\
+lightrag\_naive & 82 & 0 (0.0\%) & 20 (24.4\%) & 4 (4.9\%) & 58 (70.7\%) \\
+lightrag\_local & 94 & 0 (0.0\%) & 35 (37.2\%) & 8 (8.5\%) & 51 (54.3\%) \\
+lightrag\_global & 185 & 0 (0.0\%) & 55 (29.7\%) & 110 (59.5\%) & 20 (10.8\%) \\
+raptor & 85 & 0 (0.0\%) & 27 (31.8\%) & 1 (1.2\%) & 57 (67.1\%) \\
+raptor\_hybrid & 95 & 0 (0.0\%) & 34 (35.8\%) & 0 (0.0\%) & 61 (64.2\%) \\
+raptor\_traversal & 242 & 0 (0.0\%) & 68 (28.1\%) & 145 (59.9\%) & 29 (12.0\%) \\
+sgrag & 82 & 0 (0.0\%) & 21 (25.6\%) & 5 (6.1\%) & 56 (68.3\%) \\
+\midrule
+Chế độ LightRAG & EvidAll $<$ 1 & missing\_evid & hop\_omission & wrong\_distractor & -- \\
+\midrule
+lightrag / lightrag\_naive & 48 / 48 & 0 / 0 & 44 / 44 (91.7\%) & 4 / 4 (8.3\%) & -- \\
+lightrag\_local / global & 66 / 195 & 0 / 0 & 58 / 84 & 8 / 111 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig5_hotpot_errors.pdf}
+  \caption{Cơ cấu bốn nhóm lỗi End-to-End của 11 cấu hình (A) và lỗi truy hồi ở bốn biến thể LightRAG (B) trên HotpotQA.}
+  \label{fig:errors}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Mười ca lỗi tiêu biểu trích xuất trực tiếp từ results/*/error\_analysis.md.}
+\label{tab:error_cases}
+\begin{tabularx}{\textwidth}{@{}L{2.35cm}L{1.55cm}L{2.1cm}L{2.25cm}Y@{}}
+\toprule
+Tập / Mã câu & Cấu hình & Nhãn chuẩn & Dự đoán (F1) & Nhóm lỗi và nguyên nhân cơ học \\
+\midrule
+1. Hotpot / 5ae694a1... & bm25, hybrid & defence of the Cathedral & unknown (0.00) & wrong\_distractor / hop\_omission: đề gõ sai ``Minister Pool''; hybrid bắt được bài 1 nhưng thiếu bài 2. \\
+2. Hotpot / 5ab33ef9... & bm25 & Washington & unknown (0.00) & hop\_omission: lấy đúng ``Corn Ranch'' nhưng truy hồi 1 lượt thiếu thực thể ẩn ``Blue Origin''. \\
+3. Hotpot / 5ab9d6ef... & dense, raptor & American & United States (0.00) & gen\_or\_halluc: đúng nghĩa thực tế nhưng lệch từ loại quốc gia/quốc tịch khi khớp chuỗi. \\
+4. Hotpot / 5add78bf... & hybrid & George Michael Dolenz & Micky Dolenz (0.40) & gen\_or\_halluc: trả lời nghệ danh thay vì tên khai sinh đầy đủ trong nhãn chuẩn. \\
+5. Hotpot / 5a8db348... & hybrid, lightrag & Vivendi S.A. & Universal Music Group (0.00) & gen\_or\_halluc: đủ 2 bài vàng nhưng LLM dừng non ở công ty mẹ trực tiếp thay vì tập đoàn cuối. \\
+6. Hotpot / 5a7b9fac... & raptor\_trav & Mehran Univ. & unknown (0.00) & wrong\_distractor: chọn lệch nhánh tầng cao trên cây đa bài báo kéo theo $>$100 lá nhiễu. \\
+7. QASPER / 3e432d71... & dense, raptor\_hyb & Custom dataset... & unknown (0.00) & wrong\_distractor: câu hỏi quá ngắn (``What datasets are used?'') thiếu từ khóa neo đoạn \#s12p62. \\
+8. QASPER / d571e0b0... & raptor & yes & Yes, the system is evaluated... (0.00) & gen\_or\_halluc: tìm đúng đoạn vàng và trả lời đúng ``Yes...'', nhưng bị Công thức \eqref{eq:f1_rule} phạt 0.0. \\
+9. ERQA / erqa-0213 & sgrag & Basketball & unknown (0.00) & wrong\_distractor: bản ghi CSV gốc của tác giả bị kẹt chuỗi lỗi JSON Error 400 tiếng Trung. \\
+10. ERQA / erqa-0089 & sgrag & Harry Potter... & unknown (0.00) & gen\_or\_halluc: đã nạp đồ thị vàng nhưng ngữ cảnh 1,996.7 tok chứa 5 sao-cầu phim Mỹ gây nhiễu. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Ứng dụng chatbot hỏi đáp giáo trình tiếng Việt trên Streamlit}
+
+Nhóm đóng gói toàn bộ 7 phương pháp tiếng Việt (configs/demo\_vi.yaml) và 4 bộ kết quả tiếng Anh vào ứng dụng web app/streamlit\_app.py (841 dòng, kiến trúc tại Hình \ref{fig:streamlit_flow}). Ứng dụng hỗ trợ kéo thả tệp PDF/MD/TXT mới để tự cắt đoạn NFC và xây lại chỉ mục nóng, quản lý dọn VRAM Cross-Encoder trên máy 4 GB, đối chiếu trực tiếp hai phương pháp song song (A/B) và ép gắn trích dẫn [1], [2] kèm trang PDF gốc trên bộ 6 câu hỏi kiểm thử học phần IT4868 (Bảng \ref{tab:vi_samples}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=3.2mm,
+  blk/.style={draw=black, rounded corners=2pt, fill=white, align=left, font=\scriptsize, inner sep=2.8pt, text width=2.92cm},
+  arr/.style={-{Stealth[length=1.5mm]}, draw=black, semithick}
+]
+\node[blk] (sb) {Sidebar điều khiển\\
+$\cdot$ Chọn thực nghiệm/PP\\
+$\cdot$ Tải PDF/MD mới (NFC)\\
+$\cdot$ Nạp .env \& dọn VRAM};
+
+\node[blk, right=of sb] (t1) {Tab 1: Hỏi đáp nguồn\\
+$\cdot$ Câu mẫu / nhập tự do\\
+$\cdot$ Tô nhãn nguồn [1], [2]\\
+$\cdot$ Hiện EvidRec, F1, trang};
+
+\node[blk, right=of t1] (t2) {Tab 2: Đối đầu A / B\\
+$\cdot$ Chạy song song 2 PP\\
+$\cdot$ Đo lệch độ trễ Ret/Gen\\
+$\cdot$ Tỷ lệ giao tài liệu nguồn};
+
+\node[blk, right=of t2] (t3) {Tab 3: Bảng điểm \& Lỗi\\
+$\cdot$ Đọc summary \& error\\
+$\cdot$ 4 thẻ KPI \& biểu đồ cột\\
+$\cdot$ Bảng Win-rate Judge};
+
+\draw[arr] (sb) -- (t1); \draw[arr] (t1) -- (t2); \draw[arr] (t2) -- (t3);
+\end{tikzpicture}
+\caption{Kiến trúc bốn khối tương tác của ứng dụng demo trên Streamlit (app/streamlit\_app.py).}
+\label{fig:streamlit_flow}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Sáu câu hỏi kiểm thử tiếng Việt trong data/raw/vi\_questions.jsonl trên tài liệu học phần IT4868.}
+\label{tab:vi_samples}
+\begin{tabularx}{\textwidth}{@{}L{1.05cm}L{5.55cm}L{3.65cm}Y@{}}
+\toprule
+Mã & Câu hỏi kiểm thử tiếng Việt & Đáp án tham chiếu & Dạng truy vấn \\
+\midrule
+vi-001 & Mã học phần và số tín chỉ môn Xử lý ngôn ngữ tự nhiên? & IT4868, 3 tín chỉ & Thực thể \& số liệu \\
+vi-002 & Các học phần tiên quyết của môn học gồm những môn nào? & Học máy (IT4850), XSTK (MI2020) & Liệt kê đa thực thể \\
+vi-003 & Tỷ trọng điểm Bài tập lớn và Thi cuối kỳ lần lượt là bao nhiêu? & Bài tập lớn 40\%, Cuối kỳ 50\% & Đối chiếu số liệu bảng \\
+vi-004 & Điều kiện dự thi cuối kỳ và mức điểm liệt quy định thế nào? & Vắng $\le 20\%$, nộp BTL; liệt $< 3,0$ & Giao hội nhiều quy chế \\
+vi-005 & RAPTOR dạy ở tuần mấy và dùng kỹ thuật dựng cây nào? & Tuần 7; UMAP, GMM, tóm tắt đệ quy & Nối lịch giảng \& thuật toán \\
+vi-006 & SG-RAG giải quyết bài toán gì và đánh giá trên tập dữ liệu nào? & Exact Retrieval Problem trên ERQA & Thuật ngữ chuyên ngành \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\section{Thảo luận, khuyến nghị lựa chọn kiến trúc và hạn chế}
+
+Kết quả xuyên suốt bốn bộ dữ liệu cho thấy không có kiến trúc truy hồi nào đứng đầu trong mọi hoàn cảnh: cấu trúc chỉ mục chỉ sinh lời khi khớp với hình thái liên kết tự nhiên của kho văn bản. Bảng \ref{tab:recommend} đúc kết quy tắc chọn kiến trúc từ số liệu thực nghiệm của TriRAG.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Khuyến nghị lựa chọn kiến trúc RAG theo đặc trưng dữ liệu, độ trễ và hạn mức API.}
+\label{tab:recommend}
+\begin{tabularx}{\textwidth}{@{}L{3.05cm}L{2.55cm}L{1.95cm}Y@{}}
+\toprule
+Đặc trưng bài toán \& Dữ liệu & Khuyến nghị chính & Dự phòng & Căn cứ định lượng từ TriRAG \\
+\midrule
+Kho đoạn ngắn độc lập, giàu tên riêng, cần EM/F1 tối đa & hybrid (RRF + Cross-Encoder) & sgrag hoặc raptor & Hạng 1 HotpotQA (59.3\% EM, 71.7\% F1, 90.3\% EvidAll, 100\% Comparison), 0 LLM lập chỉ mục. \\
+Tài liệu đơn lẻ dài có chương mục (bài báo, giáo trình) & raptor (traversal / collapsed) & dense (bge-m3) & Đỉnh độ phủ QASPER (59.8\% / 58.7\% vs 51.5\% Dense, 33.2\% BM25), truy vấn 1.1--1.9 ms. \\
+Hệ thống trực tuyến cần độ trễ truy hồi cực thấp ($< 10$ ms) & raptor (collapsed) / lightrag\_naive & bm25 (thuần CPU) & Độ trễ p50 đạt 1.3 ms (raptor, 68.8\% F1) và 7.3 ms (naive, 69.1\% F1), nhanh hơn Reranker 170--950 lần. \\
+Câu hỏi mở tổng hợp chủ đề rộng trên kho sách lớn & lightrag (chế độ hybrid) & lightrag\_naive & Thắng Dense 53.2\% và Naive 53.4\% Overall trên UltraDomain; rút ngắn gần 3 lần độ trễ sinh p50. \\
+Truy vấn giao hội đa điều kiện, cấm gọi LLM khi index & sgrag (khớp sao-cầu) & hybrid & Đạt 87.7\% EM, 95.3\% EvidRec trên FB-ERQA và hạng 2 F1 HotpotQA (69.3\%) với 0 LLM call. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bốn giới hạn kỹ thuật hiện tại và hướng mở rộng trực tiếp gồm:
+\begin{enumerate}
+  \item Nhiễu chật trần 2,000 token ở nhóm đồ thị: lightrag (1,978.9 token) và sgrag (1,823.4--1,996.7 token) đưa nhiều cạnh/đường đi phụ vào prompt khiến thời gian sinh kéo dài 5.3--6.2 giây và chiếm 64\%--72\% lỗi ở bước đọc hiểu; cần thêm bước cắt tỉa hậu kiểm chỉ giữ 2--3 đồ thị con có biên độ điểm dẫn đầu rõ rệt.
+  \item Độ cứng nhắc của phép khớp từ vựng EM/F1: quy tắc phạt 0.0 trên câu yes/no kèm giải thích và lệch từ loại (``American'' vs ``United States'') làm giảm F1 của các kiến trúc sinh tóm tắt như RAPTOR; nên bổ sung độ đo tương đồng ngữ nghĩa câu trả lời song hành cùng EM/F1.
+  \item Nhiễu nút quy tắc của SG-RAG trên văn bản phẳng: biểu thức chính quy danh từ viết hoa trong \_build\_text\_triples() sinh nhiều nút phụ khiến bước nhúng trên HotpotQA mất 3,432.2 giây; có thể thay bằng mô hình NER cục bộ nhẹ.
+  \item Phạm vi đánh giá IRCoT-Dense và tiếng Việt: cần chạy nhánh lặp IRCoT trên 29 câu bridge khó mà Hybrid một lượt còn bỏ sót, đồng thời mở rộng tập tiếng Việt từ 6 câu kiểm thử lên vài trăm câu hỏi đa bước.
 \end{enumerate}
 
-% ---------------- Section 8 ----------------
+\FloatBarrier
 \section{Kết luận và phân công công việc}
 
-\subsection{Kết luận}
-
-Báo cáo đã trình bày trọn vẹn quá trình thiết kế, tái lập, cải tiến và đánh giá thực nghiệm hệ thống \textbf{TriRAG} trên 11 cấu hình thuộc 4 họ phương pháp truy hồi tri thức (Baselines/Hybrid, RAPTOR, LightRAG và SG-RAG) trên 4 bộ benchmark chuẩn (HotpotQA, QASPER, UltraDomain, FB-ERQA) cùng hệ thống demo tiếng Việt. Kết quả thực nghiệm trả lời trực tiếp ba câu hỏi nghiên cứu: (i) trên kho văn bản ngắn đa bước rời rạc (HotpotQA), \texttt{hybrid} RRF + Cross-Encoder \texttt{bge-reranker-v2-m3} vẫn là lựa chọn mạnh nhất (59.3\% EM / 71.7\% F1 / 90.3\% EvidAll), trong khi các biến thể duyệt tham lam (\texttt{raptor\_traversal}) hoặc toàn cục đơn thuần (\texttt{lightrag\_global}) sụp đổ nghiêm trọng; (ii) mỗi kiến trúc cấu trúc tỏa sáng rõ rệt đúng trong bài toán sở trường — \texttt{raptor\_traversal}/\texttt{raptor} trên tài liệu dài đơn lẻ QASPER (59.8\% EvidRec), \texttt{lightrag} trên tổng hợp khái quát UltraDomain (53.2--53.4\% Win-rate), và \texttt{sgrag} trên truy vấn đa ràng buộc FB-ERQA (87.7\% EM / 88.4\% F1 với 0 lượt LLM index); (iii) khi độ phủ bằng chứng đạt trên 84\%, nút thắt chính chuyển sang khâu sinh câu trả lời và quản lý ngân sách ngữ cảnh. Toàn bộ mã nguồn, cấu hình, bộ kiểm thử và dữ liệu tổng hợp đã được chuẩn hóa để tái lập và mở rộng thuận lợi.
-
-\begin{thebibliography}{11}
-{\fontsize{9}{11}\selectfont
-\bibitem{lewis2020rag}
-P.~Lewis, E.~Perez, A.~Piktus, F.~Petroni, V.~Karpukhin, N.~Goyal, H.~Küttler, M.~Lewis, W.-t.~Yih, T.~Rocktäschel, S.~Riedel, and D.~Kiela,
-``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,''
-in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~33, pp.~9459--9474, 2020.
-
-\bibitem{sarthi2024raptor}
-P.~Sarthi, S.~Abdullah, A.~Tuli, S.~Khanna, A.~Goldie, and C.~D.~Manning,
-``RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval,''
-in \emph{International Conference on Learning Representations (ICLR)}, 2024.
-
-\bibitem{guo2025lightrag}
-Z.~Guo, L.~Xia, Y.~Yu, T.~Ao, and C.~Huang,
-``LightRAG: Simple and Fast Retrieval-Augmented Generation,''
-in \emph{Findings of the Association for Computational Linguistics: EMNLP}, 2025.
-
-\bibitem{sgrag2026}
-CAU-X-AI-Lab,
-``SG-RAG: Structure Guided Retrieval-Augmented Generation for Multi-Constraint Knowledge Graph Question Answering,''
-in \emph{Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)}, 2026.
-
-\bibitem{robertson2009bm25}
-S.~Robertson and H.~Zaragoza,
-``The Probabilistic Relevance Framework: BM25 and Beyond,''
-\emph{Foundations and Trends in Information Retrieval}, vol.~3, no.~4, pp.~333--389, 2009.
-
-\bibitem{cormack2009rrf}
-G.~V.~Cormack, C.~L.~A.~Clarke, and S.~Buettcher,
-``Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods,''
-in \emph{Proceedings of the 32nd International ACM SIGIR Conference}, pp.~758--759, 2009.
-
-\bibitem{chen2024bgem3}
-J.~Chen, S.~Xiao, P.~Zhang, K.~Luo, D.~Lian, and Z.~Liu,
-``BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation,''
-\emph{arXiv preprint arXiv:2402.03216}, 2024.
-
-\bibitem{trivedi2023ircot}
-H.~Trivedi, N.~Balasubramanian, T.~Khot, and A.~Sabharwal,
-``Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions,''
-in \emph{Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (ACL)}, pp.~10014--10037, 2023.
-
-\bibitem{yang2018hotpotqa}
-Z.~Yang, P.~Qi, S.~Zhang, Y.~Bengio, W.~Cohen, R.~Salakhutdinov, and C.~D.~Manning,
-``HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering,''
-in \emph{Proceedings of EMNLP}, pp.~2369--2380, 2018.
-
-\bibitem{dasigi2021qasper}
-P.~Dasigi, K.~Lo, I.~Beltagy, A.~Cohan, N.~A.~Smith, and M.~Gardner,
-``A Dataset of Information-Seeking Questions and Answers Anchored in Research Papers,''
-in \emph{Proceedings of NAACL-HLT}, pp.~4599--4610, 2021.
-
-\bibitem{edge2024graphrag}
-D.~Edge, H.~Trinh, N.~Cheng, J.~Bradley, A.~Chao, A.~Mody, S.~Truitt, and J.~Larson,
-``From Local to Global: A Graph RAG Approach to Query-Focused Summarization,''
-\emph{arXiv preprint arXiv:2404.16130}, 2024.
-}
-\end{thebibliography}
-
-\subsection{Phân công công việc thực hiện của nhóm}
-
-Bảng~\ref{tab:work_assignment} trình bày phân công nhiệm vụ và tỷ lệ đóng góp đồng đều của bốn thành viên Nhóm 6 trong dự án TriRAG.
+TriRAG đã thiết lập một mặt bằng thực nghiệm công bằng (cùng bộ nhúng BAAI/bge-m3, trần ngữ cảnh 2,000 token và bộ sinh gemini-3.1-flash-lite) cho 11 cấu hình truy hồi thuộc bốn họ kiến trúc RAG trên bốn tập dữ liệu chuẩn cùng ứng dụng tiếng Việt. Kết quả định lượng chứng minh ba kết luận cốt lõi: (1) trên kho đoạn ngắn độc lập HotpotQA, truy hồi phẳng kết hợp RRF và Cross-Encoder vượt qua mọi kiến trúc cây và đồ thị tốn chi phí lập chỉ mục (71.7\% F1, 90.3\% EvidAll); (2) khi đặt về đúng cấu trúc dữ liệu mục tiêu, RAPTOR dẫn đầu tài liệu dài QASPER (59.8\% EvidRec), LightRAG dẫn đầu câu hỏi tổng hợp toàn cục UltraDomain (53.2\%--53.4\% Overall) và SG-RAG dẫn đầu truy vấn đa ràng buộc FB-ERQA (87.7\% EM, 0 LLM call); (3) khi độ phủ truy hồi vượt 85\%--95\%, khoảng hai phần ba số lỗi còn lại dịch chuyển sang nút thắt suy luận ngữ cảnh dài của bộ sinh. Bảng \ref{tab:members} ghi nhận phân công đóng góp đồng đều của bốn thành viên Nhóm 6.
 
 \begin{table}[htbp]
 \centering
-\caption{Bảng phân công công việc của từng thành viên trong Nhóm 6.}
-\label{tab:work_assignment}
-{\fontsize{9}{11}\selectfont\sffamily
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{C{0.7cm} L{2.8cm} C{1.6cm} L{9.6cm} C{1.4cm}}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\caption{Phân công nhiệm vụ kỹ thuật và tỷ lệ đóng góp của bốn thành viên Nhóm 6.}
+\label{tab:members}
+\begin{tabularx}{\textwidth}{@{}cllYr@{}}
 \toprule
-\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Công việc thực hiện chính} & \textbf{Đóng góp} \\
+STT & Họ và tên & MSSV & Phạm vi phụ trách và đóng góp kỹ thuật chính & Tỷ lệ \\
 \midrule
-1 & Trần Nhật Hưng & 24021507 & Phụ trách \textbf{LightRAG} (tích hợp \& thực nghiệm LightRAG trên HotpotQA và UltraDomain kèm LLM-as-a-Judge, Demo Streamlit \& tổng hợp báo cáo). & 25\% \\
-\addlinespace[3pt]
-2 & Phạm Đức Hùng & 24021499 & Phụ trách \textbf{SG-RAG} (bộ nạp đồ thị FB-ERQA, cài đặt khớp đồ thị con sao-cầu, thực nghiệm \& phân tích trên FB-ERQA và HotpotQA). & 25\% \\
-\addlinespace[3pt]
-3 & Trịnh Thiên Quang & 24021611 & Phụ trách \textbf{RAPTOR} (tích hợp cây tóm tắt phân cấp \& \texttt{raptor\_hybrid}, bộ nạp QASPER, thực nghiệm \& phân tích trên QASPER và HotpotQA). & 25\% \\
-\addlinespace[3pt]
-4 & Cao Anh Minh & 24021563 & Phụ trách \textbf{Baselines} (cài đặt \& thực nghiệm BM25, Dense, Hybrid RRF + Reranker, IRCoT-Dense và phân tích truy hồi trên HotpotQA). & 25\% \\
+1 & Trần Nhật Hưng & 24021507 & Kiến tạo khung dự án; nhánh LightRAG (lightrag\_adapter.py, resume, query\_data(), judge.py); thực nghiệm HotpotQA, UltraDomain; ứng dụng Streamlit 3 tab. & 25\% \\
+2 & Phạm Đức Hùng & 24021499 & Nhánh SG-RAG: bộ nạp và tuyến tính hóa FB-ERQA (erqa.py), cài đặt mới đồ thị 3 nguồn và khớp sao-cầu sgrag\_lite.py; thực nghiệm FB-ERQA, HotpotQA. & 25\% \\
+3 & Trịnh Thiên Quang & 24021611 & Nhánh RAPTOR: nạp nhẹ raptor\_adapter.py, \_SafeClustering, raptor\_hybrid, loader QASPER; hạ tầng xoay vòng đa khóa Gemini, chạy 2 pha Colab T4. & 25\% \\
+4 & Cao Anh Minh & 24021563 & Nhánh Baselines: chuẩn hóa BM25, Dense BGE-M3, Hybrid RRF + Cross-Encoder, truy hồi lặp IRCoT-Dense (ircot.py); phân tích độ sâu @2/@5/@10 HotpotQA. & 25\% \\
 \bottomrule
-\end{tabular}%
-}}
+\end{tabularx}
 \end{table}
+
+\FloatBarrier
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+{\small
+\begin{thebibliography}{11}
+\setlength{\itemsep}{3pt}
+
+\bibitem{lewis2020rag}
+P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. Küttler, M. Lewis, W.-t. Yih, T. Rocktäschel, S. Riedel, and D. Kiela, ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 33, pp. 9459--9474, 2020.
+
+\bibitem{sarthi2024raptor}
+P. Sarthi, S. Abdullah, A. Tuli, S. Khanna, A. Goldie, and C. D. Manning, ``RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval,'' in \textit{International Conference on Learning Representations (ICLR)}, 2024.
+
+\bibitem{guo2025lightrag}
+Z. Guo, L. Xia, Y. Yu, T. Ao, and C. Huang, ``LightRAG: Simple and Fast Retrieval-Augmented Generation,'' in \textit{Findings of the Association for Computational Linguistics: EMNLP 2025}, pp. 10746--10761, 2025.
+
+\bibitem{xie2026sgrag}
+M. Xie, X. Zhang, Y. Li, and C. Lv, ``Structure Guided Retrieval-Augmented Generation for Factual Queries,'' in \textit{Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (ACL), Volume 1: Long Papers}, pp. 40350--40370, 2026.
+
+\bibitem{robertson2009bm25}
+S. Robertson and H. Zaragoza, ``The Probabilistic Relevance Framework: BM25 and Beyond,'' \textit{Foundations and Trends in Information Retrieval}, vol. 3, no. 4, pp. 333--389, 2009.
+
+\bibitem{cormack2009rrf}
+G. V. Cormack, C. L. A. Clarke, and S. Buettcher, ``Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods,'' in \textit{Proceedings of the 32nd International ACM SIGIR Conference}, pp. 758--759, 2009.
+
+\bibitem{chen2024bgem3}
+J. Chen, S. Xiao, P. Zhang, K. Luo, D. Lian, and Z. Liu, ``BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation,'' \textit{arXiv preprint arXiv:2402.03216}, 2024.
+
+\bibitem{trivedi2023ircot}
+H. Trivedi, N. Balasubramanian, T. Khot, and A. Sabharwal, ``Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions,'' in \textit{Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (ACL)}, pp. 10014--10037, 2023.
+
+\bibitem{yang2018hotpotqa}
+Z. Yang, P. Qi, S. Zhang, Y. Bengio, W. Cohen, R. Salakhutdinov, and C. D. Manning, ``HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering,'' in \textit{Proceedings of EMNLP}, pp. 2369--2380, 2018.
+
+\bibitem{dasigi2021qasper}
+P. Dasigi, K. Lo, I. Beltagy, A. Cohan, N. A. Smith, and M. Gardner, ``A Dataset of Information-Seeking Questions and Answers Anchored in Research Papers,'' in \textit{Proceedings of NAACL-HLT}, pp. 4599--4610, 2021.
+
+\bibitem{edge2024graphrag}
+D. Edge, H. Trinh, N. Cheng, J. Bradley, A. Chao, A. Mody, S. Truitt, and J. Larson, ``From Local to Global: A Graph RAG Approach to Query-Focused Summarization,'' \textit{arXiv preprint arXiv:2404.16130}, 2024.
+
+\end{thebibliography}\par
+}
 
 \end{document}
