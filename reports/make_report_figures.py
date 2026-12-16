@@ -158,12 +158,12 @@ def sort_methods(df: pd.DataFrame) -> pd.DataFrame:
     return df.assign(_ord=df["method"].map(lambda m: rank.get(m, 999))).sort_values("_ord").drop(columns="_ord").reset_index(drop=True)
 
 
-def save_fig(fig: plt.Figure, stem: str) -> None:
+def save_fig(fig: plt.Figure, stem: str, pad_inches: float = 0.14) -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     pdf_path = OUT_DIR / f"{stem}.pdf"
     png_path = OUT_DIR / f"{stem}.png"
-    fig.savefig(pdf_path, format="pdf", bbox_inches="tight", pad_inches=0.14)
-    fig.savefig(png_path, format="png", dpi=300, bbox_inches="tight", pad_inches=0.14)
+    fig.savefig(pdf_path, format="pdf", bbox_inches="tight", pad_inches=pad_inches)
+    fig.savefig(png_path, format="png", dpi=300, bbox_inches="tight", pad_inches=pad_inches)
     plt.close(fig)
     print(f"Saved {pdf_path.name} and {png_path.name}")
 
@@ -384,6 +384,142 @@ def make_fig1_architecture() -> None:
     _arrow(ax, 9.41, 1.32, 9.41, 1.75, color="#475569")
 
     save_fig(fig, "fig1_architecture")
+
+
+def _draw_slide_box(
+    ax: plt.Axes,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    title: str,
+    header_color: str,
+    fill_color: str,
+    edge_color: str,
+    header_h: float = 0.56,
+    title_size: float = 12.5,
+) -> float:
+    outer = FancyBboxPatch(
+        (x, y), w, h,
+        boxstyle="round,pad=0.0,rounding_size=0.16",
+        facecolor=fill_color, edgecolor=edge_color, linewidth=1.6, zorder=2,
+    )
+    ax.add_patch(outer)
+    header = FancyBboxPatch(
+        (x, y + h - header_h), w, header_h,
+        boxstyle="round,pad=0.0,rounding_size=0.14",
+        facecolor=header_color, edgecolor=header_color, linewidth=0.8, zorder=3,
+    )
+    ax.add_patch(header)
+    rect_patch = mpatches.Rectangle((x, y + h - header_h), w, header_h * 0.45, facecolor=header_color, edgecolor="none", zorder=3)
+    ax.add_patch(rect_patch)
+    ax.text(x + w / 2, y + h - header_h / 2, title, ha="center", va="center", color="white", fontsize=title_size, fontweight="bold", zorder=4)
+    return y + (h - header_h) / 2
+
+
+def _slide_arrow(ax: plt.Axes, x1: float, y1: float, x2: float, y2: float, color: str = "#334155", lw: float = 2.6) -> None:
+    arr = FancyArrowPatch(
+        (x1, y1), (x2, y2),
+        arrowstyle="-|>,head_length=8,head_width=4.6",
+        color=color, linewidth=lw, zorder=5,
+    )
+    ax.add_patch(arr)
+
+
+def make_fig1_architecture_slide() -> None:
+    fig, ax = plt.subplots(figsize=(16.25, 5.98))
+    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
+    ax.set_xlim(0, 16.25)
+    ax.set_ylim(0, 5.98)
+    ax.axis("off")
+    fig.patch.set_facecolor("#FFFFFF")
+
+    # Khối 1: 1. Dữ liệu
+    _draw_slide_box(ax, 0.18, 1.10, 2.52, 4.70, "1. Dữ liệu", "#1E293B", "#F8FAFC", "#94A3B8", header_h=0.58, title_size=13.0)
+    datasets = ["HotpotQA", "QASPER", "UltraDomain", "FB-ERQA", "Demo Tiếng Việt"]
+    ds_top, ds_bot = 4.75, 1.55
+    for idx, label in enumerate(datasets):
+        ly = ds_top - idx * (ds_top - ds_bot) / (len(datasets) - 1)
+        pill = FancyBboxPatch(
+            (0.38, ly - 0.25), 2.12, 0.50,
+            boxstyle="round,pad=0.0,rounding_size=0.10",
+            facecolor="white", edgecolor="#CBD5E1", linewidth=1.1, zorder=3,
+        )
+        ax.add_patch(pill)
+        ax.text(1.44, ly, label, ha="center", va="center", fontsize=12.0, fontweight="bold", color="#0F172A", zorder=4)
+
+    # Khối 2: 2. Truy hồi (4 Họ · 11 PP)
+    _draw_slide_box(ax, 3.20, 1.10, 3.95, 4.70, "2. Truy hồi (4 Họ · 11 PP)", "#1E2761", "#F8FAFC", "#64748B", header_h=0.58, title_size=13.0)
+    families = [
+        ("Baselines & Hybrid", "BM25 · Dense · Rerank", "#1D4ED8", "#EFF6FF", "#93C5FD"),
+        ("LightRAG", "Đồ thị 2 cấp (4 chế độ)", "#059669", "#ECFDF5", "#6EE7B7"),
+        ("RAPTOR", "Cây phân cấp (3 chế độ)", "#D97706", "#FFFBEB", "#FCD34D"),
+        ("SG-RAG", "Đồ thị con Sao-Cầu", "#E11D48", "#FFF1F2", "#FDA4AF"),
+    ]
+    fam_h = 0.84
+    fam_gap = 0.15
+    fam_top = 4.20
+    for idx, (ftitle, fsub, fedge, ffill, faccent) in enumerate(families):
+        fy = fam_top - idx * (fam_h + fam_gap)
+        card = FancyBboxPatch(
+            (3.40, fy), 3.55, fam_h,
+            boxstyle="round,pad=0.0,rounding_size=0.12",
+            facecolor=ffill, edgecolor=faccent, linewidth=1.6, zorder=3,
+        )
+        ax.add_patch(card)
+        bar = mpatches.Rectangle((3.40, fy), 0.12, fam_h, facecolor=fedge, edgecolor="none", zorder=4)
+        ax.add_patch(bar)
+        ax.text(3.68, fy + fam_h * 0.65, ftitle, ha="left", va="center", fontsize=12.0, fontweight="bold", color=fedge, zorder=5)
+        ax.text(3.68, fy + fam_h * 0.27, fsub, ha="left", va="center", fontsize=10.8, fontweight="normal", color="#1E293B", zorder=5)
+
+    # Khối 3: 3. Đóng gói
+    cy3 = _draw_slide_box(ax, 7.65, 1.10, 2.45, 4.70, "3. Đóng gói", "#4338CA", "#EEF2FF", "#818CF8", header_h=0.58, title_size=13.0)
+    ax.text(8.875, cy3 + 0.72, "pack_context()", ha="center", va="center", fontsize=13.0, fontweight="bold", color="#312E81", zorder=4)
+    ax.text(8.875, cy3, "Trần 2.000 tokens", ha="center", va="center", fontsize=12.2, fontweight="bold", color="#1E293B", zorder=4)
+    ax.text(8.875, cy3 - 0.72, "Chuẩn hoá ngữ cảnh", ha="center", va="center", fontsize=11.8, fontweight="normal", color="#334155", zorder=4)
+
+    # Khối 4: 4. Sinh Đáp án
+    cy4 = _draw_slide_box(ax, 10.60, 1.10, 2.45, 4.70, "4. Sinh Đáp án", "#0F766E", "#F0FDFA", "#5EEAD4", header_h=0.58, title_size=13.0)
+    ax.text(11.825, cy4 + 0.72, "Shared LLM", ha="center", va="center", fontsize=13.0, fontweight="bold", color="#115E59", zorder=4)
+    ax.text(11.825, cy4, "Gemini Flash-Lite", ha="center", va="center", fontsize=12.2, fontweight="bold", color="#1E293B", zorder=4)
+    ax.text(11.825, cy4 - 0.72, "Prompt theo tác vụ", ha="center", va="center", fontsize=11.8, fontweight="normal", color="#334155", zorder=4)
+
+    # Khối 5: 5. Đánh giá (trên phải)
+    cy5 = _draw_slide_box(ax, 13.55, 3.58, 2.52, 2.22, "5. Đánh giá", "#7C3AED", "#F5F3FF", "#C4B5FD", header_h=0.54, title_size=12.8)
+    ax.text(14.81, cy5 + 0.30, "EM · F1 · Recall", ha="center", va="center", fontsize=12.2, fontweight="bold", color="#4C1D95", zorder=4)
+    ax.text(14.81, cy5 - 0.30, "LLM Judge & Lỗi", ha="center", va="center", fontsize=11.8, fontweight="normal", color="#1E293B", zorder=4)
+
+    # Khối 6: 6. Demo Web (dưới phải)
+    cy6 = _draw_slide_box(ax, 13.55, 1.10, 2.52, 2.22, "6. Demo Web", "#0284C7", "#F0F9FF", "#7DD3FC", header_h=0.54, title_size=12.8)
+    ax.text(14.81, cy6 + 0.30, "Streamlit 3 Tab", ha="center", va="center", fontsize=12.2, fontweight="bold", color="#075985", zorder=4)
+    ax.text(14.81, cy6 - 0.30, "Trích dẫn & So sánh", ha="center", va="center", fontsize=11.8, fontweight="normal", color="#1E293B", zorder=4)
+
+    # Thanh nền tảng dưới cùng
+    infra = FancyBboxPatch(
+        (0.18, 0.16), 15.89, 0.72,
+        boxstyle="round,pad=0.0,rounding_size=0.14",
+        facecolor="#334155", edgecolor="#1E293B", linewidth=1.2, zorder=2,
+    )
+    ax.add_patch(infra)
+    ax.text(
+        8.125, 0.52,
+        "Hạ tầng chung:   BAAI/bge-m3   ·   Cache SQLite   ·   15-Key Pool   ·   Resume 2 Pha",
+        ha="center", va="center", fontsize=12.2, fontweight="bold", color="#FFFFFF", zorder=3,
+    )
+
+    # Mũi tên chính theo luồng ngang
+    _slide_arrow(ax, 2.70, 3.45, 3.20, 3.45)
+    _slide_arrow(ax, 7.15, 3.45, 7.65, 3.45)
+    _slide_arrow(ax, 10.10, 3.45, 10.60, 3.45)
+    # Hai mũi tên tách nhánh sang 5 & 6
+    _slide_arrow(ax, 13.05, 4.15, 13.55, 4.69, color="#7C3AED")
+    _slide_arrow(ax, 13.05, 2.75, 13.55, 2.21, color="#0284C7")
+    # Mũi tên ngắn từ thanh hạ tầng lên Khối 2, Khối 4 và Khối 6
+    _slide_arrow(ax, 5.175, 0.88, 5.175, 1.10, color="#475569", lw=2.2)
+    _slide_arrow(ax, 11.825, 0.88, 11.825, 1.10, color="#475569", lw=2.2)
+    _slide_arrow(ax, 14.81, 0.88, 14.81, 1.10, color="#475569", lw=2.2)
+
+    save_fig(fig, "fig1_architecture_slide", pad_inches=0.06)
 
 
 def make_fig2_hotpot_main(hp_main: pd.DataFrame) -> None:
@@ -812,6 +948,7 @@ def main() -> None:
     ud_judge_naive = json.loads((RESULTS_DIR / "repro_lightrag_ud" / "judge_lightrag_vs_lightrag_naive.json").read_text(encoding="utf-8"))["summary"]
 
     make_fig1_architecture()
+    make_fig1_architecture_slide()
     make_fig2_hotpot_main(hp_main)
     make_fig3_hotpot_bridge_comp(hp_type)
     make_fig4_hotpot_tradeoff(hp_main, hp_cost)

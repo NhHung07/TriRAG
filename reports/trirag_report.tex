@@ -49,7 +49,7 @@
 \algrenewcommand\textproc{\textrm}
 
 \urlstyle{same}
-\graphicspath{{figures/}}
+\graphicspath{{./}{figures/}}
 
 \hypersetup{
   pdftitle={Khảo sát và so sánh thực nghiệm các phương pháp truy hồi tri thức trong hệ thống hỏi đáp RAG},
@@ -102,6 +102,64 @@
 \setlist[enumerate]{nosep,leftmargin=1.45em,itemsep=2.5pt,topsep=2pt}
 
 \begin{document}
+
+\hypersetup{pageanchor=false}
+\newgeometry{left=2.5cm,right=2.5cm,top=2.2cm,bottom=2.2cm}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=1.1pt]
+    ($(current page.north west) + (1.65cm,-1.65cm)$)
+    rectangle
+    ($(current page.south east) + (-1.65cm,1.65cm)$);
+  \draw[line width=0.4pt]
+    ($(current page.north west) + (1.77cm,-1.77cm)$)
+    rectangle
+    ($(current page.south east) + (-1.77cm,1.77cm)$);
+\end{tikzpicture}
+
+\centering
+\vspace*{0.3cm}
+{\fontsize{13}{16}\selectfont\bfseries ĐẠI HỌC QUỐC GIA HÀ NỘI\par}
+\vspace{4pt}
+{\fontsize{14}{17}\selectfont\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ\par}
+\vspace{6pt}
+\rule{5.8cm}{0.8pt}\par
+
+\vspace{0.9cm}
+\includegraphics[width=3.6cm]{uet.png}\par
+
+\vspace{0.9cm}
+{\fontsize{15}{19}\selectfont\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+\vspace{6pt}
+{\fontsize{12.5}{16}\selectfont\bfseries HỌC PHẦN: XỬ LÝ NGÔN NGỮ TỰ NHIÊN\par}
+
+\vspace{1.0cm}
+{\fontsize{12}{15}\selectfont\bfseries ĐỀ TÀI:\par}
+\vspace{10pt}
+{\fontsize{16.5}{23}\selectfont\bfseries
+KHẢO SÁT VÀ SO SÁNH THỰC NGHIỆM\\
+CÁC PHƯƠNG PHÁP TRUY HỒI TRI THỨC\\
+TRONG HỆ THỐNG HỎI ĐÁP RAG\par}
+\vspace{8pt}
+{\normalsize\itshape (Khung thực nghiệm thống nhất TriRAG: Baselines, Hybrid Rerank, RAPTOR, LightRAG \& SG-RAG)\par}
+
+\vfill
+\begin{tabular}{@{}l@{\hspace{1.0em}}l@{}}
+  \textbf{Giảng viên hướng dẫn:} & TS. Vương Thị Hải Yến \\[8pt]
+  \textbf{Nhóm thực hiện:} & Nhóm 6 \\[8pt]
+  \textbf{Sinh viên thực hiện:} & Trần Nhật Hưng -- 24021507 \\[3pt]
+  & Phạm Đức Hùng -- 24021499 \\[3pt]
+  & Trịnh Thiên Quang -- 24021611 \\[3pt]
+  & Cao Anh Minh -- 24021563 \\
+\end{tabular}
+
+\vfill
+{\fontsize{11.5}{14}\selectfont\bfseries Hà Nội -- 2026\par}
+\vspace*{0.3cm}
+\end{titlepage}
+\restoregeometry
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
 
 \vspace*{14pt}
 \noindent\rule{\textwidth}{3.2pt}
@@ -203,26 +261,6 @@ Dự án TriRAG đặt cả bốn họ kiến trúc vào một giao thức thự
   \item RQ2 (Tính khớp cấu trúc và tái lập): Khi đặt từng phương pháp về đúng hình thái dữ liệu mục tiêu (QASPER \cite{dasigi2021qasper}, UltraDomain, FB-ERQA), thứ hạng đảo chiều ra sao và nguyên nhân kỹ thuật nào tạo ra độ lệch so với bài báo gốc?
   \item RQ3 (Dịch chuyển nút thắt lỗi): Dưới trần cố định 2,000 token và cùng bộ sinh, khi độ phủ truy hồi tăng, tỷ trọng lỗi phân bố thế nào giữa thiếu bằng chứng và lỗi suy luận của LLM?
 \end{enumerate}
-
-Bảng \ref{tab:credit} phân định rõ phần mã kế thừa công khai và phần do nhóm tự thiết kế trong kho mã TriRAG.
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3.8pt}
-\caption{Phân định tài nguyên kế thừa công khai và phần nhóm tự phát triển trong TriRAG.}
-\label{tab:credit}
-\begin{tabularx}{\textwidth}{@{}L{2.15cm}L{3.15cm}Y@{}}
-\toprule
-Nhánh hệ thống & Tài nguyên kế thừa & Phần nhóm tự thiết kế, cài đặt mới hoặc chỉnh sửa \\
-\midrule
-RAPTOR (trinhquang) & Submodule third\_party/raptor (7da1d48) & Viết raptor\_adapter.py (548 dòng): \_import\_raptor() chặn nạp T5/FAISS, \_FallbackTokenizer ngoại tuyến, \_SafeClustering chống đệ quy vô tận, biến thể raptor\_hybrid; viết qasper.py (175 dòng) trích FLOAT SELECTED:. \\
-LightRAG (nhathung) & Thư viện Python lightrag-hku & Viết lightrag\_adapter.py (276 dòng): nối cache chung, \_OfflineTokenizerImpl UTF-8, tách ngữ cảnh thô qua query\_data(), resume từ kv\_store\_doc\_status.json và truy vết nguồn \_resolve\_sources(). \\
-SG-RAG (duchung) & Submodule third\_party/SG-RAG (49bad56, dữ liệu mẫu) & Tự cài đặt mới 100\% thuật toán trong sgrag\_lite.py (448 dòng, 0 LLM call): MultiGraph 3 nguồn, tách năm phối hợp \_COORD\_YEARS\_RE, gợi ý đích \_TARGET\_HINTS, khớp sao-cầu; viết erqa.py (126 dòng). \\
-Baselines \& Hạ tầng (caominh, nhóm) & rank-bm25, sentence-transformers, google-genai, streamlit & Tự viết toàn bộ lõi: bm25.py, dense.py, hybrid.py (bảo vệ 1.6 GB VRAM), ircot.py, embeddings.py (SQLite WAL), gemini.py (444 dòng, xoay vòng đa khóa), runner.py 2 pha, metrics.py, judge.py, streamlit\_app.py (841 dòng) và 36 ca kiểm thử. \\
-\bottomrule
-\end{tabularx}
-\end{table}
 
 \section{Kiến trúc hệ thống, mô hình toán học và hạ tầng thực thi}
 
@@ -1098,16 +1136,19 @@ TriRAG đã thiết lập một mặt bằng thực nghiệm công bằng (cùng
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.8pt}
-\caption{Phân công nhiệm vụ kỹ thuật và tỷ lệ đóng góp của bốn thành viên Nhóm 6.}
+\caption{Phân công công việc của từng thành viên trong Nhóm 6.}
 \label{tab:members}
-\begin{tabularx}{\textwidth}{@{}cllYr@{}}
+\begin{tabularx}{\textwidth}{@{}cllYc@{}}
 \toprule
-STT & Họ và tên & MSSV & Phạm vi phụ trách và đóng góp kỹ thuật chính & Tỷ lệ \\
+\textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Công việc thực hiện chính} & \textbf{Đóng góp} \\
 \midrule
-1 & Trần Nhật Hưng & 24021507 & Kiến tạo khung dự án; nhánh LightRAG (lightrag\_adapter.py, resume, query\_data(), judge.py); thực nghiệm HotpotQA, UltraDomain; ứng dụng Streamlit 3 tab. & 25\% \\
-2 & Phạm Đức Hùng & 24021499 & Nhánh SG-RAG: bộ nạp và tuyến tính hóa FB-ERQA (erqa.py), cài đặt mới đồ thị 3 nguồn và khớp sao-cầu sgrag\_lite.py; thực nghiệm FB-ERQA, HotpotQA. & 25\% \\
-3 & Trịnh Thiên Quang & 24021611 & Nhánh RAPTOR: nạp nhẹ raptor\_adapter.py, \_SafeClustering, raptor\_hybrid, loader QASPER; hạ tầng xoay vòng đa khóa Gemini, chạy 2 pha Colab T4. & 25\% \\
-4 & Cao Anh Minh & 24021563 & Nhánh Baselines: chuẩn hóa BM25, Dense BGE-M3, Hybrid RRF + Cross-Encoder, truy hồi lặp IRCoT-Dense (ircot.py); phân tích độ sâu @2/@5/@10 HotpotQA. & 25\% \\
+1 & Trần Nhật Hưng & 24021507 & Phụ trách \textbf{LightRAG} (tích hợp \& thực nghiệm LightRAG trên HotpotQA và UltraDomain kèm LLM-as-a-Judge, Demo Streamlit \& tổng hợp báo cáo). & 25\% \\
+\addlinespace[3pt]
+2 & Phạm Đức Hùng & 24021499 & Phụ trách \textbf{SG-RAG} (bộ nạp đồ thị FB-ERQA, cài đặt khớp đồ thị con sao-cầu, thực nghiệm \& phân tích trên FB-ERQA và HotpotQA). & 25\% \\
+\addlinespace[3pt]
+3 & Trịnh Thiên Quang & 24021611 & Phụ trách \textbf{RAPTOR} (tích hợp cây tóm tắt phân cấp \& \texttt{raptor\_hybrid}, bộ nạp QASPER, thực nghiệm \& phân tích trên QASPER và HotpotQA). & 25\% \\
+\addlinespace[3pt]
+4 & Cao Anh Minh & 24021563 & Phụ trách \textbf{Baselines} (cài đặt \& thực nghiệm BM25, Dense, Hybrid RRF + Reranker, IRCoT-Dense và phân tích truy hồi trên HotpotQA). & 25\% \\
 \bottomrule
 \end{tabularx}
 \end{table}
