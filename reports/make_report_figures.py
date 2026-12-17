@@ -221,165 +221,152 @@ def _arrow(ax: plt.Axes, x1: float, y1: float, x2: float, y2: float, color: str 
     ax.add_patch(arr)
 
 
+def _draw_bw_box(
+    ax: plt.Axes,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    title: str,
+    lines: list[str],
+    body_size: float = 10.2,
+    title_size: float = 11.0,
+    centered: bool = False,
+    bold_first_line: bool = False,
+) -> None:
+    outer = FancyBboxPatch(
+        (x, y), w, h,
+        boxstyle="round,pad=0.0,rounding_size=0.15",
+        facecolor="#FFFFFF", edgecolor="#000000", linewidth=1.05, zorder=2,
+    )
+    ax.add_patch(outer)
+    hh = min(0.50, max(0.34, h * 0.48 if h < 0.9 else 0.48))
+    ax.plot([x + 0.04, x + w - 0.04], [y + h - hh, y + h - hh], color="#000000", linewidth=0.75, zorder=3)
+    ax.text(x + w / 2, y + h - hh / 2, title, ha="center", va="center", color="#000000", fontsize=title_size, fontweight="bold", zorder=4)
+
+    body_h = h - hh
+    n = len(lines)
+    if n > 0:
+        if n == 1:
+            ys = [y + body_h / 2]
+        elif centered:
+            mid = y + body_h / 2
+            span = min(body_h * 0.56, 0.65 * (n - 1))
+            ys = np.linspace(mid + span / 2, mid - span / 2, n)
+        else:
+            pad = min(0.30, body_h * 0.22)
+            ys = np.linspace(y + body_h - pad, y + pad, n)
+        for idx, (ly, line) in enumerate(zip(ys, lines)):
+            tx = (x + w / 2) if centered else (x + 0.14)
+            ha = "center" if centered else "left"
+            fw = "bold" if (bold_first_line and idx == 0) else "normal"
+            ax.text(tx, ly, line, ha=ha, va="center", color="#000000", fontsize=body_size, fontweight=fw, zorder=4)
+
+
 def make_fig1_architecture() -> None:
-    fig, ax = plt.subplots(figsize=(16.0, 6.2))
+    fig, ax = plt.subplots(figsize=(15.6, 4.55))
     fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
-    ax.set_xlim(0, 18.05)
-    ax.set_ylim(0.05, 6.65)
+    ax.set_xlim(0, 15.6)
+    ax.set_ylim(0.05, 4.50)
     ax.axis("off")
-    fig.patch.set_facecolor("white")
+    fig.patch.set_facecolor("#FFFFFF")
 
-    # Stage 1: 5 Datasets
-    _draw_box(
-        ax, 0.15, 1.75, 3.60, 4.75,
-        "1. 5 Bộ Dữ liệu Đầu vào",
+    # Khối 1: 1. Dữ liệu Đầu vào
+    _draw_bw_box(
+        ax, 0.15, 0.25, 2.55, 4.00,
+        "1. Dữ liệu Đầu vào",
         [
-            "• HotpotQA (dev, n=300)",
-            "  150 bridge + 150 comp · 2.956 đoạn",
-            "• QASPER (n=50, 15 bài báo)",
-            "  Tài liệu khoa học dài · 978 đơn vị",
-            "• UltraDomain (cs.jsonl, n=40)",
-            "  Tổng hợp toàn cục · ~150k tok",
-            "• FB-ERQA (n=300, 400/2.003 .graphml)",
-            "  Đồ thị tri thức đa ràng buộc",
-            "• Demo tiếng Việt (vi_docs)",
-            "  Giáo trình IT4868 + PDF/MD",
+            "• HotpotQA (Đa bước)",
+            "• QASPER (Bài báo dài)",
+            "• UltraDomain (Toàn cục)",
+            "• FB-ERQA (Đồ thị KG)",
+            "• Giáo trình Việt (PDF/MD)",
         ],
-        header_color="#1E293B", fill_color="#F8FAFC", edge_color="#94A3B8", body_size=8.6, title_size=9.8,
+        body_size=10.1, title_size=11.0,
     )
 
-    # Stage 2: Unified Retriever (11 methods / 4 families)
-    outer_ret = FancyBboxPatch((4.20, 1.75), 4.35, 4.75, boxstyle="round,pad=0.0,rounding_size=0.18", facecolor="#F8FAFC", edgecolor="#64748B", linewidth=1.4, zorder=1)
+    # Khối 2: 2. Truy hồi Thống nhất (11 PP) — khung bao nét đứt --
+    outer_ret = FancyBboxPatch(
+        (3.15, 0.25), 3.70, 4.00,
+        boxstyle="round,pad=0.0,rounding_size=0.15",
+        facecolor="#FFFFFF", edgecolor="#000000", linestyle="--", linewidth=1.1, zorder=1,
+    )
     ax.add_patch(outer_ret)
-    ax.text(6.375, 6.27, "2. Unified Retriever (11 PP / 4 Họ)", ha="center", va="center", fontsize=10.0, fontweight="bold", color="#0F172A", zorder=3)
-    ax.text(6.375, 5.98, "Giao diện Retriever chuẩn · share_index_from", ha="center", va="center", fontsize=8.5, color="#475569", zorder=3)
+    ax.text(5.00, 3.99, "2. Truy hồi Thống nhất (11 PP)", ha="center", va="center", fontsize=11.2, fontweight="bold", color="#000000", zorder=3)
 
-    _draw_box(
-        ax, 4.37, 4.78, 4.01, 1.00,
-        "Baselines & Hybrid Rerank (3 cấu hình)",
-        [
-            "bm25 (Okapi k1=1.5) · dense (BAAI/bge-m3)",
-            "hybrid: RRF [1.0, 1.2] + bge-reranker-v2-m3",
-        ],
-        header_color="#1D4ED8", fill_color="#EFF6FF", edge_color="#93C5FD", body_size=8.5, title_size=9.4,
-    )
-    _draw_box(
-        ax, 4.37, 3.69, 4.01, 0.96,
-        "LightRAG — EMNLP'25 (4 cấu hình)",
-        [
-            "KG thực thể-quan hệ + vector · 4 chế độ:",
-            "lightrag (hybrid), naive, local, global",
-        ],
-        header_color="#059669", fill_color="#ECFDF5", edge_color="#6EE7B7", body_size=8.5, title_size=9.4,
-    )
-    _draw_box(
-        ax, 4.37, 2.60, 4.01, 0.96,
-        "RAPTOR — ICLR'24 (3 cấu hình)",
-        [
-            "Cây phân cấp UMAP+GMM + tóm tắt LLM:",
-            "raptor (collapsed), hybrid, traversal",
-        ],
-        header_color="#D97706", fill_color="#FFFBEB", edge_color="#FCD34D", body_size=8.5, title_size=9.4,
-    )
-    _draw_box(
-        ax, 4.37, 1.88, 4.01, 0.62,
-        "SG-RAG — ACL'26 (0 LLM khi index)",
-        [
-            "sgrag: KG 3 tầng + khớp đồ thị con sao-cầu",
-        ],
-        header_color="#E11D48", fill_color="#FFF1F2", edge_color="#FDA4AF", body_size=8.5, title_size=9.4,
-    )
+    families = [
+        ("Baselines & Hybrid", "bm25 · dense · hybrid rerank"),
+        ("RAPTOR (3 chế độ)", "Cây tóm tắt phân cấp"),
+        ("LightRAG (4 chế độ)", "Đồ thị thực thể – quan hệ"),
+        ("SG-RAG", "Khớp đồ thị con sao-cầu"),
+    ]
+    box_h = 0.74
+    gap = 0.12
+    top_y = 3.72 - box_h
+    for idx, (ftitle, fdesc) in enumerate(families):
+        by = top_y - idx * (box_h + gap)
+        _draw_bw_box(
+            ax, 3.30, by, 3.40, box_h,
+            ftitle, [fdesc],
+            body_size=10.0, title_size=10.6, centered=True,
+        )
 
-    # Stage 3: pack_context
-    _draw_box(
-        ax, 9.00, 3.82, 2.65, 2.68,
-        "3. Đóng gói Ngữ cảnh",
+    # Khối 3: 3. Đóng gói
+    _draw_bw_box(
+        ax, 7.30, 0.25, 2.15, 4.00,
+        "3. Đóng gói",
         [
             "pack_context()",
-            "Ngân sách: 2.000 tokens",
-            "5 loại RetrievedItem:",
-            "chunk, summary,",
-            "relation, entity, path",
-            "chunk_ranked: cắt top-k",
-            "vs giữ trọn khối đồ thị",
+            "Trần 2.000 tokens",
+            "Chuẩn hóa nguồn",
         ],
-        header_color="#4338CA", fill_color="#EEF2FF", edge_color="#A5B4FC", body_size=8.7, title_size=9.6,
+        body_size=10.3, title_size=11.0, centered=True, bold_first_line=True,
     )
 
-    # Stage 4: Shared Generator
-    _draw_box(
-        ax, 9.00, 1.75, 2.65, 1.76,
-        "4. Shared Generator",
+    # Khối 4: 4. Sinh Đáp án
+    _draw_bw_box(
+        ax, 9.90, 0.25, 2.15, 4.00,
+        "4. Sinh Đáp án",
         [
+            "Shared Generator",
             "gemini-3.1-flash-lite",
-            "Prompt chuẩn theo tác vụ:",
-            "qa_short (64t) · qa_para",
-            "qa_long (512t) · vi_cited",
+            "Prompt theo tác vụ",
         ],
-        header_color="#0F766E", fill_color="#F0FDFA", edge_color="#5EEAD4", body_size=8.7, title_size=9.6,
+        body_size=10.3, title_size=11.0, centered=True, bold_first_line=True,
     )
 
-    # Infrastructure box along bottom
-    _draw_box(
-        ax, 0.15, 0.15, 11.50, 1.18,
-        "Hạ tầng Dùng chung: Cache SQLite, Xoay vòng Multi-Key & Resume 2 Pha",
+    # Khối 5 (trên phải): 5. Đánh giá
+    _draw_bw_box(
+        ax, 12.50, 2.38, 2.95, 1.87,
+        "5. Đánh giá",
         [
-            "• Cache SQLite: Embedding BAAI/bge-m3 (1.024d, L2-norm) · CachedLLM (SHA-256) · index_llm gemini-3.5-flash-lite",
-            "• 15-Key Pool RPM (cooldown 62s) · Quy trình 2 pha (--retrieval-only → run_eval.py resume theo QID) tái lập 100%",
+            "• EvidRec, MRR, nDCG",
+            "• EM, Token F1, LLM Judge",
+            "• Phân tích 4 nhóm lỗi",
         ],
-        header_color="#334155", fill_color="#F1F5F9", edge_color="#94A3B8", body_size=8.5, title_size=9.5,
+        body_size=10.1, title_size=11.0,
     )
 
-    # Stage 5: Evaluation & Demo
-    _draw_box(
-        ax, 12.20, 3.60, 5.65, 2.90,
-        "5. Đánh giá Đa tầng (eval/)",
+    # Khối 6 (dưới phải): 6. Ứng dụng Demo
+    _draw_bw_box(
+        ax, 12.50, 0.25, 2.95, 1.87,
+        "6. Ứng dụng Demo",
         [
-            "• Truy hồi mức tài liệu (Doc-level):",
-            "  Evidence Recall, All-Evidence, MRR, nDCG@10",
-            "• Chất lượng sinh câu trả lời:",
-            "  Exact Match (EM), Token F1, Latency p50",
-            "• Phân tích lỗi 4 nhóm (F1 < 0.5):",
-            "  missing_evid, hop_omission, distractor, gen_err",
-            "• Double-Swap LLM-as-a-Judge (UltraDomain):",
-            "  gemini-3-flash-preview (Comp, Div, Emp, Overall)",
+            "• Web Streamlit 3 Tab",
+            "• Hỏi đáp trích dẫn [1], [2]",
+            "• So sánh trực tiếp 2 nhánh",
         ],
-        header_color="#7C3AED", fill_color="#F5F3FF", edge_color="#C4B5FD", body_size=8.8, title_size=9.8,
+        body_size=10.1, title_size=11.0,
     )
 
-    _draw_box(
-        ax, 12.20, 0.15, 5.65, 3.10,
-        "6. Demo Tương tác (Streamlit 3 Tab)",
-        [
-            "• Tab 1 — Hỏi đáp & Trích dẫn nguồn [1], [2]:",
-            "  Hiển thị thẻ đáp án chuẩn & huy hiệu bằng chứng",
-            "• Tab 2 — So sánh song song 2 phương pháp:",
-            "  Đo chênh lệch độ trễ & tỷ lệ trùng nguồn",
-            "• Tab 3 — Bảng tổng hợp Benchmark & Lỗi:",
-            "  Đọc trực tiếp summary.md & error_analysis.md",
-            "• Tự động lập chỉ mục PDF/MD mới (demo_vi)",
-            "  Kèm cơ chế hạ tải FP16 / CPU khi GPU <= 4 GB",
-        ],
-        header_color="#0284C7", fill_color="#F0F9FF", edge_color="#7DD3FC", body_size=8.8, title_size=9.8,
-    )
+    # Mũi tên luồng tuyến tính ngang 1 chiều + tách nhánh sạch sẽ
+    _arrow(ax, 2.70, 2.25, 3.15, 2.25, color="#000000", lw=1.5)
+    _arrow(ax, 6.85, 2.25, 7.30, 2.25, color="#000000", lw=1.5)
+    _arrow(ax, 9.45, 2.25, 9.90, 2.25, color="#000000", lw=1.5)
+    _arrow(ax, 12.05, 2.55, 12.50, 3.31, color="#000000", lw=1.5)
+    _arrow(ax, 12.05, 1.95, 12.50, 1.19, color="#000000", lw=1.5)
 
-    # Arrows (routed cleanly through open channels, never crossing text)
-    _arrow(ax, 3.75, 4.15, 4.20, 4.15)
-    _arrow(ax, 8.55, 5.15, 9.00, 5.15)
-    _arrow(ax, 10.325, 3.82, 10.325, 3.51)
-    _arrow(ax, 11.65, 5.15, 12.20, 5.15)
-    _arrow(ax, 11.65, 2.65, 12.20, 4.35)
-    arr_ui = FancyArrowPatch(
-        (7.95, 1.75), (12.20, 1.52),
-        arrowstyle="-|>,head_length=6,head_width=3.6",
-        connectionstyle="angle,angleA=-90,angleB=0,rad=8",
-        color="#0284C7", linewidth=1.7, zorder=5,
-    )
-    ax.add_patch(arr_ui)
-    _arrow(ax, 6.375, 1.33, 6.375, 1.75, color="#475569")
-    _arrow(ax, 10.325, 1.33, 10.325, 1.75, color="#475569")
-
-    save_fig(fig, "fig1_architecture", pad_inches=0.08)
+    save_fig(fig, "fig1_architecture", pad_inches=0.06)
 
 
 def _draw_slide_box(
