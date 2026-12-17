@@ -222,80 +222,77 @@ def _arrow(ax: plt.Axes, x1: float, y1: float, x2: float, y2: float, color: str 
 
 
 def make_fig1_architecture() -> None:
-    fig, ax = plt.subplots(figsize=(16.0, 7.0))
-    ax.set_xlim(0, 16.4)
-    ax.set_ylim(0, 7.7)
+    fig, ax = plt.subplots(figsize=(16.0, 6.2))
+    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
+    ax.set_xlim(0, 18.05)
+    ax.set_ylim(0.05, 6.65)
     ax.axis("off")
     fig.patch.set_facecolor("white")
 
-    # Title banner
-    ax.text(8.2, 7.38, "Kiến trúc Hệ thống & Giao thức Đánh giá Thống nhất TriRAG", ha="center", va="center", fontsize=14.0, fontweight="bold", color="#0F172A")
-    ax.text(8.2, 6.98, "Pipeline chuẩn hoá: 5 bộ dữ liệu → 11 phương pháp truy hồi (4 họ) → Đóng gói 2.000 tokens → Generator dùng chung → Đánh giá đa tầng", ha="center", va="center", fontsize=9.4, color="#475569")
-
-    # Stage 1: 5 Datasets (widened slightly so all text fits with clean margin)
+    # Stage 1: 5 Datasets
     _draw_box(
-        ax, 0.20, 1.75, 3.05, 4.75,
+        ax, 0.15, 1.75, 3.60, 4.75,
         "1. 5 Bộ Dữ liệu Đầu vào",
         [
             "• HotpotQA (dev, n=300)",
             "  150 bridge + 150 comp · 2.956 đoạn",
             "• QASPER (n=50, 15 bài báo)",
-            "  Tài liệu khoa học dài · 876 đoạn",
+            "  Tài liệu khoa học dài · 978 đơn vị",
             "• UltraDomain (cs.jsonl, n=40)",
             "  Tổng hợp toàn cục · ~150k tok",
-            "• FB-ERQA (n=300, 400 .graphml)",
+            "• FB-ERQA (n=300, 400/2.003 .graphml)",
             "  Đồ thị tri thức đa ràng buộc",
             "• Demo tiếng Việt (vi_docs)",
             "  Giáo trình IT4868 + PDF/MD",
         ],
-        header_color="#1E293B", fill_color="#F8FAFC", edge_color="#94A3B8", body_size=7.7,
+        header_color="#1E293B", fill_color="#F8FAFC", edge_color="#94A3B8", body_size=8.6, title_size=9.8,
     )
 
     # Stage 2: Unified Retriever (11 methods / 4 families)
-    outer_ret = FancyBboxPatch((3.70, 1.75), 4.05, 4.75, boxstyle="round,pad=0.0,rounding_size=0.18", facecolor="#F8FAFC", edgecolor="#64748B", linewidth=1.4, zorder=1)
+    outer_ret = FancyBboxPatch((4.20, 1.75), 4.35, 4.75, boxstyle="round,pad=0.0,rounding_size=0.18", facecolor="#F8FAFC", edgecolor="#64748B", linewidth=1.4, zorder=1)
     ax.add_patch(outer_ret)
-    ax.text(5.725, 6.28, "2. Unified Retriever (11 PP / 4 Họ)", ha="center", va="center", fontsize=9.6, fontweight="bold", color="#0F172A", zorder=3)
-    ax.text(5.725, 5.99, "Giao diện Retriever chuẩn · share_index_from", ha="center", va="center", fontsize=7.9, color="#475569", zorder=3)
+    ax.text(6.375, 6.27, "2. Unified Retriever (11 PP / 4 Họ)", ha="center", va="center", fontsize=10.0, fontweight="bold", color="#0F172A", zorder=3)
+    ax.text(6.375, 5.98, "Giao diện Retriever chuẩn · share_index_from", ha="center", va="center", fontsize=8.5, color="#475569", zorder=3)
 
     _draw_box(
-        ax, 3.87, 4.78, 3.71, 1.00,
+        ax, 4.37, 4.78, 4.01, 1.00,
         "Baselines & Hybrid Rerank (3 cấu hình)",
         [
             "bm25 (Okapi k1=1.5) · dense (BAAI/bge-m3)",
             "hybrid: RRF [1.0, 1.2] + bge-reranker-v2-m3",
         ],
-        header_color="#1D4ED8", fill_color="#EFF6FF", edge_color="#93C5FD", body_size=7.6, title_size=8.4,
+        header_color="#1D4ED8", fill_color="#EFF6FF", edge_color="#93C5FD", body_size=8.5, title_size=9.4,
     )
     _draw_box(
-        ax, 3.87, 3.69, 3.71, 0.96,
+        ax, 4.37, 3.69, 4.01, 0.96,
         "LightRAG — EMNLP'25 (4 cấu hình)",
         [
             "KG thực thể-quan hệ + vector · 4 chế độ:",
             "lightrag (hybrid), naive, local, global",
         ],
-        header_color="#059669", fill_color="#ECFDF5", edge_color="#6EE7B7", body_size=7.6, title_size=8.4,
+        header_color="#059669", fill_color="#ECFDF5", edge_color="#6EE7B7", body_size=8.5, title_size=9.4,
     )
     _draw_box(
-        ax, 3.87, 2.60, 3.71, 0.96,
+        ax, 4.37, 2.60, 4.01, 0.96,
         "RAPTOR — ICLR'24 (3 cấu hình)",
         [
             "Cây phân cấp UMAP+GMM + tóm tắt LLM:",
             "raptor (collapsed), hybrid, traversal",
         ],
-        header_color="#D97706", fill_color="#FFFBEB", edge_color="#FCD34D", body_size=7.6, title_size=8.4,
+        header_color="#D97706", fill_color="#FFFBEB", edge_color="#FCD34D", body_size=8.5, title_size=9.4,
     )
     _draw_box(
-        ax, 3.87, 1.88, 3.71, 0.62,
+        ax, 4.37, 1.88, 4.01, 0.62,
         "SG-RAG — ACL'26 (0 LLM khi index)",
         [
             "sgrag: KG 3 tầng + khớp đồ thị con sao-cầu",
         ],
-        header_color="#E11D48", fill_color="#FFF1F2", edge_color="#FDA4AF", body_size=7.6, title_size=8.4,
+        header_color="#E11D48", fill_color="#FFF1F2", edge_color="#FDA4AF", body_size=8.5, title_size=9.4,
     )
 
     # Stage 3: pack_context
     _draw_box(
-        ax, 8.22, 3.82, 2.38, 2.68,
+        ax, 9.00, 3.82, 2.65, 2.68,
         "3. Đóng gói Ngữ cảnh",
         [
             "pack_context()",
@@ -306,12 +303,12 @@ def make_fig1_architecture() -> None:
             "chunk_ranked: cắt top-k",
             "vs giữ trọn khối đồ thị",
         ],
-        header_color="#4338CA", fill_color="#EEF2FF", edge_color="#A5B4FC", body_size=7.8, title_size=8.9,
+        header_color="#4338CA", fill_color="#EEF2FF", edge_color="#A5B4FC", body_size=8.7, title_size=9.6,
     )
 
     # Stage 4: Shared Generator
     _draw_box(
-        ax, 8.22, 1.75, 2.38, 1.76,
+        ax, 9.00, 1.75, 2.65, 1.76,
         "4. Shared Generator",
         [
             "gemini-3.1-flash-lite",
@@ -319,23 +316,23 @@ def make_fig1_architecture() -> None:
             "qa_short (64t) · qa_para",
             "qa_long (512t) · vi_cited",
         ],
-        header_color="#0F766E", fill_color="#F0FDFA", edge_color="#5EEAD4", body_size=7.8, title_size=8.9,
+        header_color="#0F766E", fill_color="#F0FDFA", edge_color="#5EEAD4", body_size=8.7, title_size=9.6,
     )
 
-    # Infrastructure box along bottom (cleanly fitted inside x=0.20..10.60)
+    # Infrastructure box along bottom
     _draw_box(
-        ax, 0.20, 0.20, 10.40, 1.12,
+        ax, 0.15, 0.15, 11.50, 1.18,
         "Hạ tầng Dùng chung: Cache SQLite, Xoay vòng Multi-Key & Resume 2 Pha",
         [
-            "• Embedding cache BAAI/bge-m3 (1.024d, L2-norm)  • CachedLLM (SHA-256) + index_llm gemini-3.5-flash-lite  • 15-Key Pool RPM + cooldown 62s",
-            "• Quy trình 2 pha (--retrieval-only → run_eval.py resume theo QID) bảo đảm tái lập 100% và không lặp chi phí truy hồi",
+            "• Cache SQLite: Embedding BAAI/bge-m3 (1.024d, L2-norm) · CachedLLM (SHA-256) · index_llm gemini-3.5-flash-lite",
+            "• 15-Key Pool RPM (cooldown 62s) · Quy trình 2 pha (--retrieval-only → run_eval.py resume theo QID) tái lập 100%",
         ],
-        header_color="#334155", fill_color="#F1F5F9", edge_color="#94A3B8", body_size=7.5, title_size=8.8,
+        header_color="#334155", fill_color="#F1F5F9", edge_color="#94A3B8", body_size=8.5, title_size=9.5,
     )
 
     # Stage 5: Evaluation & Demo
     _draw_box(
-        ax, 11.15, 3.60, 5.05, 2.90,
+        ax, 12.20, 3.60, 5.65, 2.90,
         "5. Đánh giá Đa tầng (eval/)",
         [
             "• Truy hồi mức tài liệu (Doc-level):",
@@ -347,11 +344,11 @@ def make_fig1_architecture() -> None:
             "• Double-Swap LLM-as-a-Judge (UltraDomain):",
             "  gemini-3-flash-preview (Comp, Div, Emp, Overall)",
         ],
-        header_color="#7C3AED", fill_color="#F5F3FF", edge_color="#C4B5FD", body_size=7.9, title_size=9.1,
+        header_color="#7C3AED", fill_color="#F5F3FF", edge_color="#C4B5FD", body_size=8.8, title_size=9.8,
     )
 
     _draw_box(
-        ax, 11.15, 0.20, 5.05, 3.05,
+        ax, 12.20, 0.15, 5.65, 3.10,
         "6. Demo Tương tác (Streamlit 3 Tab)",
         [
             "• Tab 1 — Hỏi đáp & Trích dẫn nguồn [1], [2]:",
@@ -363,27 +360,26 @@ def make_fig1_architecture() -> None:
             "• Tự động lập chỉ mục PDF/MD mới (demo_vi)",
             "  Kèm cơ chế hạ tải FP16 / CPU khi GPU <= 4 GB",
         ],
-        header_color="#0284C7", fill_color="#F0F9FF", edge_color="#7DD3FC", body_size=7.9, title_size=9.1,
+        header_color="#0284C7", fill_color="#F0F9FF", edge_color="#7DD3FC", body_size=8.8, title_size=9.8,
     )
 
     # Arrows (routed cleanly through open channels, never crossing text)
-    _arrow(ax, 3.25, 4.15, 3.70, 4.15)
-    _arrow(ax, 7.75, 5.15, 8.22, 5.15)
-    _arrow(ax, 9.41, 3.82, 9.41, 3.51)
-    _arrow(ax, 10.60, 5.15, 11.15, 5.15)
-    _arrow(ax, 10.60, 2.65, 11.15, 4.35)
-    # Channel between Box 2/4 (y>=1.75) and Infra (y<=1.32) -> Demo Box 6
+    _arrow(ax, 3.75, 4.15, 4.20, 4.15)
+    _arrow(ax, 8.55, 5.15, 9.00, 5.15)
+    _arrow(ax, 10.325, 3.82, 10.325, 3.51)
+    _arrow(ax, 11.65, 5.15, 12.20, 5.15)
+    _arrow(ax, 11.65, 2.65, 12.20, 4.35)
     arr_ui = FancyArrowPatch(
-        (7.20, 1.75), (11.15, 1.53),
+        (7.95, 1.75), (12.20, 1.52),
         arrowstyle="-|>,head_length=6,head_width=3.6",
         connectionstyle="angle,angleA=-90,angleB=0,rad=8",
         color="#0284C7", linewidth=1.7, zorder=5,
     )
     ax.add_patch(arr_ui)
-    _arrow(ax, 5.725, 1.32, 5.725, 1.75, color="#475569")
-    _arrow(ax, 9.41, 1.32, 9.41, 1.75, color="#475569")
+    _arrow(ax, 6.375, 1.33, 6.375, 1.75, color="#475569")
+    _arrow(ax, 10.325, 1.33, 10.325, 1.75, color="#475569")
 
-    save_fig(fig, "fig1_architecture")
+    save_fig(fig, "fig1_architecture", pad_inches=0.08)
 
 
 def _draw_slide_box(
@@ -566,7 +562,6 @@ def make_fig2_hotpot_main(hp_main: pd.DataFrame) -> None:
     ax2.set_title("B. Chất lượng Sinh câu trả lời End-to-End")
     ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.11), ncol=2, fontsize=9.0)
 
-    fig.suptitle("HotpotQA (n = 300): Đánh giá tổng thể Truy hồi & Sinh câu trả lời trên 11 phương pháp", fontsize=13.5, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig2_hotpot_main")
 
@@ -596,7 +591,6 @@ def make_fig3_hotpot_bridge_comp(hp_type: pd.DataFrame) -> None:
 
     ax1.set_yticks(y)
     ax1.set_yticklabels([METHOD_LABELS.get(m, m) for m in METHOD_ORDER], fontweight="normal")
-    fig.suptitle("HotpotQA (n = 300): Phân tách suy luận Bridge (150) vs Comparison (150)", fontsize=13.5, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig3_hotpot_bridge_comp")
 
@@ -617,17 +611,17 @@ def make_fig4_hotpot_tradeoff(hp_main: pd.DataFrame, hp_cost: pd.DataFrame) -> N
         ax1.scatter(r["retrieval_ms_p50"], r["evidence_all"], s=sz, color=c, alpha=0.90, edgecolors="#0F172A", linewidth=1.0, zorder=3)
 
     label_pos = {
-        "raptor": (0.85, 99.0, "left"),
-        "lightrag_naive": (15.0, 96.5, "center"),
-        "sgrag": (150.0, 99.0, "center"),
-        "hybrid": (3500.0, 99.5, "center"),
-        "raptor_hybrid": (28.0, 72.0, "left"),
-        "dense": (460.0, 69.5, "center"),
-        "lightrag": (3400.0, 72.0, "center"),
-        "lightrag_local": (48.0, 57.5, "left"),
-        "bm25": (15.0, 44.0, "left"),
-        "lightrag_global": (460.0, 34.0, "left"),
-        "raptor_traversal": (4.5, 22.5, "left"),
+        "raptor": (0.78, 100.5, "left"),
+        "lightrag_naive": (12.5, 98.0, "center"),
+        "sgrag": (160.0, 101.5, "center"),
+        "hybrid": (5200.0, 102.0, "center"),
+        "raptor_hybrid": (28.0, 70.5, "left"),
+        "dense": (430.0, 67.0, "center"),
+        "lightrag": (5000.0, 71.0, "center"),
+        "lightrag_local": (44.0, 55.0, "left"),
+        "bm25": (14.0, 41.0, "left"),
+        "lightrag_global": (560.0, 32.0, "left"),
+        "raptor_traversal": (4.5, 21.5, "left"),
     }
     for _, r in hp_merged.iterrows():
         m = r["method"]
@@ -635,13 +629,13 @@ def make_fig4_hotpot_tradeoff(hp_main: pd.DataFrame, hp_cost: pd.DataFrame) -> N
         ax1.annotate(
             f"{METHOD_LABELS.get(m, m)}\n({r['retrieval_ms_p50']:.1f}ms, {r['evidence_all']:.1f}%)",
             (r["retrieval_ms_p50"], r["evidence_all"]),
-            xytext=(tx, ty), textcoords="data", ha=ha, va="center", fontsize=7.9, color="#0F172A",
-            arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.85, shrinkA=0, shrinkB=5),
+            xytext=(tx, ty), textcoords="data", ha=ha, va="center", fontsize=8.5, color="#0F172A",
+            arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.9, shrinkA=0, shrinkB=5),
             zorder=4,
         )
     ax1.set_xscale("log")
-    ax1.set_xlim(0.7, 26000)
-    ax1.set_ylim(14, 110)
+    ax1.set_xlim(0.65, 38000)
+    ax1.set_ylim(12, 113)
     ax1.set_xlabel("Độ trễ truy hồi p50 (ms, thang log)")
     ax1.set_ylabel("All-Evidence Recall (%)")
     ax1.set_title("A. Độ trễ Retrieval p50 vs All-Evidence Recall\n(kích thước bóng tỷ lệ với context_tokens)")
@@ -690,7 +684,6 @@ def make_fig4_hotpot_tradeoff(hp_main: pd.DataFrame, hp_cost: pd.DataFrame) -> N
     ax4.set_title("D. Chi phí LLM lúc lập chỉ mục (index_llm_in/out_tok)\n(9 phương pháp còn lại = 0 lượt LLM)")
     ax4.legend(loc="upper left", fontsize=9.0)
 
-    fig.suptitle("HotpotQA (n = 300): Dashboard đánh đổi Chất lượng – Độ trễ Online – Chi phí lập chỉ mục", fontsize=14.0, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig4_hotpot_tradeoff")
 
@@ -743,7 +736,6 @@ def make_fig5_hotpot_errors(hp_err_gen: pd.DataFrame, hp_err_lr: pd.DataFrame) -
     ax2.set_title("B. Lỗi thiếu bằng chứng truy hồi của LightRAG (4 biến thể)")
     ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=1, fontsize=8.3)
 
-    fig.suptitle("HotpotQA (n = 300): Phân tích phân bố lỗi End-to-End & Truy hồi LightRAG", fontsize=13.5, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig5_hotpot_errors")
 
@@ -800,7 +792,6 @@ def make_fig6_qasper_raptor(qasper_main: pd.DataFrame, qasper_err: pd.DataFrame)
     ax2.set_title("B. Cơ cấu 3 nhóm lỗi thực tế trên QASPER (n = 50)")
     ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=1, fontsize=8.3)
 
-    fig.suptitle("Thực nghiệm (B1) — QASPER (n = 50): Cây phân cấp RAPTOR trên tài liệu khoa học dài", fontsize=13.5, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig6_qasper_raptor")
 
@@ -846,7 +837,6 @@ def make_fig7_ultradomain_judge(ud_main: pd.DataFrame, ud_judge_dense: dict, ud_
     ax3.set_title("C. Độ trễ Retrieval & Generation p50")
     ax3.legend(loc="upper right", fontsize=8.6)
 
-    fig.suptitle("Thực nghiệm (B2) — UltraDomain (n = 40): Double-Swap LLM-as-a-Judge & Độ trễ", fontsize=13.5, fontweight="bold", y=1.02)
     fig.tight_layout()
     save_fig(fig, "fig7_ultradomain_judge")
 
@@ -922,7 +912,6 @@ def make_fig8_erqa_cross(hp_main: pd.DataFrame, qasper_main: pd.DataFrame, erqa_
     ax2.set_title("B. Đối chiếu Evidence Recall liên bộ dữ liệu (đại diện mỗi họ)")
     ax2.legend(handles, rep_methods, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3, fontsize=8.5)
 
-    fig.suptitle("Thực nghiệm (B3) — FB-ERQA & Đối chiếu Evidence Recall giữa 3 bộ dữ liệu", fontsize=13.5, fontweight="bold", y=1.01)
     fig.tight_layout()
     save_fig(fig, "fig8_erqa_cross")
 
